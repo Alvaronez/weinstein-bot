@@ -1,1 +1,16 @@
-{}
+{
+  "MSI": {
+    "stop": 436.64,
+    "qtys": [
+      3
+    ],
+    "reason": "Fase 2; rompió 499.00 (4 toques) hace 3 sem. con 2.0× de volumen; MRS +23.1; subida libre"
+  },
+  "EW": {
+    "stop": 83.7,
+    "qtys": [
+      18
+    ],
+    "reason": "Fase 2; rompió 96.29 (3 toques) hace 3 sem. con 2.2× de volumen; MRS +21.3; subida libre"
+  }
+}
