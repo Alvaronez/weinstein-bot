@@ -1,19 +1,19 @@
 {
- "updated": "2026-11-28 16:56 UTC",
+ "updated": "2026-12-01 10:09 UTC",
  "cash": 100000.0,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-11-28",
+  "last_date": "2026-12-01",
   "equity": 100000.0,
   "start_equity": 100000.0,
   "return_pct": 0.0,
-  "spy_return_pct": 0.0,
-  "alpha_pct": 0.0,
+  "spy_return_pct": 0.63,
+  "alpha_pct": -0.63,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 1,
+  "days": 4,
   "weeks": 1
  },
  "curve": [
@@ -26,6 +26,11 @@
    "d": "2026-11-28",
    "bot": 100.0,
    "spy": 100.0
+  },
+  {
+   "d": "2026-12-01",
+   "bot": 100.0,
+   "spy": 100.63
   }
  ],
  "positions": [],
@@ -37,7 +42,7 @@
    "qty": 18.0,
    "stop_price": null,
    "limit_price": 97.25,
-   "status": "accepted",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 96.29 (3 toques) hace 3 sem. con 2.2× de volumen; MRS +21.3; subida libre"
   },
@@ -48,7 +53,7 @@
    "qty": 3.0,
    "stop_price": null,
    "limit_price": 503.99,
-   "status": "accepted",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 499.00 (4 toques) hace 3 sem. con 2.0× de volumen; MRS +23.1; subida libre"
   }
