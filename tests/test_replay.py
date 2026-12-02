@@ -1,0 +1,58 @@
+import datetime as dt
+
+import numpy as np
+import pandas as pd
+
+from bot import replay
+
+from .helpers import CFG, STAGE2_SETUP, ramp, series, spike
+
+
+def daily_from(weekly):
+    """Cinco sesiones por semana que reproducen cada vela semanal."""
+    rows = []
+    for day, r in weekly.iterrows():
+        path = [r["open"], r["low"], r["high"], (r["open"] + r["close"]) / 2, r["close"]]
+        prev = r["open"]
+        for k, px in enumerate(path):
+            rows.append((day - pd.Timedelta(days=4 - k), prev, max(prev, px), min(prev, px), px, r["volume"] / 5))
+            prev = px
+    return pd.DataFrame(rows, columns=["Date", "Open", "High", "Low", "Close", "Volume"]).set_index("Date")
+
+
+def run(closes, vol):
+    w = series(closes, vol)
+    bench = series([100.0] * len(closes))
+    return replay.simulate("TEST", daily_from(w), daily_from(bench), CFG, years=3, today=dt.date(2026, 11, 21))
+
+
+def test_compra_gestion_y_salida():
+    closes = (STAGE2_SETUP + [104, 106, 103, 101.5, 105] + ramp(107, 140, 14) + [133, 130, 136, 141, 144]
+              + ramp(143, 95, 22))
+    vol = [1e6] * len(closes)
+    vol[len(STAGE2_SETUP)] = 2.6e6
+    res = run(closes, vol)
+    kinds = [e["type"] for e in res["events"]]
+    assert kinds[0] == "senal" and kinds.count("compra") == 2          # confirmación y retroceso
+    assert "stop_sube" in kinds
+    assert kinds[-1] in ("stop", "salida") and res["open_position"] is None
+    (trade,) = res["trades"]
+    assert trade["tranches"] == 2 and trade["result_pct"] > 0 and trade["entry"] < trade["exit"]
+    assert res["summary"]["trades"] == 1 and res["summary"]["wins"] == 1
+    assert len(res["chart"]) > 100 and res["stops"]
+
+
+def test_ruptura_sin_volumen_queda_registrada_y_no_compra():
+    closes = STAGE2_SETUP + [104, 106, 108, 110, 112]
+    res = run(closes, [1e6] * len(closes))
+    assert [e["type"] for e in res["events"]] == ["descartada"]
+    assert "sin volumen" in res["events"][0]["text"] and not res["trades"]
+
+
+def test_posicion_abierta_al_final():
+    closes = STAGE2_SETUP + [104, 106, 108]
+    vol = [1e6] * len(closes)
+    vol[len(STAGE2_SETUP)] = 2.6e6
+    res = run(closes, vol)
+    assert res["open_position"] and res["open_position"]["result_pct"] > 0
+    assert "POSICIÓN ABIERTA" in replay.report(res)

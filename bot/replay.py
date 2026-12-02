@@ -1,0 +1,267 @@
+"""Repetición histórica de un valor: qué habría hecho el bot, semana a semana.
+
+    python -m bot.replay --tickers "AAPL SAN.MC" --years 10
+
+Usa las mismas funciones que el bot real (strategy.check_entry y strategy.manage). Cada viernes
+solo ve los datos que existían hasta ese día; la semana siguiente se recorre día a día para
+ejecutar las órdenes límite y los stops. Escribe docs/replay/<TICKER>.json para la web.
+"""
+import argparse
+import datetime as dt
+import json
+import math
+
+import pandas as pd
+
+from . import config, data, strategy
+from .broker import currency
+
+WARMUP = 82   # semanas necesarias para tener la media de 30 y la fuerza relativa de 52
+# motivos de descarte: una misma ruptura solo se anota otra vez si cambia de motivo
+CATEGORIES = ["sin volumen", "fallida", "extendida", "riesgo excesivo", "resistencia superior", "Fase 4", "tamaño"]
+
+
+def _d(x) -> str:
+    return pd.Timestamp(x).strftime("%Y-%m-%d")
+
+
+def _num(x: float) -> str:
+    return f"{x:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: dict, years: int = 10,
+             today: dt.date | None = None, equity: float = 100_000.0) -> dict:
+    today = today or dt.date.today()
+    cur = currency(symbol)
+    days = daily.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]].dropna(subset=["close"])
+    if getattr(days.index, "tz", None) is not None:
+        days.index = days.index.tz_localize(None)
+    bw = data.to_weekly(bench_daily, today)
+    w = strategy.analyze(data.to_weekly(daily, today), bw["close"], cfg)
+    bench = strategy.analyze(bw, bw["close"], cfg)
+    bstage = bench["stage"].reindex(w.index).ffill().fillna(0).astype(int)
+    n = len(w)
+    if n < WARMUP + 10:
+        return {"symbol": symbol, "error": f"histórico insuficiente ({n} semanas)"}
+    t0 = max(WARMUP, int(w.index.searchsorted(pd.Timestamp(today) - pd.DateOffset(years=years))))
+
+    events, trades, stops = [], [], {}
+    pos, seen, pending = None, {}, []
+    armed = None   # señal con órdenes vivas que aún no se han ejecutado
+
+    def log(date, kind, text, price=None):
+        events.append({"date": _d(date), "type": kind, "text": text,
+                       "price": None if price is None else round(float(price), 2)})
+
+    def close_trade(date, how):
+        nonlocal pos
+        cost = sum(q * p for q, p in pos["buys"])
+        got = sum(q * p for q, p in pos["sells"])
+        qty = sum(q for q, _ in pos["buys"])
+        avg_in, avg_out = cost / qty, got / qty
+        risk = avg_in - pos["init_stop"]
+        trades.append({
+            "entry_date": _d(pos["entry_date"]), "exit_date": _d(date),
+            "entry": round(avg_in, 2), "exit": round(avg_out, 2),
+            "result_pct": round((avg_out / avg_in - 1) * 100, 1),
+            "r_multiple": round((avg_out - avg_in) / risk, 1) if risk > 0 else None,
+            "weeks": int(round((pd.Timestamp(date) - pd.Timestamp(pos["entry_date"])).days / 7)),
+            "tranches": pos["tranches"], "exit_reason": how,
+        })
+        pos = None
+
+    for t in range(t0, n):
+        wt, date = w.iloc[:t + 1], w.index[t]
+        mstage = int(bstage.iloc[t])
+        sells, buys = [], []
+
+        # ---------- decisiones del fin de semana: posición abierta
+        if pos:
+            d = strategy.manage(wt, {"stop": pos["stop"], "entry_date": _d(pos["entry_date"]),
+                                     "flags": pos["flags"]}, cfg)
+            pos["flags"] = d["flags"]
+            why = "; ".join(r for r in d["reasons"] if not r.startswith("stop subido"))
+            if d["action"] == "exit":
+                sells.append(("salida", 1.0, why))
+            else:
+                if d["stop"] != pos["stop"]:
+                    log(date, "stop_sube", f"El stop sube de {_num(pos['stop'])} a {_num(d['stop'])} {cur}", d["stop"])
+                    pos["stop"] = d["stop"]
+                if d["action"] == "reduce":
+                    sells.append(("reduccion", d["fraction"], why))
+            stops[_d(date)] = pos["stop"]
+
+        # ---------- decisiones del fin de semana: compras
+        can_add = pos is not None and pos["tranches"] < 2 and not pos["flags"] and not sells
+        if pos is not None:
+            armed = None
+        if pos is None or can_add:
+            setup, reason, had = strategy.check_entry(wt, cfg)
+            if armed and pos is None and (not had or not setup):
+                motivo = reason if had else (f"el precio no retrocedió hasta {_num(armed['limit'])} {cur} "
+                                             f"en {cfg['entry']['breakout_window_weeks']} semanas")
+                log(date, "caducada", f"La señal sobre {_num(armed['level'])} queda sin compra: {motivo}")
+                armed = None
+            if had:
+                bo = strategy.find_breakout(wt, cfg)
+                key = (_d(wt.index[bo["index"]]), round(bo["level"], 2))
+                half = 0
+                if setup:
+                    if mstage == 4:
+                        setup, reason = None, "S&P 500 en Fase 4: no se abren posiciones"
+                    else:
+                        full = strategy.position_size(equity, max(o["limit"] for o in setup["orders"]),
+                                                      setup["stop"], cfg, mstage)
+                        half = full // 2
+                        if half < 1:
+                            setup, reason = None, "tamaño inferior a 1 título por compra"
+                status = "orden" if setup else next((k for k in CATEGORIES if k in reason), reason)
+                if seen.get(key) != status and pos is None:
+                    seen[key] = status
+                    if setup:
+                        log(date, "senal", f"Señal de compra. {setup['reason']}. Stop inicial {_num(setup['stop'])} {cur}",
+                            bo["level"])
+                    else:
+                        log(date, "descartada", f"Ruptura de {_num(bo['level'])} sin orden: {reason}", bo["level"])
+                if setup and pos is None:
+                    armed = {"level": bo["level"], "limit": min(o["limit"] for o in setup["orders"])}
+                elif pos is None:
+                    armed = None
+                if setup:
+                    for o in setup["orders"]:
+                        if pos is None or o["kind"] == "retroceso":
+                            buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
+                                         "stop": setup["stop"]})
+
+        # ---------- la semana siguiente, día a día
+        if t + 1 >= n:
+            pending = [{"kind": b["kind"], "limit": b["limit"], "stop": b["stop"]} for b in buys]
+            pending += [{"kind": k, "fraction": f, "reason": r} for k, f, r in sells]
+            break
+        week = days.loc[(days.index > date) & (days.index <= w.index[t + 1])]
+        for i, (day, r) in enumerate(week.iterrows()):
+            if i == 0 and pos:
+                for kind, frac, why in sells:
+                    qty = pos["qty"] if kind == "salida" else min(pos["qty"], max(1, math.floor(pos["qty"] * frac)))
+                    pos["sells"].append((qty, float(r["open"])))
+                    pos["qty"] -= qty
+                    pct = (r["open"] / pos["avg"] - 1) * 100
+                    if kind == "salida" or pos["qty"] == 0:
+                        log(day, "salida", f"Salida total a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}", r["open"])
+                        close_trade(day, "Fase 4")
+                        break
+                    log(day, "reduccion", f"Venta del {frac:.0%} a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}",
+                        r["open"])
+            for b in buys:
+                if b.get("done") or r["low"] > b["limit"]:
+                    continue
+                price = float(min(r["open"], b["limit"]))
+                b["done"] = True
+                nombre = "tras la ruptura confirmada" if b["kind"] == "confirmación" else "en el retroceso"
+                if pos is None:
+                    pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
+                           "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": []}
+                    log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
+                elif pos["tranches"] < 2:
+                    pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
+                    pos["qty"] += b["qty"]
+                    pos["tranches"] = 2
+                    pos["buys"].append((b["qty"], price))
+                    log(day, "compra", f"Compra 2 {nombre} a {_num(price)} {cur}", price)
+            if pos and r["low"] <= pos["stop"]:
+                price = float(min(r["open"], pos["stop"]))
+                pct = (price / pos["avg"] - 1) * 100
+                pos["sells"].append((pos["qty"], price))
+                pos["qty"] = 0
+                log(day, "stop", f"Salta el stop a {_num(price)} {cur} ({pct:+.1f} %)", price)
+                close_trade(day, "Stop")
+                break
+
+    last = w.iloc[-1]
+    open_pos = None
+    if pos:
+        open_pos = {"entry_date": _d(pos["entry_date"]), "entry": round(pos["avg"], 2), "stop": pos["stop"],
+                    "price": round(float(last["close"]), 2), "tranches": pos["tranches"],
+                    "result_pct": round((float(last["close"]) / pos["avg"] - 1) * 100, 1)}
+    results = [x["result_pct"] for x in trades]
+    wins = [x for x in results if x > 0]
+    compound = 1.0
+    for x in results:
+        compound *= 1 + x / 100
+    first_close = float(w["close"].iloc[t0])
+    summary = {
+        "trades": len(trades), "wins": len(wins),
+        "avg_win_pct": round(sum(wins) / len(wins), 1) if wins else None,
+        "avg_loss_pct": round(sum(x for x in results if x <= 0) / (len(results) - len(wins)), 1)
+        if len(results) > len(wins) else None,
+        "compound_pct": round((compound - 1) * 100, 1),
+        "buy_hold_pct": round((float(last["close"]) / first_close - 1) * 100, 1),
+        "weeks_invested": sum(x["weeks"] for x in trades),
+        "weeks_total": n - t0,
+    }
+    c0 = max(0, t0 - 30)
+    chart = [[_d(i), round(float(r["open"]), 2), round(float(r["high"]), 2), round(float(r["low"]), 2),
+              round(float(r["close"]), 2), int(r["volume"]),
+              None if pd.isna(r["sma"]) else round(float(r["sma"]), 2), int(r["stage"]),
+              None if pd.isna(r["mrs"]) else round(float(r["mrs"]), 1)]
+             for i, r in w.iloc[c0:].iterrows()]
+    return {
+        "symbol": symbol, "currency": cur, "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "from": _d(w.index[t0]), "to": _d(w.index[-1]), "years": years,
+        "now": strategy.snapshot(w), "summary": summary, "trades": trades, "events": events,
+        "open_position": open_pos, "pending": pending, "stops": stops, "chart": chart,
+    }
+
+
+def report(res: dict) -> str:
+    """Resumen en texto, para el registro de la ejecución."""
+    if res.get("error"):
+        return f"=== {res['symbol']}: {res['error']}"
+    s, cur = res["summary"], res["currency"]
+    lines = [f"=== {res['symbol']} · {res['from']} → {res['to']} · ahora {strategy.STAGE_NAMES[res['now']['stage']]}",
+             f"    {s['trades']} operaciones cerradas, {s['wins']} con ganancia · resultado encadenado "
+             f"{s['compound_pct']:+.1f} % · comprar y mantener {s['buy_hold_pct']:+.1f} % · "
+             f"invertido {s['weeks_invested']} de {s['weeks_total']} semanas"]
+    for e in res["events"]:
+        lines.append(f"    {e['date']}  {e['type']:<10} {e['text']}")
+    if res["open_position"]:
+        o = res["open_position"]
+        lines.append(f"    POSICIÓN ABIERTA desde {o['entry_date']} a {_num(o['entry'])} {cur}, "
+                     f"stop {_num(o['stop'])}, resultado {o['result_pct']:+.1f} %")
+    for p in res["pending"]:
+        lines.append(f"    ORDEN VIVA: {p}")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tickers", required=True, help="tickers de Yahoo separados por espacios o comas")
+    ap.add_argument("--years", type=int, default=10)
+    args = ap.parse_args(argv)
+    cfg = config.load()
+    tickers = [x.strip().upper() for x in args.tickers.replace(",", " ").split() if x.strip()]
+    benches = {x: cfg["benchmark"]["us" if currency(x) == "$" else "eu"] for x in tickers}
+    raw = data.download_daily(sorted(set(tickers) | set(benches.values())), period=f"{args.years + 3}y")
+    out_dir = config.ROOT / "docs" / "replay"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    index_path = out_dir / "index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+    for x in tickers:
+        if x not in raw or benches[x] not in raw:
+            print(f"=== {x}: sin datos en Yahoo (¿ticker correcto?)")
+            continue
+        try:
+            res = simulate(x, raw[x], raw[benches[x]], cfg, args.years)
+        except Exception as exc:
+            print(f"=== {x}: error en la simulación ({exc})")
+            continue
+        print(report(res))
+        if not res.get("error"):
+            (out_dir / f"{x}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+            index[x] = {"generated": res["generated"], "trades": res["summary"]["trades"],
+                        "compound_pct": res["summary"]["compound_pct"]}
+    index_path.write_text(json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

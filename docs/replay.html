@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Weinstein · Repetición histórica</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --bot: #257de0; --ma: #f47230;
+    --up: #1a9c2f; --down: #d6453d; --warn: #c98a00; --chip: #f0f0f0;
+    --t2: rgba(26,156,47,.09); --t4: rgba(214,69,61,.09);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #2a2a2a; --axis: #474747; --bot: #338ced; --ma: #e76624;
+      --up: #53c556; --down: #f2655c; --warn: #ecba48; --chip: #2a2a2a;
+      --t2: rgba(83,197,86,.10); --t4: rgba(242,101,92,.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+  a { color: var(--bot); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 6px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--axis);
+           background: var(--surface); color: var(--ink); }
+  .sub { color: var(--ink2); font-size: 13px; }
+  .card { background: var(--surface); border-radius: 12px; padding: 18px 20px; margin: 16px 0;
+          border: 1px solid var(--grid); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { color: var(--ink2); font-size: 13px; }
+  .kpi .value { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi .note { color: var(--ink2); font-size: 12px; }
+  .pos { color: var(--up); } .neg { color: var(--down); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); margin: 8px 0; }
+  .legend b { font-weight: 600; }
+  #wrap { position: relative; }
+  #scroll { overflow-x: auto; border-radius: 8px; }
+  #tip { position: absolute; top: 8px; pointer-events: none; background: var(--surface); border: 1px solid var(--axis);
+         border-radius: 8px; padding: 8px 10px; font-size: 13px; display: none; max-width: 340px;
+         box-shadow: 0 2px 10px rgba(0,0,0,.18); font-variant-numeric: tabular-nums; z-index: 2; }
+  .scrollx { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--ink2); font-weight: 500; font-size: 12.5px; padding: 8px 10px 8px 0;
+       border-bottom: 1px solid var(--axis); white-space: nowrap; }
+  td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.d { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12.5px; white-space: nowrap;
+          background: var(--chip); }
+  .empty { color: var(--ink2); padding: 6px 0; }
+  footer { color: var(--ink2); font-size: 12.5px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Repetición histórica</h1>
+    <select id="pick" aria-label="Valor"></select>
+    <a href="./">← Panel del bot</a>
+  </header>
+  <div class="sub" id="meta"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2 id="chart-title">Gráfico semanal</h2>
+    <div class="legend">
+      <span><b style="color:var(--ma)">—</b> Media de 30 semanas</span>
+      <span><b style="color:var(--down)">- -</b> Stop</span>
+      <span><b style="color:var(--bot)">▲</b> Compra</span>
+      <span><b style="color:var(--warn)">▼</b> Venta parcial</span>
+      <span><b style="color:var(--down)">▼</b> Salida</span>
+      <span><b style="color:var(--ink2)">○</b> Ruptura descartada</span>
+      <span>Fondo verde: Fase 2 · Fondo rojo: Fase 4</span>
+    </div>
+    <div id="wrap"><div id="scroll"><canvas id="cv"></canvas></div><div id="tip"></div></div>
+    <div class="sub">Escala logarítmica. Desliza el gráfico para ver años anteriores.</div>
+  </section>
+
+  <section class="card"><h2>Qué habría hecho el bot</h2><div class="scrollx" id="events"></div></section>
+  <section class="card"><h2>Operaciones cerradas</h2><div class="scrollx" id="trades"></div></section>
+  <footer>Simulación con las reglas actuales del bot sobre datos de Yahoo Finance. Cada viernes solo se usan los datos
+    conocidos hasta ese día; las órdenes de la semana siguiente se ejecutan día a día. No incluye comisiones ni
+    deslizamiento. Rentabilidades pasadas no garantizan resultados futuros. Esto no es una recomendación de inversión.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), d) + " %";
+const sign = x => x == null || x === 0 ? "" : x > 0 ? "pos" : "neg";
+const fdate = s => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NAMES = { senal: "Señal de compra", compra: "Compra", stop_sube: "Stop", reduccion: "Venta parcial",
+                salida: "Salida total", stop: "Salta el stop", descartada: "Sin orden", caducada: "Sin ejecutar" };
+
+function table(el, cols, rows, empty) {
+  if (!rows || !rows.length) { $(el).innerHTML = `<div class="empty">${empty}</div>`; return; }
+  $(el).innerHTML = "<table><thead><tr>" + cols.map(c => `<th class="${c.n ? "n" : ""}">${c.h}</th>`).join("") +
+    "</tr></thead><tbody>" + rows.map(r => "<tr>" + cols.map(c =>
+      `<td class="${c.n ? "n" : ""} ${c.cls ? c.cls(r) : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+}
+
+// Varias subidas de stop seguidas se muestran como una sola fila
+function grouped(events) {
+  const out = [];
+  for (const e of events) {
+    const last = out[out.length - 1];
+    if (e.type === "stop_sube" && last && last.type === "stop_sube") {
+      last.n += 1; last.to = e.price; last.end = e.date;
+    } else if (e.type === "stop_sube") {
+      const m = e.text.match(/de ([\d.,]+) a/);
+      out.push({ ...e, n: 1, from: m ? m[1] : "", to: e.price, end: e.date });
+    } else out.push(e);
+  }
+  return out.map(e => e.type !== "stop_sube" || e.n === 1 ? e
+    : { ...e, text: `El stop sube en ${e.n} pasos, de ${e.from} a ${num(e.to)} (hasta el ${fdate(e.end)})` });
+}
+
+function draw(d) {
+  const C = d.chart, n = C.length, cw = 8, padR = 64, hP = 380, hV = 70, gap = 16, hX = 26;
+  const W = n * cw + padR, H = hP + gap + hV + hX, dpr = window.devicePixelRatio || 1;
+  const cv = $("cv"); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const col = { ink: css("--ink"), ink2: css("--ink2"), grid: css("--grid"), up: css("--up"), down: css("--down"),
+                ma: css("--ma"), bot: css("--bot"), warn: css("--warn"), surf: css("--surface") };
+  const stopVals = Object.values(d.stops);
+  let lo = Math.min(...C.map(r => r[3]), ...stopVals), hi = Math.max(...C.map(r => r[2]));
+  lo *= 0.96; hi *= 1.04;
+  const X = i => i * cw + cw / 2, Y = p => hP - (Math.log(p) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (hP - 14) - 4;
+  g.fillStyle = col.surf; g.fillRect(0, 0, W, H);
+  // fondo por fase
+  C.forEach((r, i) => { if (r[7] === 2 || r[7] === 4) { g.fillStyle = css(r[7] === 2 ? "--t2" : "--t4"); g.fillRect(i * cw, 0, cw, hP); } });
+  // rejilla de precios (escala logarítmica)
+  g.font = "11px system-ui"; g.textBaseline = "middle";
+  const ticks = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+    for (const m of [1, 1.5, 2, 3, 5, 7]) { const v = m * 10 ** e; if (v > lo && v < hi) ticks.push(v); }
+  const step = Math.ceil(ticks.length / 9);
+  ticks.filter((_, k) => k % step === 0).forEach(v => {
+    g.strokeStyle = col.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke();
+    g.fillStyle = col.ink2;
+    for (let x = W - padR + 6; x > 0; x -= 720) g.fillText(num(v, v < 10 ? 2 : 0), x, Y(v) - 7);
+  });
+  // años
+  C.forEach((r, i) => { if (i && r[0].slice(0, 4) !== C[i - 1][0].slice(0, 4)) {
+    g.strokeStyle = col.grid; g.beginPath(); g.moveTo(i * cw, 0); g.lineTo(i * cw, H - hX); g.stroke();
+    g.fillStyle = col.ink2; g.fillText(r[0].slice(0, 4), i * cw + 5, H - hX / 2); } });
+  // volumen
+  const vmax = Math.max(...C.map(r => r[5]));
+  C.forEach((r, i) => { g.fillStyle = col.grid; const h = r[5] / vmax * hV; g.fillRect(i * cw + 1, hP + gap + hV - h, cw - 2, h); });
+  // velas
+  C.forEach((r, i) => {
+    const c = r[4] >= r[1] ? col.up : col.down; g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(i), Y(r[2])); g.lineTo(X(i), Y(r[3])); g.stroke();
+    const y0 = Y(Math.max(r[1], r[4])), y1 = Y(Math.min(r[1], r[4])); g.fillRect(i * cw + 1.5, y0, cw - 3, Math.max(1, y1 - y0));
+  });
+  // media de 30 semanas
+  g.strokeStyle = col.ma; g.lineWidth = 2; g.beginPath(); let pen = false;
+  C.forEach((r, i) => { if (r[6] == null) return; pen ? g.lineTo(X(i), Y(r[6])) : g.moveTo(X(i), Y(r[6])); pen = true; }); g.stroke();
+  // stop
+  g.strokeStyle = col.down; g.lineWidth = 1.6; g.setLineDash([5, 4]); let prev = null;
+  C.forEach((r, i) => { const s = d.stops[r[0]];
+    if (s == null) { prev = null; return; }
+    g.beginPath(); g.moveTo(i * cw, Y(prev ?? s)); g.lineTo(i * cw, Y(s)); g.lineTo((i + 1) * cw, Y(s)); g.stroke(); prev = s; });
+  g.setLineDash([]);
+  // eventos
+  const week = date => { let i = C.findIndex(r => r[0] >= date); return i < 0 ? n - 1 : i; };
+  const byWeek = {};
+  d.events.forEach(e => { const i = week(e.date); (byWeek[i] = byWeek[i] || []).push(e);
+    const r = C[i], x = X(i);
+    const tri = (y, up, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y + (up ? 10 : -10)); g.lineTo(x + 6, y + (up ? 10 : -10)); g.fill(); };
+    if (e.type === "compra") tri(Y(r[3]) + 4, true, col.bot);
+    else if (e.type === "reduccion") tri(Y(r[2]) - 4, false, col.warn);
+    else if (e.type === "salida" || e.type === "stop") tri(Y(r[2]) - 4, false, col.down);
+    else if (e.type === "descartada" && e.price) { g.strokeStyle = col.ink2; g.lineWidth = 1.5; g.beginPath(); g.arc(x, Y(e.price), 4, 0, 7); g.stroke(); }
+    else if (e.type === "senal" && e.price) { g.fillStyle = col.bot; g.beginPath(); g.arc(x, Y(e.price), 4, 0, 7); g.fill(); }
+  });
+  // interacción
+  const sc = $("scroll"), tip = $("tip");
+  sc.scrollLeft = sc.scrollWidth;
+  cv.onmousemove = ev => {
+    const b = cv.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((ev.clientX - b.left) / cw))), r = C[i];
+    const evs = (byWeek[i] || []).map(e => `<div style="margin-top:4px">${esc(NAMES[e.type])}: ${esc(e.text)}</div>`).join("");
+    tip.innerHTML = `<div style="color:var(--ink2)">Semana del ${fdate(r[0])} · Fase ${r[7] || "—"}</div>
+      <div>Apertura ${num(r[1])} · Máximo ${num(r[2])}</div><div>Mínimo ${num(r[3])} · Cierre <b>${num(r[4])}</b></div>
+      <div>Media 30 sem. ${num(r[6])} · Fuerza relativa ${r[8] == null ? "—" : num(r[8], 1)}</div>
+      ${d.stops[r[0]] != null ? `<div>Stop ${num(d.stops[r[0]])}</div>` : ""}${evs}`;
+    tip.style.display = "block";
+    const wrap = $("wrap").getBoundingClientRect(), x = ev.clientX - wrap.left;
+    tip.style.left = (x > wrap.width * 0.6 ? x - tip.offsetWidth - 14 : x + 14) + "px";
+  };
+  cv.onmouseleave = () => { tip.style.display = "none"; };
+}
+
+function show(d) {
+  const s = d.summary, cur = d.currency;
+  document.title = `${d.symbol} · Repetición histórica`;
+  $("meta").textContent = `${d.symbol} · del ${fdate(d.from)} al ${fdate(d.to)} · ahora en Fase ${d.now.stage} · generado ${d.generated}`;
+  $("chart-title").textContent = `${d.symbol} · gráfico semanal`;
+  const inv = s.weeks_total ? s.weeks_invested / s.weeks_total * 100 : 0;
+  const items = [
+    ["Operaciones cerradas", String(s.trades), "", `${s.wins} con ganancia`],
+    ["Resultado encadenado", pct(s.compound_pct), sign(s.compound_pct), "sumando todas las operaciones"],
+    ["Comprar y mantener", pct(s.buy_hold_pct), sign(s.buy_hold_pct), "el valor en el mismo periodo"],
+    ["Tiempo invertido", num(inv, 0) + " %", "", `${s.weeks_invested} de ${s.weeks_total} semanas`],
+    ["Ganancia / pérdida media", `${s.avg_win_pct == null ? "—" : pct(s.avg_win_pct)} / ${s.avg_loss_pct == null ? "—" : pct(s.avg_loss_pct)}`, "", "por operación"],
+  ];
+  if (d.open_position) items.push(["Posición abierta", pct(d.open_position.result_pct), sign(d.open_position.result_pct),
+    `desde el ${fdate(d.open_position.entry_date)} · stop ${num(d.open_position.stop)} ${cur}`]);
+  $("kpis").innerHTML = items.map(([l, v, c, n]) =>
+    `<div class="kpi"><div class="label">${l}</div><div class="value ${c}" style="${v.length > 9 ? "font-size:19px;line-height:39px" : ""}">${v}</div><div class="note">${n}</div></div>`).join("");
+  draw(d);
+  const live = (d.pending || []).map(p => ({ date: d.to, type: p.limit ? "senal" : p.kind === "salida" ? "salida" : "reduccion",
+    text: p.limit ? `Orden viva para la próxima semana: compra en ${p.kind} a ${num(p.limit)} ${cur}, stop ${num(p.stop)} ${cur}`
+                  : `Orden viva para la próxima apertura: ${p.reason}` }));
+  table("events", [
+    { h: "Fecha", cls: () => "d", f: r => fdate(r.date) },
+    { h: "Evento", f: r => `<span class="chip">${esc(NAMES[r.type] || r.type)}</span>` },
+    { h: "Detalle", f: r => esc(r.text) },
+  ], grouped(d.events).concat(live).reverse(), "En este periodo el bot no habría detectado ninguna ruptura.");
+  table("trades", [
+    { h: "Entrada", cls: () => "d", f: r => fdate(r.entry_date) },
+    { h: "Salida", cls: () => "d", f: r => fdate(r.exit_date) },
+    { h: "Precio medio", n: 1, f: r => num(r.entry) + " " + esc(cur) },
+    { h: "Venta media", n: 1, f: r => num(r.exit) + " " + esc(cur) },
+    { h: "Resultado", n: 1, cls: r => sign(r.result_pct), f: r => pct(r.result_pct) },
+    { h: "Veces el riesgo", n: 1, f: r => r.r_multiple == null ? "—" : num(r.r_multiple, 1) + " R" },
+    { h: "Semanas", n: 1, f: r => r.weeks },
+    { h: "Compras", n: 1, f: r => r.tranches },
+    { h: "Motivo de salida", f: r => esc(r.exit_reason) },
+  ], d.trades.slice().reverse(), "Ninguna operación cerrada en este periodo.");
+}
+
+fetch("replay/index.json?" + Date.now()).then(r => r.json()).then(idx => {
+  const names = Object.keys(idx);
+  if (!names.length) throw new Error("vacío");
+  const want = (new URLSearchParams(location.search).get("t") || "").toUpperCase();
+  const pick = $("pick");
+  pick.innerHTML = names.map(t => `<option ${t === want ? "selected" : ""}>${esc(t)}</option>`).join("");
+  const load = t => fetch(`replay/${encodeURIComponent(t)}.json?` + Date.now()).then(r => r.json()).then(show);
+  pick.onchange = () => { history.replaceState(null, "", "?t=" + encodeURIComponent(pick.value)); load(pick.value); };
+  load(names.includes(want) ? want : names[0]);
+}).catch(() => { $("meta").textContent = "Todavía no se ha repetido ningún valor. Pide a Claude que analice uno."; });
+</script>
+</body>
+</html>
