@@ -1,17 +1,17 @@
 {
  "JMIA": {
-  "generated": "2026-12-02 14:03 UTC",
+  "generated": "2026-12-02 14:19 UTC",
   "trades": 2,
-  "compound_pct": 430.5
+  "compound_pct": 377.3
  },
  "MSI": {
-  "generated": "2026-12-02 14:03 UTC",
+  "generated": "2026-12-02 14:19 UTC",
   "trades": 0,
   "compound_pct": 0.0
  },
  "NVDA": {
-  "generated": "2026-12-02 14:03 UTC",
+  "generated": "2026-12-02 14:19 UTC",
   "trades": 2,
-  "compound_pct": 6.2
+  "compound_pct": 1.6
  }
 }
