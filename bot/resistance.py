@@ -21,6 +21,17 @@ def swing_lows(w: pd.DataFrame, k: int) -> list[tuple[pd.Timestamp, float]]:
     return [(w.index[i], float(lows[i])) for i in _pivots(lows, k, "low")]
 
 
+def origin_low(w: pd.DataFrame, k: int, breakout: int) -> float:
+    """Mínimo del último pivote relevante: el suelo desde el que arrancó la subida que rompe (R-S1).
+
+    Es el mínimo más bajo desde el último mínimo de corrección confirmado antes de la ruptura.
+    """
+    lows = w["low"].values
+    piv = _pivots(lows[:breakout + 1], k, "low")
+    start = piv[-1] if piv else max(0, breakout - 2 * k)
+    return float(lows[start:].min())
+
+
 def zones_above(w: pd.DataFrame, cfg: dict) -> list[dict]:
     """Zonas de resistencia por encima del último cierre, de la más cercana a la más lejana.
 

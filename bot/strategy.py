@@ -8,7 +8,7 @@ import math
 import pandas as pd
 
 from .indicators import add_indicators
-from .resistance import swing_lows, zones_above
+from .resistance import origin_low, swing_lows, zones_above
 from .stages import classify
 
 STAGE_NAMES = {0: "sin datos", 1: "Fase 1", 2: "Fase 2", 3: "Fase 3", 4: "Fase 4"}
@@ -99,7 +99,7 @@ def find_breakout(w: pd.DataFrame, cfg: dict) -> dict | None:
     for back in range(e["breakout_window_weeks"]):
         b = n - 1 - back
         prior = w.iloc[:b]
-        if len(prior) < 40:
+        if len(prior) < cfg["stages"]["ma_weeks"]:
             break
         broken = [z for z in zones_above(prior, cfg)
                   if (z["touches"] >= 2 or z["age"] >= rc["min_base_weeks"])
@@ -143,14 +143,10 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
                       f"({bo['vol_ratio']:.1f}× la media, se exige {e['breakout_volume_mult']}×)"), True
     if (w["close"].iloc[bo["index"]:] < level * (1 - e["fail_tolerance"])).any():
         return None, f"ruptura de {level:.2f} fallida: el precio volvió a perder el nivel", True
-    ext = close / sma - 1
-    if ext > e["max_extension"]:
-        return None, f"extendida un {ext:.0%} sobre la MM30", True
 
-    # R-S1 · stop bajo el mínimo de la base y la MM30
-    start = max(0, bo["index"] - bo["base_weeks"])
-    base_low = float(w["low"].iloc[start:].min())
-    stop = round_price(min(base_low, sma) * (1 - cfg["stops"]["buffer"]))
+    # R-S1 · stop siempre bajo la MM30 y bajo el pivote del que arrancó la subida
+    pivot = origin_low(w, cfg["stops"]["swing_window"], bo["index"])
+    stop = round_price(min(pivot, sma) * (1 - cfg["stops"]["buffer"]))
 
     # R-E3 · dos compras posibles
     orders, notes = [], []
@@ -170,8 +166,8 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     kept, why = [], ""
     for o in orders:
         risk = o["limit"] - stop
-        if risk <= 0 or risk / o["limit"] > e["max_stop_distance"]:
-            why = f"stop a un {risk / o['limit']:.1%} de la entrada: riesgo excesivo"
+        if risk <= 0:
+            why = "el stop quedaría por encima del precio de compra"
             continue
         if next_res is not None:
             rr = (next_res - o["limit"]) / risk
@@ -184,13 +180,16 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         return None, why, True
 
     libre = "subida libre" if next_res is None else f"siguiente resistencia {next_res:.2f}"
+    risk_pct = (kept[0]["limit"] - stop) / kept[0]["limit"] * 100
     reason = (f"{STAGE_NAMES[stage]}; rompió {level:.2f} ({bo['touches']} toques) {cuando} con "
-              f"{bo['vol_ratio']:.1f}× de volumen; MRS {r['mrs']:+.1f}; {libre}")
+              f"{bo['vol_ratio']:.1f}× de volumen; MRS {r['mrs']:+.1f}; {libre}; "
+              f"stop a un {risk_pct:.0f} % (pivote {pivot:.2f}, MM30 {sma:.2f})")
     if notes:
         reason += "; " + "; ".join(notes)
     return {
         "orders": kept, "entry": kept[0]["limit"], "stop": stop,
-        "zone": round_price(level), "weeks_ago": ago,
+        "zone": round_price(level), "weeks_ago": ago, "risk_pct": round(risk_pct, 1),
+        "pivot": round_price(pivot),
         "vol_ratio": round(bo["vol_ratio"], 1), "mrs": round(float(r["mrs"]), 1),
         "next_resistance": None if next_res is None else round_price(next_res),
         "reason": reason,

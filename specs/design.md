@@ -57,7 +57,7 @@ ruptura si el cierre supera una zona válida en un 0,5 %. Se exige volumen ≥ 2
 ```
 compra en confirmación = último cierre × 1,01   (solo la semana de la ruptura, cierre ≤ nivel × 1,07)
 compra en retroceso    = nivel roto × 1,01      (toda la ventana de 6 semanas)
-stop  = min(mínimo desde la base, MM30) × 0,99
+stop  = min(pivote de origen, MM30) × 0,99      (sin tope de distancia: el tamaño lo compensa)
 R/R   = (resistencia anterior por encima − entrada) / (entrada − stop)   → se exige ≥ 2
 ```
 

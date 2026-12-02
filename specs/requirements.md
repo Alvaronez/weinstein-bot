@@ -20,7 +20,7 @@ identificador que se referencia desde `design.md`, `tasks.md` y los tests.
 - **R-U1** El sistema DEBE construir el universo con los componentes del S&P 500 y del Nasdaq 100, con caché local por si la fuente falla.
 - **R-U2** El sistema DEBE trabajar con velas semanales (cierre de viernes) obtenidas agregando datos diarios, y DEBE descartar la vela de la semana en curso si no está cerrada.
 - **R-U3** Alpaca solo opera acciones de EE. UU. Para los valores del STOXX 600 el sistema DEBE calcular fase y señales y mostrarlas en la web como «señal sin ejecución», y NO DEBE enviar órdenes.
-- **R-U4** SI un valor tiene menos de 60 semanas de histórico, ENTONCES el sistema DEBE ignorarlo.
+- **R-U4** El sistema DEBE poder comprar un valor a partir de 30 semanas de histórico (la media de 30 semanas; su pendiente necesita 4 más). Con menos de 52 semanas, la fuerza relativa se calcula con las semanas disponibles.
 
 ## R-F · Clasificación de fases
 
@@ -42,14 +42,14 @@ identificador que se referencia desde `design.md`, `tasks.md` y los tests.
 
 El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su retroceso.
 
-- **R-E1** El sistema solo DEBE proponer compras en valores en **Fase 2**, o saliendo de la base (cierre sobre la MM30 y MM30 sin caer), con MRS > 0 y precio no extendido más de un 25 % sobre la MM30.
+- **R-E1** El sistema solo DEBE proponer compras en valores en **Fase 2**, o saliendo de la base (cierre sobre la MM30 y MM30 sin caer), con MRS > 0. NO se descarta un valor por estar lejos de su MM30.
 - **R-E2** DEBE existir una **ruptura confirmada**: en las últimas 6 semanas un cierre semanal superó en un 0,5 % una zona de resistencia válida, con un volumen esa semana de al menos 2× la media de las 4 semanas previas. SI el precio volvió a cerrar más de un 3 % por debajo del nivel roto, la ruptura se considera fallida.
 - **R-E3** Con una ruptura confirmada el sistema DEBE colocar hasta dos órdenes límite GTC, cada una por la mitad del tamaño:
   - **compra en confirmación** — solo el fin de semana de la ruptura y si el cierre no supera en más de un 7 % el nivel roto; límite un 1 % sobre el último cierre;
   - **compra en retroceso** — durante toda la ventana de 6 semanas; límite un 1 % sobre el nivel roto.
 - **R-E4** El sistema NO DEBE colocar una orden SI:
   - a) existe una resistencia anterior por encima tal que (resistencia − entrada) / (entrada − stop) < 2;
-  - b) el stop inicial queda a más de un 15 % de la entrada;
+  - b) (Retirado: no hay tope de distancia al stop. Un stop lejano reduce el capital invertido, R-E5.)
   - c) el S&P 500 está en Fase 4.
   SI el S&P 500 está en Fase 3, el riesgo por operación DEBE reducirse a la mitad.
 - **R-E5** El tamaño total DEBE calcularse por riesgo: 1 % del patrimonio dividido por la distancia al stop, con un máximo del 10 % del patrimonio por posición, un máximo de 15 posiciones y sin apalancamiento.
@@ -59,7 +59,7 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
 
 ## R-S · Stops
 
-- **R-S1** El stop inicial DEBE situarse un 1 % por debajo del menor entre el mínimo de la base y la MM30.
+- **R-S1** El stop inicial DEBE quedar siempre por debajo de la MM30 y por debajo del último pivote relevante (el mínimo desde el que arrancó la subida que rompe la resistencia): un 1 % bajo el menor de los dos.
 - **R-S2** Toda posición abierta DEBE tener en el bróker una orden **sell stop GTC** por la totalidad de sus títulos.
 - **R-S3** En Fase 2 el stop DEBE subirse a un 1 % por debajo del menor entre el último mínimo de corrección confirmado y la MM30. En Fase 3 DEBE ajustarse bajo el último mínimo de corrección aunque quede por encima de la MM30.
 - **R-S4** El stop NUNCA DEBE bajarse.

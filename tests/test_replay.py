@@ -33,7 +33,8 @@ def test_compra_gestion_y_salida():
     vol[len(STAGE2_SETUP)] = 2.6e6
     res = run(closes, vol)
     kinds = [e["type"] for e in res["events"]]
-    assert kinds[0] == "senal" and kinds.count("compra") == 2          # confirmación y retroceso
+    kinds = kinds[kinds.index("senal"):]              # antes solo hay rupturas sin volumen
+    assert kinds.count("compra") == 2                                  # confirmación y retroceso
     assert "stop_sube" in kinds
     assert kinds[-1] in ("stop", "salida") and res["open_position"] is None
     (trade,) = res["trades"]
@@ -45,8 +46,8 @@ def test_compra_gestion_y_salida():
 def test_ruptura_sin_volumen_queda_registrada_y_no_compra():
     closes = STAGE2_SETUP + [104, 106, 108, 110, 112]
     res = run(closes, [1e6] * len(closes))
-    assert [e["type"] for e in res["events"]] == ["descartada"]
-    assert "sin volumen" in res["events"][0]["text"] and not res["trades"]
+    assert res["events"] and {e["type"] for e in res["events"]} == {"descartada"}
+    assert all("sin volumen" in e["text"] for e in res["events"]) and not res["trades"]
 
 
 def test_posicion_abierta_al_final():

@@ -62,10 +62,32 @@ def test_r_e4_resistencia_superior_cercana():
     assert setup is None and "resistencia superior" in reason
 
 
-def test_r_e1_extendida_sobre_la_media():
+def test_r_e1_lejos_de_la_media_tambien_compra_con_stop_bajo_la_mm30():
     closes = [50] * 60 + ramp(50, 100, 16) + [100, 97, 95, 96, 98, 104]
-    setup, reason, _ = strategy.check_entry(analyzed(closes, spike(closes)), CFG)
-    assert setup is None and "extendida" in reason
+    w = analyzed(closes, spike(closes))
+    setup, reason, _ = strategy.check_entry(w, CFG)
+    assert setup, reason
+    sma = float(w["sma"].iloc[-1])
+    assert setup["stop"] < sma and setup["risk_pct"] > 15          # sin tope de distancia (R-E4)
+    lejos = strategy.position_size(100_000, setup["entry"], setup["stop"], CFG, 2)
+    cerca = strategy.position_size(100_000, setup["entry"], setup["entry"] * 0.95, CFG, 2)
+    assert 0 < lejos < cerca                                        # stop lejano: menos títulos
+
+
+def test_r_s1_stop_bajo_la_media_y_bajo_el_pivote_de_origen():
+    w = analyzed(BREAKOUT, spike(BREAKOUT))
+    setup, _, _ = strategy.check_entry(w, CFG)
+    sma = float(w["sma"].iloc[-1])
+    assert setup["pivot"] == round(95 * 0.99, 2)                    # último mínimo antes de romper
+    assert setup["stop"] == round(min(setup["pivot"], sma) * 0.99, 2) and setup["stop"] < sma
+
+
+def test_r_u4_basta_con_30_semanas_de_historico():
+    closes = [50, 51, 50, 49, 50, 51, 50, 49, 50, 51] + ramp(52, 95, 22) + [95, 92, 90, 93, 95, 94, 101]
+    w = analyzed(closes, spike(closes))
+    assert len(w) < 52 and w["mrs"].iloc[-1] > 0
+    setup, reason, _ = strategy.check_entry(w, CFG)
+    assert setup, reason
 
 
 def test_r_e5_tamano_por_riesgo_y_peso_maximo():

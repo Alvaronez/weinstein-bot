@@ -16,9 +16,9 @@ import pandas as pd
 from . import config, data, strategy
 from .broker import currency
 
-WARMUP = 82   # semanas necesarias para tener la media de 30 y la fuerza relativa de 52
+WARMUP = 34   # 30 semanas para la media más 4 para conocer su pendiente
 # motivos de descarte: una misma ruptura solo se anota otra vez si cambia de motivo
-CATEGORIES = ["sin volumen", "fallida", "extendida", "riesgo excesivo", "resistencia superior", "Fase 4", "tamaño"]
+CATEGORIES = ["sin volumen", "fallida", "resistencia superior", "Fase 4", "tamaño", "por encima del precio"]
 
 
 def _d(x) -> str:
