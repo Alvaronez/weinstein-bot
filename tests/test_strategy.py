@@ -44,10 +44,10 @@ def test_r_e2_ruptura_fallida():
     assert setup is None and "fallida" in reason
 
 
-def test_r_e3_demasiado_lejos_para_confirmacion():
+def test_r_e3_lejos_del_nivel_roto_tambien_compra_en_confirmacion():
     closes = STAGE2_SETUP + [110]
     setup, reason, _ = strategy.check_entry(analyzed(closes, spike(closes)), CFG)
-    assert setup and [o["kind"] for o in setup["orders"]] == ["retroceso"]
+    assert setup and [o["kind"] for o in setup["orders"]] == ["confirmación", "retroceso"]
 
 
 def test_r_e1_no_compra_fuera_de_fase_2():

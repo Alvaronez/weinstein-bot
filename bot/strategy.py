@@ -150,11 +150,10 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
 
     # R-E3 · dos compras posibles
     orders, notes = [], []
-    if ago == 0:
-        if close <= level * (1 + e["max_chase"]):
-            orders.append({"kind": "confirmación", "limit": round_price(close * (1 + e["confirm_buffer"]))})
-        else:
-            notes.append(f"cierre un {close / level - 1:.0%} sobre el nivel roto: solo se espera el retroceso")
+    if ago == 0:   # sin tope de distancia al nivel roto: el tamaño se ajusta al riesgo (R-E5)
+        orders.append({"kind": "confirmación", "limit": round_price(close * (1 + e["confirm_buffer"]))})
+        if close > level * 1.07:
+            notes.append(f"cierre un {close / level - 1:.0%} sobre el nivel roto")
     orders.append({"kind": "retroceso", "limit": round_price(level * (1 + e["pullback_buffer"]))})
 
     # R-E4 · la siguiente resistencia debe dejar al menos un 12 % de margen sobre la compra

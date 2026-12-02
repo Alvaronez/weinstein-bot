@@ -45,7 +45,7 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
 - **R-E1** El sistema solo DEBE proponer compras en valores en **Fase 2**, o saliendo de la base (cierre sobre la MM30 y MM30 sin caer), con MRS > 0. NO se descarta un valor por estar lejos de su MM30.
 - **R-E2** DEBE existir una **ruptura confirmada**: en las últimas 6 semanas un cierre semanal superó en un 0,5 % una zona de resistencia válida, con un volumen esa semana de al menos 2× la media de las 4 semanas previas. SI el precio volvió a cerrar más de un 3 % por debajo del nivel roto, la ruptura se considera fallida.
 - **R-E3** Con una ruptura confirmada el sistema DEBE colocar hasta dos órdenes límite GTC, cada una por la mitad del tamaño:
-  - **compra en confirmación** — solo el fin de semana de la ruptura y si el cierre no supera en más de un 7 % el nivel roto; límite un 1 % sobre el último cierre;
+  - **compra en confirmación** — solo el fin de semana de la ruptura, por lejos que haya cerrado del nivel roto (el tamaño se ajusta al riesgo, R-E5); límite un 1 % sobre el último cierre;
   - **compra en retroceso** — durante toda la ventana de 6 semanas; límite un 1 % sobre el nivel roto.
 - **R-E4** El sistema NO DEBE colocar una orden SI:
   - a) la siguiente resistencia anterior queda a menos de un **12 %** por encima del precio de compra (el 12 % es la rentabilidad anual objetivo). Ese margen se guarda en cada señal (`room_pct`; subida libre si no hay resistencia) y DEBE puntuar en el motor de patrimonio al elegir entre señales o sustituir una posición por otra (pendiente de definir, R-P);

@@ -29,7 +29,6 @@ entry:                      # R-E
   breakout_volume_mult: 2.0   # volumen de la semana de ruptura / media de las 4 previas (Weinstein: 2×)
   trigger_buffer: 0.005       # el cierre debe superar la resistencia en este margen
   fail_tolerance: 0.03        # cierre por debajo del nivel roto = ruptura fallida
-  max_chase: 0.07             # no comprar en confirmación más lejos del nivel roto
   confirm_buffer: 0.01        # límite de la compra en confirmación sobre el último cierre
   pullback_buffer: 0.01       # límite de la compra en retroceso sobre el nivel roto
   min_room: 0.12
