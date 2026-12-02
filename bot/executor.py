@@ -39,6 +39,7 @@ def sync_fills(positions: list[dict], state: dict, today: str) -> None:
                 "entry_date": today,
                 "flags": [],
                 "tranches": 2 if both else 1,
+                "zone": pend.get("zone") if pend else None,
                 "reason": pend["reason"] if pend else "posición ya existente en la cuenta",
             }
         elif p["qty"] > st.get("qty", p["qty"]):     # se ejecutó la compra en retroceso
@@ -218,6 +219,9 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             # una vez, y nunca si ya ha dado señales de debilidad
             if sym in exiting or st.get("tranches", 1) >= 2 or st.get("flags"):
                 continue
+            # la segunda mitad solo vale para la misma ruptura que originó la primera
+            if st.get("zone") and abs(s["zone"] / st["zone"] - 1) >= 0.005:
+                continue
             todo = [o for o in todo if o["kind"] == "retroceso"]
             if not todo:
                 continue
@@ -254,7 +258,8 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             if sym not in held:
                 slots -= 1
             budget -= cost
-            state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"]}
+            state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
+                                     "zone": s["zone"]}
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})

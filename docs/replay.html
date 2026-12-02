@@ -218,9 +218,10 @@ function variants(full, sel) {
   $("variants-card").style.display = "";
   const rows = full.variant_order.map(k => ({ k, s: full.variants[k].summary, open: full.variants[k].open_position }));
   $("variants").innerHTML = "<table><thead><tr><th>Exigencia</th><th class='n'>Operaciones</th><th class='n'>Con ganancia</th>"
-    + "<th class='n'>Resultado encadenado</th><th class='n'>Posición abierta</th><th class='n'>Tiempo invertido</th></tr></thead><tbody>"
+    + "<th class='n'>Impacto en la cuenta</th><th class='n'>Resultado encadenado</th><th class='n'>Posición abierta</th><th class='n'>Tiempo invertido</th></tr></thead><tbody>"
     + rows.map(r => `<tr data-k="${r.k}" class="${r.k === sel ? "sel" : ""}"><td>${esc(vname(r.k, full.current_volume))}</td>
       <td class="n">${r.s.trades}</td><td class="n">${r.s.wins}</td>
+      <td class="n ${sign(r.s.account_pct)}">${pct(r.s.account_pct, 2)}</td>
       <td class="n ${sign(r.s.compound_pct)}">${pct(r.s.compound_pct)}</td>
       <td class="n ${r.open ? sign(r.open.result_pct) : ""}">${r.open ? pct(r.open.result_pct) : "—"}</td>
       <td class="n">${num(r.s.weeks_total ? r.s.weeks_invested / r.s.weeks_total * 100 : 0, 0)} %</td></tr>`).join("")
@@ -242,7 +243,8 @@ function show(d) {
   const inv = s.weeks_total ? s.weeks_invested / s.weeks_total * 100 : 0;
   const items = [
     ["Operaciones cerradas", String(s.trades), "", `${s.wins} con ganancia`],
-    ["Resultado encadenado", pct(s.compound_pct), sign(s.compound_pct), "sumando todas las operaciones"],
+    ["Impacto en la cuenta", pct(s.account_pct, 2), sign(s.account_pct), "sobre 100.000, con el tamaño por riesgo"],
+    ["Resultado encadenado", pct(s.compound_pct), sign(s.compound_pct), "de las operaciones, sin contar el tamaño"],
     ["Comprar y mantener", pct(s.buy_hold_pct), sign(s.buy_hold_pct), "el valor en el mismo periodo"],
     ["Tiempo invertido", num(inv, 0) + " %", "", `${s.weeks_invested} de ${s.weeks_total} semanas`],
     ["Ganancia / pérdida media", `${s.avg_win_pct == null ? "—" : pct(s.avg_win_pct)} / ${s.avg_loss_pct == null ? "—" : pct(s.avg_loss_pct)}`, "", "por operación"],
@@ -266,6 +268,8 @@ function show(d) {
     { h: "Precio medio", n: 1, f: r => num(r.entry) + " " + esc(cur) },
     { h: "Venta media", n: 1, f: r => num(r.exit) + " " + esc(cur) },
     { h: "Resultado", n: 1, cls: r => sign(r.result_pct), f: r => pct(r.result_pct) },
+    { h: "Capital usado", n: 1, f: r => r.invested_pct == null ? "—" : num(r.invested_pct, 1) + " %" },
+    { h: "Impacto en la cuenta", n: 1, cls: r => sign(r.account_pct), f: r => pct(r.account_pct, 2) },
     { h: "Veces el riesgo", n: 1, f: r => r.r_multiple == null ? "—" : num(r.r_multiple, 1) + " R" },
     { h: "Semanas", n: 1, f: r => r.weeks },
     { h: "Compras", n: 1, f: r => r.tranches },

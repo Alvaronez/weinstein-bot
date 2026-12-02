@@ -67,6 +67,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             "r_multiple": round((avg_out - avg_in) / risk, 1) if risk > 0 else None,
             "weeks": int(round((pd.Timestamp(date) - pd.Timestamp(pos["entry_date"])).days / 7)),
             "tranches": pos["tranches"], "exit_reason": how,
+            "invested_pct": round(cost / equity * 100, 1),
+            "account_pct": round((got - cost) / equity * 100, 2),
         })
         pos = None
 
@@ -93,6 +95,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
 
         # ---------- decisiones del fin de semana: compras
         can_add = pos is not None and pos["tranches"] < 2 and not pos["flags"] and not sells
+        zone = pos["zone"] if pos else None
         if pos is not None:
             armed = None
         if pos is None or can_add:
@@ -127,11 +130,11 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     armed = {"level": bo["level"], "limit": min(o["limit"] for o in setup["orders"])}
                 elif pos is None:
                     armed = None
-                if setup:
+                if setup and (pos is None or abs(bo["level"] / zone - 1) < 0.005):
                     for o in setup["orders"]:
                         if pos is None or o["kind"] == "retroceso":
                             buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
-                                         "stop": setup["stop"]})
+                                         "stop": setup["stop"], "zone": bo["level"]})
 
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
@@ -160,7 +163,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 nombre = "tras la ruptura confirmada" if b["kind"] == "confirmación" else "en el retroceso"
                 if pos is None:
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
-                           "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": []}
+                           "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
+                           "zone": b["zone"]}
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
                 elif pos["tranches"] < 2:
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
@@ -195,6 +199,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
         "avg_loss_pct": round(sum(x for x in results if x <= 0) / (len(results) - len(wins)), 1)
         if len(results) > len(wins) else None,
         "compound_pct": round((compound - 1) * 100, 1),
+        "account_pct": round(sum(x["account_pct"] for x in trades), 2),
         "buy_hold_pct": round((float(last["close"]) / first_close - 1) * 100, 1),
         "weeks_invested": sum(x["weeks"] for x in trades),
         "weeks_total": n - t0,
@@ -219,11 +224,15 @@ def report(res: dict) -> str:
         return f"=== {res['symbol']}: {res['error']}"
     s, cur = res["summary"], res["currency"]
     lines = [f"=== {res['symbol']} · {res['from']} → {res['to']} · ahora {strategy.STAGE_NAMES[res['now']['stage']]}",
-             f"    {s['trades']} operaciones cerradas, {s['wins']} con ganancia · resultado encadenado "
+             f"    {s['trades']} operaciones cerradas, {s['wins']} con ganancia · impacto en la cuenta "
+             f"{s['account_pct']:+.2f} % · resultado encadenado "
              f"{s['compound_pct']:+.1f} % · comprar y mantener {s['buy_hold_pct']:+.1f} % · "
              f"invertido {s['weeks_invested']} de {s['weeks_total']} semanas"]
     for e in res["events"]:
         lines.append(f"    {e['date']}  {e['type']:<10} {e['text']}")
+    for x in res["trades"]:
+        lines.append(f"    OPERACIÓN {x['entry_date']} → {x['exit_date']}: {x['result_pct']:+.1f} % con el "
+                     f"{x['invested_pct']:.1f} % de la cuenta = {x['account_pct']:+.2f} % de la cuenta ({x['exit_reason']})")
     if res["open_position"]:
         o = res["open_position"]
         lines.append(f"    POSICIÓN ABIERTA desde {o['entry_date']} a {_num(o['entry'])} {cur}, "
