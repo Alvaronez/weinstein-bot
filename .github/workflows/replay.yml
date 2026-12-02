@@ -9,6 +9,9 @@ on:
       years:
         description: "Años de histórico"
         default: "10"
+      volumes:
+        description: "Múltiplos de volumen a comparar (vacío: el actual, 1.5, 1.2, 1 y sin filtro)"
+        default: ""
 
 permissions:
   contents: write
@@ -29,7 +32,8 @@ jobs:
         env:
           TICKERS: ${{ inputs.tickers }}
           YEARS: ${{ inputs.years }}
-        run: python -m bot.replay --tickers "$TICKERS" --years "$YEARS"
+          VOLUMES: ${{ inputs.volumes }}
+        run: python -m bot.replay --tickers "$TICKERS" --years "$YEARS" --volumes "$VOLUMES"
       - name: Publicar en la web
         run: |
           git config user.name "weinstein-bot"

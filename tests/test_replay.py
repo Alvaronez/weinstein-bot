@@ -56,3 +56,14 @@ def test_posicion_abierta_al_final():
     res = run(closes, vol)
     assert res["open_position"] and res["open_position"]["result_pct"] > 0
     assert "POSICIÓN ABIERTA" in replay.report(res)
+
+
+def test_variantes_de_volumen():
+    closes = STAGE2_SETUP + [104, 106, 108, 110, 112]
+    w, bench = series(closes, [1e6] * len(closes)), series([100.0] * len(closes))
+    res = replay.simulate_variants("TEST", daily_from(w), daily_from(bench), CFG, 3, [2.0, 0.0],
+                                   today=dt.date(2026, 11, 21))
+    assert res["variant_order"] == ["2", "0"]
+    assert not res["variants"]["2"]["open_position"]            # con la regla actual no compra
+    assert res["variants"]["0"]["open_position"]                # sin filtro de volumen, sí
+    assert res["summary"] == res["variants"]["2"]["summary"] and res["chart"]

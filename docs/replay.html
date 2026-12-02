@@ -56,6 +56,10 @@
   .chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12.5px; white-space: nowrap;
           background: var(--chip); }
   .empty { color: var(--ink2); padding: 6px 0; }
+  #variants tbody tr { cursor: pointer; }
+  #variants tbody tr.sel td { background: var(--chip); }
+  #variants tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--bot); padding-left: 10px; }
+  #variants td:first-child { padding-left: 10px; }
   footer { color: var(--ink2); font-size: 12.5px; margin-top: 20px; }
 </style>
 </head>
@@ -67,6 +71,11 @@
     <a href="./">← Panel del bot</a>
   </header>
   <div class="sub" id="meta"></div>
+  <section class="card" id="variants-card" style="display:none">
+    <h2>Volumen exigido en la ruptura</h2>
+    <div class="sub">La misma repetición con distintas exigencias. Pulsa una fila para verla en el gráfico.</div>
+    <div class="scrollx" id="variants"></div>
+  </section>
   <section class="kpis" id="kpis"></section>
 
   <section class="card">
@@ -201,6 +210,30 @@ function draw(d) {
   cv.onmouseleave = () => { tip.style.display = "none"; };
 }
 
+const vname = (k, cur) => (k === "0" ? "Sin filtro de volumen" : num(Number(k), k.includes(".") ? 1 : 0) + "× la media")
+  + (k === cur ? " · regla actual" : "");
+
+function variants(full, sel) {
+  if (!full.variants) { $("variants-card").style.display = "none"; return; }
+  $("variants-card").style.display = "";
+  const rows = full.variant_order.map(k => ({ k, s: full.variants[k].summary, open: full.variants[k].open_position }));
+  $("variants").innerHTML = "<table><thead><tr><th>Exigencia</th><th class='n'>Operaciones</th><th class='n'>Con ganancia</th>"
+    + "<th class='n'>Resultado encadenado</th><th class='n'>Posición abierta</th><th class='n'>Tiempo invertido</th></tr></thead><tbody>"
+    + rows.map(r => `<tr data-k="${r.k}" class="${r.k === sel ? "sel" : ""}"><td>${esc(vname(r.k, full.current_volume))}</td>
+      <td class="n">${r.s.trades}</td><td class="n">${r.s.wins}</td>
+      <td class="n ${sign(r.s.compound_pct)}">${pct(r.s.compound_pct)}</td>
+      <td class="n ${r.open ? sign(r.open.result_pct) : ""}">${r.open ? pct(r.open.result_pct) : "—"}</td>
+      <td class="n">${num(r.s.weeks_total ? r.s.weeks_invested / r.s.weeks_total * 100 : 0, 0)} %</td></tr>`).join("")
+    + `</tbody></table><div class="sub" style="margin-top:8px">Comprar y mantener en el mismo periodo: ${pct(rows[0].s.buy_hold_pct)}</div>`;
+  $("variants").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => render(full, tr.dataset.k));
+}
+
+function render(full, key) {
+  const k = full.variants ? (key || full.variant_order[0]) : null;
+  variants(full, k);
+  show(k ? { ...full, ...full.variants[k] } : full);
+}
+
 function show(d) {
   const s = d.summary, cur = d.currency;
   document.title = `${d.symbol} · Repetición histórica`;
@@ -246,7 +279,7 @@ fetch("replay/index.json?" + Date.now()).then(r => r.json()).then(idx => {
   const want = (new URLSearchParams(location.search).get("t") || "").toUpperCase();
   const pick = $("pick");
   pick.innerHTML = names.map(t => `<option ${t === want ? "selected" : ""}>${esc(t)}</option>`).join("");
-  const load = t => fetch(`replay/${encodeURIComponent(t)}.json?` + Date.now()).then(r => r.json()).then(show);
+  const load = t => fetch(`replay/${encodeURIComponent(t)}.json?` + Date.now()).then(r => r.json()).then(d => render(d));
   pick.onchange = () => { history.replaceState(null, "", "?t=" + encodeURIComponent(pick.value)); load(pick.value); };
   load(names.includes(want) ? want : names[0]);
 }).catch(() => { $("meta").textContent = "Todavía no se ha repetido ningún valor. Pide a Claude que analice uno."; });

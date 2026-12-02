@@ -233,13 +233,37 @@ def report(res: dict) -> str:
     return "\n".join(lines)
 
 
+VARIANT_KEYS = ("summary", "trades", "events", "open_position", "pending", "stops")
+
+
+def simulate_variants(symbol, daily, bench_daily, cfg, years, volumes, today=None) -> dict:
+    """La misma repetición con distintas exigencias de volumen en la ruptura. La primera es la principal."""
+    out = None
+    for v in volumes:
+        c = json.loads(json.dumps(cfg))
+        c["entry"]["breakout_volume_mult"] = v
+        res = simulate(symbol, daily, bench_daily, c, years, today)
+        if res.get("error"):
+            return res
+        if out is None:
+            out = dict(res)
+            out["variants"], out["variant_order"] = {}, []
+        key = f"{v:g}"
+        out["variants"][key] = {k: res[k] for k in VARIANT_KEYS}
+        out["variant_order"].append(key)
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tickers", required=True, help="tickers de Yahoo separados por espacios o comas")
     ap.add_argument("--years", type=int, default=10)
+    ap.add_argument("--volumes", default="", help="múltiplos de volumen a comparar; el primero es el principal")
     args = ap.parse_args(argv)
     cfg = config.load()
     tickers = [x.strip().upper() for x in args.tickers.replace(",", " ").split() if x.strip()]
+    actual = cfg["entry"]["breakout_volume_mult"]
+    volumes = [float(x) for x in args.volumes.replace(",", " ").split()] or [actual, 1.5, 1.2, 1.0, 0.0]
     benches = {x: cfg["benchmark"]["us" if currency(x) == "$" else "eu"] for x in tickers}
     raw = data.download_daily(sorted(set(tickers) | set(benches.values())), period=f"{args.years + 3}y")
     out_dir = config.ROOT / "docs" / "replay"
@@ -251,15 +275,21 @@ def main(argv=None):
             print(f"=== {x}: sin datos en Yahoo (¿ticker correcto?)")
             continue
         try:
-            res = simulate(x, raw[x], raw[benches[x]], cfg, args.years)
+            res = simulate_variants(x, raw[x], raw[benches[x]], cfg, args.years, volumes)
         except Exception as exc:
             print(f"=== {x}: error en la simulación ({exc})")
             continue
-        print(report(res))
-        if not res.get("error"):
-            (out_dir / f"{x}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-            index[x] = {"generated": res["generated"], "trades": res["summary"]["trades"],
-                        "compound_pct": res["summary"]["compound_pct"]}
+        if res.get("error"):
+            print(report(res))
+            continue
+        res["current_volume"] = f"{actual:g}"
+        for key in res["variant_order"]:
+            view = {**res, **res["variants"][key]}
+            print(f"\n##### volumen exigido {key}×")
+            print(report(view))
+        (out_dir / f"{x}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        index[x] = {"generated": res["generated"], "trades": res["summary"]["trades"],
+                    "compound_pct": res["summary"]["compound_pct"]}
     index_path.write_text(json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
