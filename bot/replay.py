@@ -268,8 +268,16 @@ def main(argv=None):
     ap.add_argument("--tickers", required=True, help="tickers de Yahoo separados por espacios o comas")
     ap.add_argument("--years", type=int, default=10)
     ap.add_argument("--volumes", default="", help="múltiplos de volumen a comparar; el primero es el principal")
+    ap.add_argument("--set", dest="overrides", default="",
+                    help="prueba sin publicar: reglas cambiadas, p. ej. entry.min_reward_risk=0")
     args = ap.parse_args(argv)
     cfg = config.load()
+    overrides = [x for x in args.overrides.replace(",", " ").split() if "=" in x]
+    for item in overrides:
+        key, value = item.split("=", 1)
+        section, name = key.split(".", 1)
+        cfg[section][name] = type(cfg[section][name])(float(value))
+        print(f"PRUEBA (no se publica): {key} = {cfg[section][name]}")
     tickers = [x.strip().upper() for x in args.tickers.replace(",", " ").split() if x.strip()]
     actual = cfg["entry"]["breakout_volume_mult"]
     volumes = [float(x) for x in args.volumes.replace(",", " ").split()] or [actual, 1.5, 1.2, 1.0, 0.0]
@@ -296,10 +304,13 @@ def main(argv=None):
             view = {**res, **res["variants"][key]}
             print(f"\n##### volumen exigido {key}×")
             print(report(view))
+        if overrides:
+            continue
         (out_dir / f"{x}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
         index[x] = {"generated": res["generated"], "trades": res["summary"]["trades"],
                     "compound_pct": res["summary"]["compound_pct"]}
-    index_path.write_text(json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+    if not overrides:
+        index_path.write_text(json.dumps(dict(sorted(index.items())), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
