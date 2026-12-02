@@ -62,6 +62,13 @@ def test_r_e4_resistencia_superior_cercana():
     assert setup is None and "resistencia superior" in reason
 
 
+def test_r_e4_resistencia_superior_con_margen_suficiente():
+    closes = [130] * 30 + ramp(130, 75, 20) + OVERHEAD[50:] + [104]
+    setup, reason, _ = strategy.check_entry(analyzed(closes, spike(closes)), CFG)
+    assert setup, reason
+    assert setup["room_pct"] >= 12 and "siguiente resistencia" in reason
+
+
 def test_r_e1_lejos_de_la_media_tambien_compra_con_stop_bajo_la_mm30():
     closes = [50] * 60 + ramp(50, 100, 16) + [100, 97, 95, 96, 98, 104]
     w = analyzed(closes, spike(closes))

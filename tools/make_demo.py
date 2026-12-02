@@ -68,7 +68,7 @@ def main():
                 {"symbol": "EJEMPLO6", "market": "US",
                  "reason": "ruptura de 77.40 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"},
                 {"symbol": "EJEMPLO7", "market": "US",
-                 "reason": "resistencia superior en 111.10: recorrido/riesgo 1.0 < 2"},
+                 "reason": "resistencia superior en 111.10: a un 5 % de la compra (mínimo 12 %)"},
                 {"symbol": "EJEMPLO8", "market": "US",
                  "reason": "ruptura de 65.30 fallida: el precio volvió a perder el nivel"},
             ],

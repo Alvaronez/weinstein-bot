@@ -13,7 +13,7 @@ on:
         description: "Múltiplos de volumen a comparar (vacío: el actual, 1.5, 1.2, 1 y sin filtro)"
         default: ""
       ajustes:
-        description: "Prueba sin publicar: reglas cambiadas (entry.min_reward_risk=0)"
+        description: "Prueba sin publicar: reglas cambiadas (entry.min_room=0)"
         default: ""
 
 permissions:

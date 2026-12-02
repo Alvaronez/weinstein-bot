@@ -269,7 +269,7 @@ def main(argv=None):
     ap.add_argument("--years", type=int, default=10)
     ap.add_argument("--volumes", default="", help="múltiplos de volumen a comparar; el primero es el principal")
     ap.add_argument("--set", dest="overrides", default="",
-                    help="prueba sin publicar: reglas cambiadas, p. ej. entry.min_reward_risk=0")
+                    help="prueba sin publicar: reglas cambiadas, p. ej. entry.min_room=0")
     args = ap.parse_args(argv)
     cfg = config.load()
     overrides = [x for x in args.overrides.replace(",", " ").split() if "=" in x]

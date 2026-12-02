@@ -48,7 +48,7 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
   - **compra en confirmación** — solo el fin de semana de la ruptura y si el cierre no supera en más de un 7 % el nivel roto; límite un 1 % sobre el último cierre;
   - **compra en retroceso** — durante toda la ventana de 6 semanas; límite un 1 % sobre el nivel roto.
 - **R-E4** El sistema NO DEBE colocar una orden SI:
-  - a) existe una resistencia anterior por encima tal que (resistencia − entrada) / (entrada − stop) < 2;
+  - a) la siguiente resistencia anterior queda a menos de un **12 %** por encima del precio de compra (el 12 % es la rentabilidad anual objetivo). Ese margen se guarda en cada señal (`room_pct`; subida libre si no hay resistencia) y DEBE puntuar en el motor de patrimonio al elegir entre señales o sustituir una posición por otra (pendiente de definir, R-P);
   - b) (Retirado: no hay tope de distancia al stop. Un stop lejano reduce el capital invertido, R-E5.)
   - c) el S&P 500 está en Fase 4.
   SI el S&P 500 está en Fase 3, el riesgo por operación DEBE reducirse a la mitad.

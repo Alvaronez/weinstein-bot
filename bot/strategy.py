@@ -157,7 +157,7 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
             notes.append(f"cierre un {close / level - 1:.0%} sobre el nivel roto: solo se espera el retroceso")
     orders.append({"kind": "retroceso", "limit": round_price(level * (1 + e["pullback_buffer"]))})
 
-    # R-E4 · resistencias anteriores a la ruptura que queden por encima
+    # R-E4 · la siguiente resistencia debe dejar al menos un 12 % de margen sobre la compra
     top = max(o["limit"] for o in orders)
     above = [z["level"] for z in zones_above(w, cfg)
              if z["confirmed"] and z["age"] > ago and z["level"] > top]
@@ -170,16 +170,18 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
             why = "el stop quedaría por encima del precio de compra"
             continue
         if next_res is not None:
-            rr = (next_res - o["limit"]) / risk
-            if rr < e["min_reward_risk"]:
-                why = (f"resistencia superior en {next_res:.2f}: "
-                       f"recorrido/riesgo {rr:.1f} < {e['min_reward_risk']:.0f}")
+            room = next_res / o["limit"] - 1
+            if room < e["min_room"]:
+                why = (f"resistencia superior en {next_res:.2f}: a un {room:.0%} de la compra "
+                       f"(mínimo {e['min_room']:.0%})")
                 continue
         kept.append(o)
     if not kept:
         return None, why, True
 
-    libre = "subida libre" if next_res is None else f"siguiente resistencia {next_res:.2f}"
+    room_pct = None if next_res is None else round((next_res / kept[0]["limit"] - 1) * 100, 1)
+    libre = ("subida libre" if next_res is None
+             else f"siguiente resistencia {next_res:.2f} (a un {room_pct:.0f} %)")
     risk_pct = (kept[0]["limit"] - stop) / kept[0]["limit"] * 100
     reason = (f"{STAGE_NAMES[stage]}; rompió {level:.2f} ({bo['touches']} toques) {cuando} con "
               f"{bo['vol_ratio']:.1f}× de volumen; MRS {r['mrs']:+.1f}; {libre}; "
@@ -192,6 +194,7 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         "pivot": round_price(pivot),
         "vol_ratio": round(bo["vol_ratio"], 1), "mrs": round(float(r["mrs"]), 1),
         "next_resistance": None if next_res is None else round_price(next_res),
+        "room_pct": room_pct,   # margen hasta la siguiente resistencia; None = subida libre
         "reason": reason,
     }, reason, True
 
