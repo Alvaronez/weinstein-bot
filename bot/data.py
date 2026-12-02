@@ -40,6 +40,19 @@ def download_daily(tickers: list[str], period="4y", chunk=100) -> dict[str, pd.D
                     out[t] = d
             except KeyError:
                 pass
+    # Yahoo falla a veces con un ticker suelto (caché bloqueada, límite de peticiones): se reintenta uno a uno
+    missing = [t for t in tickers if t not in out]
+    for t in missing[:40]:
+        for _ in range(2):
+            try:
+                df = yf.download([t], period=period, interval="1d", auto_adjust=False, group_by="ticker",
+                                 threads=False, progress=False)
+                d = (df[t] if isinstance(df.columns, pd.MultiIndex) else df).dropna(subset=["Close"])
+                if len(d):
+                    out[t] = d
+                    break
+            except Exception:
+                pass
     return out
 
 
