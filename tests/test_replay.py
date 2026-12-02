@@ -68,3 +68,16 @@ def test_variantes_de_volumen():
     assert not res["variants"]["2"]["open_position"]            # con la regla actual no compra
     assert res["variants"]["0"]["open_position"]                # sin filtro de volumen, sí
     assert res["summary"] == res["variants"]["2"]["summary"] and res["chart"]
+
+
+def test_backtest_agrega_operaciones():
+    from bot import backtest
+    ts = [{"result_pct": 40.0, "r_multiple": 2.0, "account_pct": 2.0, "weeks": 30, "vol_ratio": 2.5,
+           "entry_date": "2024-01-05", "exit_date": "2024-08-02"},
+          {"result_pct": -10.0, "r_multiple": -1.0, "account_pct": -1.0, "weeks": 3, "vol_ratio": 0.8,
+           "entry_date": "2024-03-01", "exit_date": "2024-03-22"}]
+    a = backtest.aggregate(ts)
+    assert a["trades"] == 2 and a["win_rate"] == 50.0 and a["avg_r"] == 0.5 and a["quick_fail_pct"] == 50.0
+    assert backtest.concurrency(ts)["max"] == 2
+    b = backtest.buckets(ts, "vol_ratio", backtest.VOL_BUCKETS)
+    assert b[0]["trades"] == 1 and b[4]["trades"] == 1

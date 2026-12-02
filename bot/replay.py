@@ -69,6 +69,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             "tranches": pos["tranches"], "exit_reason": how,
             "invested_pct": round(cost / equity * 100, 1),
             "account_pct": round((got - cost) / equity * 100, 2),
+            **pos["sig"],   # cómo era la señal: volumen, fuerza relativa, margen y distancia al stop
         })
         pos = None
 
@@ -134,7 +135,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     for o in setup["orders"]:
                         if pos is None or o["kind"] == "retroceso":
                             buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
-                                         "stop": setup["stop"], "zone": bo["level"]})
+                                         "stop": setup["stop"], "zone": bo["level"],
+                                         "sig": {k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")}})
 
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
@@ -164,7 +166,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 if pos is None:
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
-                           "zone": b["zone"]}
+                           "zone": b["zone"], "sig": b["sig"]}
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
                 elif pos["tranches"] < 2:
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])

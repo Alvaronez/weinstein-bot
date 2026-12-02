@@ -1,0 +1,55 @@
+name: Prueba amplia
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Años de histórico"
+        default: "10"
+      volumes:
+        description: "Múltiplos de volumen a comparar"
+        default: "2 1.5 1.2 1 0"
+      tickers:
+        description: "Tickers (vacío: S&P 500 completo)"
+        default: ""
+      limit:
+        description: "Solo los primeros N valores (0: todos)"
+        default: "0"
+      ajustes:
+        description: "Reglas cambiadas para esta prueba (stages.vol_weeks=10)"
+        default: ""
+      nombre:
+        description: "Nombre del resultado"
+        default: "volumen"
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Prueba
+        env:
+          YEARS: ${{ inputs.years }}
+          VOLUMES: ${{ inputs.volumes }}
+          TICKERS: ${{ inputs.tickers }}
+          LIMIT: ${{ inputs.limit }}
+          AJUSTES: ${{ inputs.ajustes }}
+          NOMBRE: ${{ inputs.nombre }}
+        run: python -m bot.backtest --years "$YEARS" --volumes "$VOLUMES" --tickers "$TICKERS" --limit "$LIMIT" --set "$AJUSTES" --name "$NOMBRE"
+      - name: Guardar resultado
+        run: |
+          git config user.name "weinstein-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/backtest
+          git diff --cached --quiet || git commit -m "Prueba amplia: ${{ inputs.nombre }}"
+          git pull -q --rebase origin main
+          git push
