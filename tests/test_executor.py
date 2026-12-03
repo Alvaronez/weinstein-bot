@@ -227,3 +227,29 @@ def test_v2_el_guardian_vende_indice_si_la_liquidez_queda_en_negativo():
     log = executor.guard_cycle(broker, LIVE, empty_state(), "2026-11-24")
     (venta,) = [o for o in broker.orders if o["symbol"] == "SPY"]
     assert venta["side"] == "sell" and 50 <= float(venta["qty"]) <= 52 and any("índice" in x for x in log)
+
+
+def test_v3_ampliacion_solo_con_nueva_ruptura_y_stop_sobre_el_precio_de_compra():
+    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT))}
+    base = {"entry_date": "2026-06-05", "flags": [], "tranches": 2, "qty": 20.0, "qty0": 20.0, "adds": 0,
+            "zone": 80.0}
+
+    def ciclo(stop, avg=85.0, **extra):
+        broker = SimBroker(positions=[{"symbol": "AAA", "qty": 20.0, "avg_entry_price": avg,
+                                        "current_price": 104.0}])
+        state = {"positions": {"AAA": {**base, "stop": stop, **extra}}, "pending": {}}
+        out = executor.weekly_cycle(broker, data, {"AAA": "US"}, LIVE, state, TODAY)
+        return [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"], state, out
+
+    buys, state, out = ciclo(90.0)                       # stop por encima del precio de compra: se amplía
+    assert len(buys) == 1 and float(buys[0]["qty"]) <= 20 and buys[0]["limit_price"] == 105.04
+    assert state["positions"]["AAA"]["pending_add"]["zone"] > 80
+    assert any("Ampliar" in o["kind"] for o in out["week_orders"])
+    assert not ciclo(90.0, avg=103.0)[0]                 # stop por debajo del precio de compra: no
+    assert not ciclo(90.0, adds=2)[0]                    # ya se amplió dos veces: no
+    assert not ciclo(90.0, zone=100.0)[0]                # la misma ruptura de la compra original: no
+    # al ejecutarse, cuenta como ampliación y la nueva ruptura pasa a ser la referencia
+    st = {**base, "stop": 90.0, "pending_add": {"zone": 100.0, "qty": 10}}
+    executor.sync_fills([{"symbol": "AAA", "qty": 30.0, "avg_entry_price": 91.0, "current_price": 104.0}],
+                        {"positions": {"AAA": st}, "pending": {}}, TODAY)
+    assert st["adds"] == 1 and st["zone"] == 100.0 and "pending_add" not in st

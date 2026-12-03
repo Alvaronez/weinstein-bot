@@ -76,7 +76,8 @@ def _order_row(o: dict, state: dict) -> dict:
     elif o["side"] == "buy":
         name = "Compra en retroceso" if "-entp-" in cid else "Compra tras ruptura confirmada"
         kind = f"{name} a {money(o['limit_price'])}"
-        reason = state["pending"].get(sym, {}).get("reason", "")
+        reason = (state["pending"].get(sym, {}).get("reason")
+                  or st.get("pending_add", {}).get("reason", ""))
     elif o["type"] == "stop":
         kind = f"Stop de pérdidas en {money(o['stop_price'])}"
         moved = st.get("stop_moved")

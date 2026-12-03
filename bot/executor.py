@@ -41,9 +41,14 @@ def sync_fills(positions: list[dict], state: dict, today: str) -> None:
                 "tranches": 2 if both else 1,
                 "zone": pend.get("zone") if pend else None,
                 "reason": pend["reason"] if pend else "posición ya existente en la cuenta",
+                "qty0": p["qty"], "adds": 0,
             }
-        elif p["qty"] > st.get("qty", p["qty"]):     # se ejecutó la compra en retroceso
+        elif p["qty"] > st.get("qty", p["qty"]):     # se ejecutó la compra en retroceso o una ampliación
             st["tranches"] = 2
+            add = st.pop("pending_add", None)
+            if add:
+                st["adds"] = st.get("adds", 0) + 1
+                st["zone"] = add["zone"]
             state["pending"].pop(sym, None)
         st["qty"] = p["qty"]
     for sym in set(state["positions"]) - set(held):
@@ -166,6 +171,8 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
         if o["side"] == "buy" and o["client_order_id"].startswith(f"{PREFIX}-ent"):
             broker.cancel(o["id"])
     state["pending"] = {}
+    for st in state["positions"].values():
+        st.pop("pending_add", None)   # ampliaciones que no llegaron a ejecutarse
     orders = [o for o in broker.open_orders() if o["side"] == "sell" and o["status"] != "held"]
 
     # Posiciones abiertas
@@ -264,7 +271,38 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
         todo = s["orders"]
         single = bool(cfg["entry"].get("full_first"))
         if sym in held and single:
-            continue   # la primera compra ya llevó el tamaño completo
+            # v3 · ampliación: nueva ruptura confirmada esta semana, por encima de la anterior,
+            # con la posición sin señales de debilidad y el stop ya sobre el precio de compra
+            st = state["positions"][sym]
+            p = next(x for x in positions if x["symbol"] == sym)
+            pyr = cfg["entry"].get("pyramid", 0)
+            if (not pyr or sym in exiting or st.get("flags") or st.get("adds", 0) >= pyr or s["weeks_ago"] != 0
+                    or not st.get("zone") or s["zone"] <= st["zone"] * 1.005 or not st.get("stop")
+                    or st["stop"] < p["avg_entry_price"] or market_stage == 4):
+                continue
+            limit = s["orders"][0]["limit"]
+            if limit <= st["stop"]:
+                continue
+            qty = min(strategy.position_size(acct["equity"], limit, st["stop"], cfg, market_stage),
+                      int(st.get("qty0") or p["qty"]))
+            qty = min(qty, int((cfg["risk"]["max_position_pct"] * acct["equity"] - p["qty"] * limit) // limit))
+            if qty < 1 or qty * limit > budget:
+                continue
+            try:
+                _submit_entry(broker, sym, qty, limit, st["stop"], "confirmación")
+            except BrokerError as exc:
+                rejected.append({"symbol": sym, "market": "US",
+                                 "reason": f"orden rechazada por Alpaca: {str(exc)[:120]}"})
+                continue
+            budget -= qty * limit
+            funded.append(qty * limit)
+            st["pending_add"] = {"zone": s["zone"], "qty": qty,
+                                 "reason": "Ampliación: nueva ruptura con la posición ya protegida. " + s["reason"]}
+            week_orders.append({"symbol": sym, "reason": st["pending_add"]["reason"],
+                                "kind": f"Ampliar la posición a {money(limit)} · stop en {money(st['stop'])}"})
+            decisions.append({"symbol": sym, "action": "Ampliación",
+                              "detail": f"{qty} títulos a {limit:.2f}; stop {st['stop']:.2f}. {s['reason']}"})
+            continue
         if sym in held:
             st = state["positions"][sym]
             # R-E6: a una posición abierta solo se le añade la compra en retroceso,
