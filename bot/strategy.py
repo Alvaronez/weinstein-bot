@@ -294,10 +294,11 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
     # R-S3, R-S4 · stop de seguimiento, nunca baja
     lows = [p for d, p in swing_lows(w, st["swing_window"])
             if cur_stop is None or d >= entry_date]
+    trail = st.get("trail_buffer", st["buffer"])   # trail_buffer solo se usa en pruebas
     candidate = None
     if lows:
         ref = lows[-1] if stage == 3 else min(lows[-1], sma)
-        candidate = ref * (1 - st["buffer"])
+        candidate = ref * (1 - trail)
     elif cur_stop is None:
         candidate = sma * (1 - st["buffer"])
     new_stop = cur_stop

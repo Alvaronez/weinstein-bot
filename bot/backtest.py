@@ -75,16 +75,32 @@ def buckets(trades: list[dict], field: str, ranges: list[tuple], none_label: str
     return out
 
 
-# Experimentos con nombre: cada variante cambia claves de cfg["entry"]
+# Experimentos con nombre: cada variante cambia claves "sección.clave" de la configuración
 EXPERIMENTS = {
     "entrada": [
         ("cierre", {}),
-        ("anticipada", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "completa"}),
-        ("anticipada_suave", {"mode": "anticipada", "pre_filter": "suave", "confirm": "completa"}),
-        ("anticipada_precio", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "precio"}),
-        ("anticipada_sin_revision", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "ninguna"}),
+        ("anticipada", {"entry.mode": "anticipada", "entry.pre_filter": "estricto", "entry.confirm": "completa"}),
+        ("anticipada_suave", {"entry.mode": "anticipada", "entry.pre_filter": "suave", "entry.confirm": "completa"}),
+        ("anticipada_precio", {"entry.mode": "anticipada", "entry.pre_filter": "estricto", "entry.confirm": "precio"}),
+        ("anticipada_sin_revision", {"entry.mode": "anticipada", "entry.pre_filter": "estricto", "entry.confirm": "ninguna"}),
+    ],
+    "salidas": [
+        ("actual", {}),
+        ("colchon_3", {"stops.trail_buffer": 0.03}),
+        ("colchon_5", {"stops.trail_buffer": 0.05}),
+        ("colchon_8", {"stops.trail_buffer": 0.08}),
+        ("cierre_semanal", {"stops.on_close": True}),
+        ("sin_reducciones", {"weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}),
     ],
 }
+
+
+def _variant(cfg: dict, changes: dict) -> dict:
+    c = json.loads(json.dumps(cfg))
+    for key, value in changes.items():
+        section, name = key.split(".", 1)
+        c[section][name] = value
+    return c
 
 
 def _one(args):
@@ -127,7 +143,7 @@ def main(argv=None):
         print(f"REGLA CAMBIADA: {key} = {cfg[section][name]}")
     volumes = [float(x) for x in args.volumes.replace(",", " ").split()] or [2.0, 1.5, 1.2, 1.0, 0.0]
     if args.experiment:
-        variants = [(k, {**cfg, "entry": {**cfg["entry"], **changes}}) for k, changes in EXPERIMENTS[args.experiment]]
+        variants = [(k, _variant(cfg, changes)) for k, changes in EXPERIMENTS[args.experiment]]
     else:
         variants = [(f"{v:g}", {**cfg, "entry": {**cfg["entry"], "breakout_volume_mult": v}}) for v in volumes]
     tickers = [x.upper() for x in args.tickers.replace(",", " ").split()] or universe._index("sp500")

@@ -95,6 +95,11 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     sells.append(("reduccion", d["fraction"], why))
             stops[_d(date)] = pos["stop"]
 
+        # ---------- solo pruebas: el stop se ejecuta con el cierre semanal, no dentro de la semana
+        if pos and cfg["stops"].get("on_close") and float(wt["close"].iloc[-1]) < pos["stop"] \
+                and not any(k == "salida" for k, _, _ in sells):
+            sells = [("salida", 1.0, "cierre semanal bajo el stop")]
+
         # ---------- compra anticipada (solo pruebas): revisión del fin de semana de la compra
         mode = cfg["entry"].get("mode", "cierre")
         if pos and pos.get("check"):
@@ -175,7 +180,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pct = (r["open"] / pos["avg"] - 1) * 100
                     if kind == "salida" or pos["qty"] == 0:
                         log(day, "salida", f"Salida total a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}", r["open"])
-                        close_trade(day, "No confirmada" if why.startswith("ruptura no confirmada") else "Fase 4")
+                        close_trade(day, "No confirmada" if why.startswith("ruptura no confirmada")
+                                    else "Stop" if why.startswith("cierre semanal bajo") else "Fase 4")
                         break
                     log(day, "reduccion", f"Venta del {frac:.0%} a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}",
                         r["open"])
@@ -204,7 +210,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos["tranches"] = 2
                     pos["buys"].append((b["qty"], price))
                     log(day, "compra", f"Compra 2 {nombre} a {_num(price)} {cur}", price)
-            if pos and r["low"] <= pos["stop"]:
+            if pos and r["low"] <= pos["stop"] and not cfg["stops"].get("on_close"):
                 price = float(min(r["open"], pos["stop"]))
                 pct = (price / pos["avg"] - 1) * 100
                 pos["sells"].append((pos["qty"], price))
