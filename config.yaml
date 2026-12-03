@@ -33,6 +33,8 @@ entry:                      # R-E
   pullback_buffer: 0.01       # límite de la compra en retroceso sobre el nivel roto
   min_room: 0.12
   min_price: 5.0
+  min_mrs: 10                 # fuerza relativa de Mansfield mínima para comprar (v1)
+  full_first: true            # una sola compra con el tamaño completo: tras la ruptura o, si ya pasó, en el retroceso (v1)
 
 risk:                       # R-E5
   risk_per_trade: 0.01

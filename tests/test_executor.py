@@ -3,7 +3,7 @@ import copy
 from bot import executor
 from bot.broker import DryRun, SimBroker
 
-from .helpers import (BREAKOUT, CFG, OVERHEAD, PULLBACK, STAGE2_SETUP, STAGE3, STAGE4, analyzed,
+from .helpers import (BREAKOUT, CFG, LIVE, OVERHEAD, PULLBACK, STAGE2_SETUP, STAGE3, STAGE4, analyzed,
                       ramp, spike)
 
 TODAY = "2026-11-21"
@@ -160,3 +160,15 @@ def test_r_x4_un_error_no_detiene_el_ciclo():
     out = executor.weekly_cycle(broker, data, {}, CFG, state, TODAY)
     actions = {d["symbol"]: d["action"] for d in out["decisions"]}
     assert actions == {"ZZZ": "Error", "DDD": "Mantener"}
+
+
+def test_v1_una_sola_compra_con_el_tamano_completo():
+    broker, state = SimBroker(), empty_state()
+    data, markets = universe()
+    executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
+    buys = [o for o in broker.orders if o["side"] == "buy"]
+    assert [(o["symbol"], o["limit_price"]) for o in buys] == [("AAA", 105.04)]
+    base, state2 = SimBroker(), empty_state()
+    executor.weekly_cycle(base, data, markets, CFG, state2, TODAY)
+    mitad = next(o for o in base.orders if o["side"] == "buy")["qty"]
+    assert float(buys[0]["qty"]) >= 2 * float(mitad)

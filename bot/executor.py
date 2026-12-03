@@ -213,6 +213,9 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             europe.append(s)
             continue
         todo = s["orders"]
+        single = bool(cfg["entry"].get("full_first"))
+        if sym in held and single:
+            continue   # la primera compra ya llevó el tamaño completo
         if sym in held:
             st = state["positions"][sym]
             # R-E6: a una posición abierta solo se le añade la compra en retroceso,
@@ -231,7 +234,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             continue
         full = strategy.position_size(acct["equity"], max(o["limit"] for o in s["orders"]),
                                       s["stop"], cfg, market_stage)
-        half = full // 2
+        half = full if single else full // 2
         cost = sum(half * o["limit"] for o in todo)
         if half < 1:
             rejected.append({"symbol": sym, "market": "US", "reason": "tamaño inferior a 1 título por compra"})

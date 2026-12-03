@@ -92,6 +92,10 @@ EXPERIMENTS = {
         ("cierre_semanal", {"stops.on_close": True}),
         ("sin_reducciones", {"weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}),
     ],
+    "versiones": [
+        ("v0", {"entry.min_mrs": 0, "entry.full_first": False}),
+        ("v1", {}),
+    ],
     "mejoras": [
         ("actual", {}),
         ("mrs_5", {"entry.min_mrs": 5}),
@@ -137,13 +141,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--years", type=int, default=10)
     ap.add_argument("--volumes", default="")
-    ap.add_argument("--tickers", default="", help="vacío: S&P 500 completo")
-    ap.add_argument("--limit", type=int, default=0, help="solo los primeros N valores (prueba rápida)")
+    ap.add_argument("--tickers", default="", help="vacío: los índices de --universe")
+    ap.add_argument("--universe", default="sp500", help="índices separados por comas: sp500, sp400, nasdaq100")
+    ap.add_argument("--limit", type=int, default=0, help="solo los primeros N valores de cada índice (prueba rápida)")
     ap.add_argument("--set", dest="overrides", default="")
     ap.add_argument("--name", default="volumen")
-    ap.add_argument("--experiment", default="", help="vacío: comparar volúmenes; 'entrada': cierre semanal frente a compra anticipada")
+    ap.add_argument("--experiment", default="", help="vacío: comparar volúmenes; o un nombre de EXPERIMENTS")
+    ap.add_argument("--dump", action="store_true", help="guarda cada operación con sus flujos y cierres semanales")
     args = ap.parse_args(argv)
     cfg = config.load()
+    cfg["dump_paths"] = bool(args.dump)
     for item in [x for x in args.overrides.replace(",", " ").split() if "=" in x]:
         key, value = item.split("=", 1)
         section, name = key.split(".", 1)
@@ -153,17 +160,24 @@ def main(argv=None):
     if args.experiment:
         variants = [(k, _variant(cfg, changes)) for k, changes in EXPERIMENTS[args.experiment]]
     else:
-        variants = [(f"{v:g}", {**cfg, "entry": {**cfg["entry"], "breakout_volume_mult": v}}) for v in volumes]
-    tickers = [x.upper() for x in args.tickers.replace(",", " ").split()] or universe._index("sp500")
-    if args.limit:
-        tickers = tickers[:args.limit]
+        variants = [(f"{v:g}", _variant(cfg, {"entry.breakout_volume_mult": v})) for v in volumes]
+    where = {}
+    if args.tickers:
+        where = {x.upper(): "manual" for x in args.tickers.replace(",", " ").split()}
+    else:
+        for name in [x.strip() for x in args.universe.split(",") if x.strip()]:
+            members = universe._index(name)
+            for t in (members[:args.limit] if args.limit else members):
+                where.setdefault(t, name)
+    tickers = list(where)
     bench = cfg["benchmark"]["us"]
     raw = data.download_daily(sorted(set(tickers) | {bench}), period=f"{args.years + 3}y")
     if bench not in raw:
         raise SystemExit("sin datos del índice de referencia")
     jobs = [(t, raw[t], raw[bench], variants, args.years) for t in tickers if t in raw]
     keys = [k for k, _ in variants]
-    print(f"{len(tickers)} valores en el índice, {len(jobs)} con datos; variantes: {keys}")
+    groups = sorted(set(where.values()))
+    print(f"{len(tickers)} valores ({', '.join(groups)}), {len(jobs)} con datos; variantes: {keys}")
 
     trades = {k: [] for k in keys}
     opened = {k: [] for k in keys}
@@ -174,54 +188,59 @@ def main(argv=None):
                 errors.append(f"{symbol}: {res['error']}")
                 continue
             for k in keys:
-                trades[k] += [{"symbol": symbol, **t} for t in res[k]["trades"]]
+                trades[k] += [{"symbol": symbol, "universe": where[symbol], **t} for t in res[k]["trades"]]
                 if res[k]["open"]:
-                    opened[k].append({"symbol": symbol, **res[k]["open"]})
-            if i % 50 == 0:
+                    opened[k].append({"symbol": symbol, "universe": where[symbol], **res[k]["open"]})
+            if i % 100 == 0:
                 print(f"  {i}/{len(jobs)} valores", flush=True)
 
     out = {"years": args.years, "universe": len(jobs), "errors": errors, "variants": {}}
-    print("\n===== POR VARIANTE (operaciones cerradas)")
-    for k in keys:
-        a = aggregate(trades[k])
-        a["symbols"] = len({t["symbol"] for t in trades[k]})
-        a["open_positions"] = len(opened[k])
-        a["open_avg_pct"] = round(sum(o["result_pct"] for o in opened[k]) / len(opened[k]), 1) if opened[k] else None
-        a["concurrency"] = concurrency(trades[k])
-        years = {}
-        for t in trades[k]:
-            years.setdefault(t["entry_date"][:4], []).append(t)
-        a["by_year"] = {y: aggregate(ts) for y, ts in sorted(years.items())}
-        a["by_exit"] = by_exit(trades[k])
-        out["variants"][k] = a
-        print(f"--- {k}: {json.dumps({x: y for x, y in a.items() if x != 'by_year'}, ensure_ascii=False)}")
-        print("    por año de entrada: " + " · ".join(
-            f"{y}: {s['trades']} op, {s['avg_result_pct']:+.1f} %" for y, s in a["by_year"].items()))
-
-    base = trades[keys[-1]]   # la variante menos exigente contiene casi todas las señales
-    out["base_variant"] = keys[-1]
-    out["by_volume"] = buckets(base, "vol_ratio", VOL_BUCKETS)
-    out["by_room"] = buckets(base, "room_pct", ROOM_BUCKETS, "subida libre")
-    out["by_risk"] = buckets(base, "risk_pct", RISK_BUCKETS)
-    for title, rows in (("VOLUMEN DE LA RUPTURA", out["by_volume"]), ("MARGEN HASTA LA SIGUIENTE RESISTENCIA", out["by_room"]),
-                        ("DISTANCIA AL STOP", out["by_risk"])):
-        print(f"\n===== {title} (variante {keys[-1]}×)")
-        for r in rows:
-            print(f"--- {r['label']}: {json.dumps({x: y for x, y in r.items() if x != 'label'}, ensure_ascii=False)}")
+    for g in groups:
+        print(f"\n===== {g.upper()} · POR VARIANTE (operaciones cerradas)")
+        for k in keys:
+            ts = [t for t in trades[k] if t["universe"] == g]
+            a = aggregate(ts)
+            if not a["trades"]:
+                continue
+            pw = sum(max(t["weeks"], 1) for t in ts)
+            a["per_position_week"] = round(a["account_sum"] / pw, 4)
+            a["est_15_positions"] = round(a["account_sum"] / pw * 780, 1)
+            a["concurrency"] = concurrency(ts)
+            years = {}
+            for t in ts:
+                years.setdefault(t["entry_date"][:4], []).append(t)
+            a["by_year"] = {y: aggregate(x) for y, x in sorted(years.items())}
+            a["by_exit"] = by_exit(ts)
+            out["variants"][f"{g}:{k}"] = a
+            print(f"--- {k}: {json.dumps({x: y for x, y in a.items() if x not in ('by_year', 'by_exit')}, ensure_ascii=False)}")
+            print("    por año de entrada: " + " · ".join(
+                f"{y}: {s['trades']} op, {s['avg_result_pct']:+.1f} %" for y, s in a["by_year"].items()))
     if errors:
         print(f"\n{len(errors)} valores sin simular: " + "; ".join(errors[:15]))
 
     out_dir = config.ROOT / "docs" / "backtest"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{args.name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    fields = ["variant", "symbol", "entry_date", "exit_date", "entry", "exit", "result_pct", "r_multiple", "weeks",
-              "tranches", "exit_reason", "invested_pct", "account_pct", "vol_ratio", "mrs", "room_pct", "risk_pct", "confirmed"]
+    fields = ["variant", "universe", "symbol", "entry_date", "exit_date", "entry", "exit", "result_pct", "r_multiple",
+              "weeks", "tranches", "exit_reason", "invested_pct", "account_pct", "vol_ratio", "mrs", "room_pct",
+              "risk_pct", "confirmed"]
     with open(out_dir / f"{args.name}_operaciones.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         wr.writeheader()
         for k in keys:
             for t in sorted(trades[k], key=lambda t: (t["entry_date"], t["symbol"])):
                 wr.writerow({"variant": k, **t})
+    if args.dump:
+        b = raw[bench]["Adj Close"].dropna()
+        if getattr(b.index, "tz", None) is not None:
+            b.index = b.index.tz_localize(None)
+        bw = b.resample("W-FRI").last().dropna()
+        dump = {"bench": [[d.strftime("%Y-%m-%d"), round(float(v), 2)] for d, v in bw.items()],
+                "trades": {k: trades[k] + opened[k] for k in keys}}
+        dump_dir = config.ROOT / "backtest"
+        dump_dir.mkdir(exist_ok=True)
+        (dump_dir / f"{args.name}.json").write_text(json.dumps(dump, ensure_ascii=False, separators=(",", ":")),
+                                                    encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -72,6 +72,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             **pos["sig"],   # cómo era la señal: volumen, fuerza relativa, margen y distancia al stop
             "confirmed": pos.get("confirmed"),
         })
+        if cfg.get("dump_paths"):
+            trades[-1].update(init_stop=pos["init_stop"], flows=pos["flows"], marks=pos["marks"])
         pos = None
 
     for t in range(t0, n):
@@ -94,6 +96,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 if d["action"] == "reduce":
                     sells.append(("reduccion", d["fraction"], why))
             stops[_d(date)] = pos["stop"]
+            pos["marks"].append([_d(date), round(float(wt["close"].iloc[-1]), 2), pos["stop"]])
 
         # ---------- solo pruebas: el stop se ejecuta con el cierre semanal, no dentro de la semana
         if pos and cfg["stops"].get("on_close") and float(wt["close"].iloc[-1]) < pos["stop"] \
@@ -176,6 +179,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 for kind, frac, why in sells:
                     qty = pos["qty"] if kind == "salida" else min(pos["qty"], max(1, math.floor(pos["qty"] * frac)))
                     pos["sells"].append((qty, float(r["open"])))
+                    pos["flows"].append([_d(day), -qty, round(float(r["open"]), 4)])
                     pos["qty"] -= qty
                     pct = (r["open"] / pos["avg"] - 1) * 100
                     if kind == "salida" or pos["qty"] == 0:
@@ -202,7 +206,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 if pos is None:
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
-                           "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura"}
+                           "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura",
+                           "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": []}
                     if cfg["entry"].get("full_first"):
                         pos["tranches"] = 2   # la primera compra ya lleva el tamaño completo
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
@@ -211,11 +216,13 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos["qty"] += b["qty"]
                     pos["tranches"] = 2
                     pos["buys"].append((b["qty"], price))
+                    pos["flows"].append([_d(day), b["qty"], round(price, 4)])
                     log(day, "compra", f"Compra 2 {nombre} a {_num(price)} {cur}", price)
             if pos and r["low"] <= pos["stop"] and not cfg["stops"].get("on_close"):
                 price = float(min(r["open"], pos["stop"]))
                 pct = (price / pos["avg"] - 1) * 100
                 pos["sells"].append((pos["qty"], price))
+                pos["flows"].append([_d(day), -pos["qty"], round(price, 4)])
                 pos["qty"] = 0
                 log(day, "stop", f"Salta el stop a {_num(price)} {cur} ({pct:+.1f} %)", price)
                 close_trade(day, "Stop")
@@ -227,6 +234,9 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
         open_pos = {"entry_date": _d(pos["entry_date"]), "entry": round(pos["avg"], 2), "stop": pos["stop"],
                     "price": round(float(last["close"]), 2), "tranches": pos["tranches"],
                     "result_pct": round((float(last["close"]) / pos["avg"] - 1) * 100, 1)}
+        if cfg.get("dump_paths"):
+            open_pos.update(init_stop=pos["init_stop"], flows=pos["flows"], marks=pos["marks"], exit_date=None,
+                            **pos["sig"])
     results = [x["result_pct"] for x in trades]
     wins = [x for x in results if x > 0]
     compound = 1.0

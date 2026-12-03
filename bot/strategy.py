@@ -127,7 +127,7 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     starting = stage == 1 and close > sma and r["slope"] >= 0
     if stage != 2 and not starting:
         return None, f"no está en Fase 2 ({STAGE_NAMES[stage]})", False
-    min_mrs = e.get("min_mrs", 0)   # min_mrs solo se usa en pruebas
+    min_mrs = e.get("min_mrs", 0)
     if pd.isna(r["mrs"]) or r["mrs"] <= min_mrs:
         return None, ("fuerza relativa de Mansfield negativa" if not min_mrs
                       else f"fuerza relativa de Mansfield por debajo de {min_mrs}"), False
@@ -157,6 +157,8 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         if close > level * 1.07:
             notes.append(f"cierre un {close / level - 1:.0%} sobre el nivel roto")
     orders.append({"kind": "retroceso", "limit": round_price(level * (1 + e["pullback_buffer"]))})
+    if e.get("full_first"):   # una sola compra con el tamaño completo
+        orders = orders[:1]
 
     # R-E4 · la siguiente resistencia debe dejar al menos un 12 % de margen sobre la compra
     top = max(o["limit"] for o in orders)

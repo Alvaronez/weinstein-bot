@@ -22,7 +22,13 @@ on:
         description: "Nombre del resultado"
         default: "volumen"
       experimento:
-        description: "Vacío: volúmenes. 'entrada': cierre semanal frente a compra anticipada"
+        description: "Vacío: volúmenes. O un nombre de experimento (entrada, salidas, mejoras, versiones...)"
+        default: ""
+      universo:
+        description: "Índices separados por comas (sp500, sp400, nasdaq100)"
+        default: "sp500"
+      volcado:
+        description: "'si' guarda cada operación con su recorrido, para la simulación de cartera"
         default: ""
 
 permissions:
@@ -48,12 +54,15 @@ jobs:
           AJUSTES: ${{ inputs.ajustes }}
           NOMBRE: ${{ inputs.nombre }}
           EXPERIMENTO: ${{ inputs.experimento }}
-        run: python -m bot.backtest --years "$YEARS" --volumes "$VOLUMES" --tickers "$TICKERS" --limit "$LIMIT" --set "$AJUSTES" --name "$NOMBRE" --experiment "$EXPERIMENTO"
+          UNIVERSO: ${{ inputs.universo }}
+          VOLCADO: ${{ inputs.volcado }}
+        run: python -m bot.backtest --years "$YEARS" --volumes "$VOLUMES" --tickers "$TICKERS" --limit "$LIMIT" --set "$AJUSTES" --name "$NOMBRE" --experiment "$EXPERIMENTO" --universe "$UNIVERSO" ${VOLCADO:+--dump}
       - name: Guardar resultado
         run: |
           git config user.name "weinstein-bot"
           git config user.email "actions@users.noreply.github.com"
           git add docs/backtest
+          [ -d backtest ] && git add backtest
           git diff --cached --quiet || git commit -m "Prueba amplia: ${{ inputs.nombre }}"
           git pull -q --rebase origin main
           git push

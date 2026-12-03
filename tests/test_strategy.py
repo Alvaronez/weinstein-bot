@@ -2,7 +2,7 @@ import pandas as pd
 
 from bot import strategy
 
-from .helpers import (BASE, BREAKOUT, CFG, OVERHEAD, PULLBACK, STAGE2_SETUP, STAGE3, STAGE4,
+from .helpers import (BASE, BREAKOUT, CFG, LIVE, OVERHEAD, PULLBACK, STAGE2_SETUP, STAGE3, STAGE4,
                       analyzed, ramp, spike)
 
 
@@ -161,3 +161,13 @@ def test_prueba_compra_anticipada_orden_y_revision():
     ok, why = strategy.confirmation(sin_volumen, CFG, pre["level"], True)
     assert not ok and "volumen" in why
     assert strategy.confirmation(sin_volumen, CFG, pre["level"], False)[0]
+
+
+def test_v1_una_sola_compra_con_tamano_completo_y_fuerza_relativa_minima():
+    w = analyzed(BREAKOUT, spike(BREAKOUT))
+    setup, reason, _ = strategy.check_entry(w, LIVE)
+    assert setup, reason
+    assert [o["kind"] for o in setup["orders"]] == ["confirmación"]
+    exigente = {**LIVE, "entry": {**LIVE["entry"], "min_mrs": 1e6}}
+    setup, reason, _ = strategy.check_entry(w, exigente)
+    assert setup is None and "fuerza relativa" in reason

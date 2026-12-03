@@ -4,7 +4,10 @@ import pandas as pd
 
 from bot import config, strategy
 
-CFG = config.load()
+LIVE = config.load()                      # la configuración real del bot
+CFG = config.load()                       # reglas de base: dos compras a mitad de tamaño y fuerza relativa > 0
+CFG["entry"]["full_first"] = False
+CFG["entry"]["min_mrs"] = 0
 
 
 def series(closes, volume=1_000_000.0, end="2026-11-20"):
