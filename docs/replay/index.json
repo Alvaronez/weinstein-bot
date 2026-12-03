@@ -1,17 +1,222 @@
 {
+ "AAPL": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": -7.6
+ },
+ "ABBV": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "ADBE": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": 1.2
+ },
+ "AMD": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 5,
+  "compound_pct": 23.3
+ },
+ "AMZN": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 33.0
+ },
+ "AVGO": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": -21.6
+ },
+ "BA": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 72.8
+ },
+ "BAC": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "CAT": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": 37.1
+ },
+ "COST": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 43.8
+ },
+ "CRM": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 39.9
+ },
+ "CSCO": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": 37.4
+ },
+ "CVX": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "DIS": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": -5.5
+ },
+ "GE": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": 80.3
+ },
+ "GNRC": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 4,
+  "compound_pct": -7.4
+ },
+ "GOOGL": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": 4.4
+ },
+ "HD": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": -0.9
+ },
+ "INTC": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": 127.4
+ },
  "JMIA": {
   "generated": "2026-12-02 14:19 UTC",
   "trades": 2,
   "compound_pct": 377.3
+ },
+ "JPM": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "KO": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "LLY": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": 93.1
+ },
+ "MCD": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "META": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 74.8
+ },
+ "MRK": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "MRVL": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 5,
+  "compound_pct": 87.8
+ },
+ "MSFT": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
  },
  "MSI": {
   "generated": "2026-12-02 14:19 UTC",
   "trades": 0,
   "compound_pct": 0.0
  },
+ "NFLX": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": 185.1
+ },
+ "NKE": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 2,
+  "compound_pct": -5.5
+ },
  "NVDA": {
   "generated": "2026-12-02 14:19 UTC",
   "trades": 2,
   "compound_pct": 1.6
+ },
+ "ORCL": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 4,
+  "compound_pct": -28.5
+ },
+ "PEP": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "PFE": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "PLTR": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": 353.3
+ },
+ "QCOM": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 5,
+  "compound_pct": -22.2
+ },
+ "TSLA": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "TXN": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 3,
+  "compound_pct": -14.6
+ },
+ "UBER": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": 25.2
+ },
+ "UNH": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": -7.0
+ },
+ "VLO": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 1,
+  "compound_pct": 74.1
+ },
+ "WMT": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 5,
+  "compound_pct": 40.4
+ },
+ "XOM": {
+  "generated": "2026-12-03 20:11 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
  }
 }
