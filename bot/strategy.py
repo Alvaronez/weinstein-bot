@@ -201,6 +201,9 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         "extra": {"stage": stage, "trend_age": int(r["trend_age"]), "touches": bo["touches"],
                   "base_weeks": bo["base_weeks"], "over_level_pct": round((close / level - 1) * 100, 1),
                   "over_sma_pct": round((close / sma - 1) * 100, 1), "slope_pct": round(float(r["slope"]) * 100, 2),
+                  "atr_pct": None if pd.isna(r.get("atr")) else round(float(r["atr"]) / close * 100, 1),
+                  "tight5_pct": round((float(w["high"].iloc[-6:-1].max()) / float(w["low"].iloc[-6:-1].min()) - 1) * 100, 1)
+                  if len(w) > 6 else None,
                   "kind": kept[0]["kind"]},
         "reason": reason,
     }, reason, True
@@ -356,6 +359,24 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
     elif cur_stop is None:
         candidate = sma * (1 - st["buffer"])
     new_stop = cur_stop
+    # Refuerzo de las primeras semanas (solo pruebas): stop al precio de compra y stop ATR
+    entry = pos.get("entry_price")
+    risk0 = entry - pos["init_stop"] if entry and pos.get("init_stop") else None
+    be = st.get("breakeven")
+    if be and entry:
+        trigger = (entry if be == "cierre" else entry * (1 + st.get("breakeven_pct", 0.05)) if be == "pct"
+                   else entry + risk0 if risk0 else None)
+        if trigger is not None and close > trigger:
+            candidate = max(candidate or 0.0, entry)
+    if st.get("chandelier_atr") and "atr" in w and not pd.isna(r["atr"]):
+        since = w["close"][w.index >= entry_date - pd.Timedelta(days=6)]
+        if len(since):
+            candidate = max(candidate or 0.0, float(since.max()) - st["chandelier_atr"] * float(r["atr"]))
+    if st.get("scale_out_r") and risk0 and "tp" not in flags and close >= entry + st["scale_out_r"] * risk0:
+        flags.append("tp")
+        fraction = max(fraction, st.get("scale_out_frac", 0.33))
+        reasons.append(f"ganancia de {st['scale_out_r']:g} veces el riesgo inicial: venta parcial")
+        candidate = max(candidate or 0.0, entry)
     if candidate is not None and candidate < close and (cur_stop is None or candidate > cur_stop):
         new_stop = round_price(candidate)
         if cur_stop is not None:

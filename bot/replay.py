@@ -108,7 +108,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
         # ---------- decisiones del fin de semana: posición abierta
         if pos:
             d = strategy.manage(wt, {"stop": pos["stop"], "entry_date": _d(pos["entry_date"]),
-                                     "flags": pos["flags"], "zone": pos["zone"], "entry_price": pos["avg"]}, cfg)
+                                     "flags": pos["flags"], "zone": pos["zone"], "entry_price": pos["avg"],
+                                     "init_stop": pos["init_stop"]}, cfg)
             pos["flags"] = d["flags"]
             why = "; ".join(r for r in d["reasons"] if not r.startswith("stop subido"))
             if d["action"] == "exit":
@@ -143,7 +144,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 sells = [("salida", 1.0, f"ruptura no confirmada: {why_not}")]
 
         # ---------- decisiones del fin de semana: compras
-        can_add = pos is not None and pos["tranches"] < 2 and not pos["flags"] and not sells
+        weak = pos is not None and any(f != "tp" for f in pos["flags"])   # "tp" es venta parcial con beneficio, no debilidad
+        can_add = pos is not None and pos["tranches"] < 2 and not weak and not sells
         zone = pos["zone"] if pos else None
         if pos is not None:
             armed = None
@@ -197,7 +199,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
 
         # ---------- ampliación (entry.pyramid): nueva ruptura confirmada con la posición ya protegida
         pyr = cfg["entry"].get("pyramid", 0)
-        if pos is not None and pyr and pos.get("adds", 0) < pyr and not pos["flags"] and not sells \
+        if pos is not None and pyr and pos.get("adds", 0) < pyr and not weak and not sells \
                 and pos["stop"] >= pos["avg"] and mstage != 4:
             setup, _, _ = strategy.check_entry(wt, cfg)
             if setup and setup["weeks_ago"] == 0 and setup["zone"] > pos["zone"] * 1.005:

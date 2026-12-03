@@ -99,6 +99,15 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "primeras": [   # refuerzo de las primeras semanas tras la compra
+        ("v3", {}),
+        ("be_cierre", {"stops.breakeven": "cierre"}),
+        ("be_5", {"stops.breakeven": "pct", "stops.breakeven_pct": 0.05}),
+        ("be_10", {"stops.breakeven": "pct", "stops.breakeven_pct": 0.10}),
+        ("be_1r", {"stops.breakeven": "r"}),
+        ("atr_3", {"stops.chandelier_atr": 3.0}),
+        ("parcial_1r", {"stops.scale_out_r": 1.0}),
+    ],
     "fase3var": [   # cuánto vender en Fase 3 según el estado del valor
         ("v3", {}),
         ("variable", {"weakness.stage3_variable": "completa"}),

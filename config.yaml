@@ -47,10 +47,16 @@ stops:                      # R-S
   buffer: 0.01
   swing_window: 2
   fallback_pct: 0.08        # solo si el guardián encuentra una posición sin stop previsto
+  # refuerzo de las primeras semanas (solo pruebas; vacío o 0 = desactivado)
+  breakeven: ""             # "cierre", "pct" o "r": cuándo sube el stop al precio de compra
+  breakeven_pct: 0.05
+  chandelier_atr: 0         # stop = máximo cierre desde la compra menos N veces el ATR semanal
+  scale_out_r: 0            # vender scale_out_frac cuando la ganancia alcanza N veces el riesgo inicial
+  scale_out_frac: 0.33
 
 idle:                       # v2 · la liquidez que no está en acciones se aparca en el índice
   symbol: SPY
-  fraction: 1.0             # parte de la liquidez libre que se aparca (0 = desactivado)
+  fraction: 0               # parte de la liquidez libre que se aparca (0 = desactivado; lo estuvo al 100 % en la v2)
   rule: siempre             # "siempre" o "mm30" (solo con el índice por encima de su media de 30 semanas)
 
 exits:                      # salidas adicionales; 0 = desactivada

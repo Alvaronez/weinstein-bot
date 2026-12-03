@@ -192,10 +192,14 @@ def test_v2_el_guardian_cancela_las_compras_sobrantes_cuando_la_cartera_se_llena
     assert other not in state["pending"] and any("cancelada" in x for x in log)
 
 
+PARK = copy.deepcopy(LIVE)        # la función existe y está desactivada por defecto
+PARK["idle"]["fraction"] = 1.0
+
+
 def test_v2_la_liquidez_libre_se_aparca_en_el_indice():
     broker, state = SimBroker(), empty_state()
     data, markets = universe()
-    out = executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
+    out = executor.weekly_cycle(broker, data, markets, PARK, state, TODAY)
     compra = next(o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit")
     indice = next(o for o in broker.orders if o["symbol"] == "SPY")
     precio = float(data["SPY"]["close"].iloc[-1])
@@ -210,7 +214,7 @@ def test_v2_se_vende_indice_para_pagar_las_compras_y_no_se_gestiona_como_posicio
     precio = float(data["SPY"]["close"].iloc[-1])
     broker = SimBroker(equity=100_000.0, cash=0.0, positions=[position("SPY", 1000, precio)])
     state = empty_state()
-    executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
+    executor.weekly_cycle(broker, data, markets, PARK, state, TODAY)
     compra = next(o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit")
     venta = next(o for o in broker.orders if o["symbol"] == "SPY")
     assert (venta["side"], venta["type"]) == ("sell", "market")
@@ -218,13 +222,13 @@ def test_v2_se_vende_indice_para_pagar_las_compras_y_no_se_gestiona_como_posicio
     assert "SPY" not in state["positions"]
     # el guardián no le pone stop al índice
     broker.orders.clear()
-    executor.guard_cycle(broker, LIVE, state, "2026-11-24")
+    executor.guard_cycle(broker, PARK, state, "2026-11-24")
     assert not [o for o in broker.orders if o["symbol"] == "SPY"]
 
 
 def test_v2_el_guardian_vende_indice_si_la_liquidez_queda_en_negativo():
     broker = SimBroker(equity=100_000.0, cash=-5_000.0, positions=[position("SPY", 1000, 100.0)])
-    log = executor.guard_cycle(broker, LIVE, empty_state(), "2026-11-24")
+    log = executor.guard_cycle(broker, PARK, empty_state(), "2026-11-24")
     (venta,) = [o for o in broker.orders if o["symbol"] == "SPY"]
     assert venta["side"] == "sell" and 50 <= float(venta["qty"]) <= 52 and any("índice" in x for x in log)
 
