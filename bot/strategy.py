@@ -304,8 +304,19 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
     # stage3_below_ma (solo pruebas): la Fase 3 solo cuenta si el precio ha perdido la media
     if stage == 3 and "stage3" not in flags and (not wk.get("stage3_below_ma") or close < sma):
         flags.append("stage3")
-        fraction = max(fraction, wk["stage3_reduce"])
-        reasons.append("entra en Fase 3 (la MM30 se aplana o el precio la pierde)")
+        part, extra = wk["stage3_reduce"], ""
+        mode = wk.get("stage3_variable")   # solo pruebas: "completa" o "solo_mas"
+        if mode and pos.get("entry_price"):
+            since = w["close"][w.index >= entry_date - pd.Timedelta(days=6)]
+            gain = close / pos["entry_price"] - 1
+            from_high = close / float(since.max()) - 1 if len(since) else 0.0
+            week = close / float(w["close"].iloc[-2]) - 1
+            if gain >= 0.40 or from_high <= -0.20 or week <= -0.08:
+                part, extra = 1.0, " con daño fuerte o tras una gran subida: se vende todo"
+            elif mode == "completa" and close > sma and 0 <= r["slope"] < 0.005:
+                part, extra = 0.25, " solo porque la media se aplana, con el precio por encima: se vende menos"
+        fraction = max(fraction, part)
+        reasons.append("entra en Fase 3 (la MM30 se aplana o el precio la pierde)" + extra)
     n = wk["rs_negative_weeks"]
     if "rs" not in flags and len(w) >= n and (w["mrs"].iloc[-n:] < 0).all():
         flags.append("rs")

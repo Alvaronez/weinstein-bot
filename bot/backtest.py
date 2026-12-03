@@ -99,6 +99,11 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "fase3var": [   # cuánto vender en Fase 3 según el estado del valor
+        ("v3", {}),
+        ("variable", {"weakness.stage3_variable": "completa"}),
+        ("solo_vender_mas", {"weakness.stage3_variable": "solo_mas"}),
+    ],
     "fase3": [   # qué hacer al detectar Fase 3 en una posición abierta
         ("v3", {}),
         ("cerrar_100", {"weakness.stage3_reduce": 1.0}),
