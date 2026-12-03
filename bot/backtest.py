@@ -99,6 +99,11 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "zonas": [   # promediar por zonas, a la baja y con cierre de lo añadido al volver al precio medio
+        ("v3", {}),
+        ("zonas", {"entry.scale": "zonas"}),
+        ("zonas_tp", {"entry.scale": "zonas", "entry.zonas_tp": True}),
+    ],
     "promediar": [   # promediar al alza: empezar con parte y añadir según avanza el precio
         ("v3", {}),
         ("oneil", {"entry.scale": "oneil"}),

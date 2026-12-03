@@ -103,7 +103,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
     for t in range(t0, n):
         wt, date = w.iloc[:t + 1], w.index[t]
         mstage = int(bstage.iloc[t])
-        sells, buys = [], []
+        sells, buys, lsells = [], [], []   # lsells: ventas limitadas (solo en la prueba de promediado por zonas)
 
         # ---------- decisiones del fin de semana: posición abierta
         if pos:
@@ -176,7 +176,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                                                       setup["stop"], cfg, mstage)
                         half = full if cfg["entry"].get("full_first") else full // 2   # full_first: solo pruebas
                         # entry.scale (solo pruebas): promediar al alza empezando con parte de la posición
-                        half = max(1, int(half * {"oneil": 0.5, "tercios": 1 / 3}.get(cfg["entry"].get("scale"), 1.0)))
+                        half = max(1, int(half * {"oneil": 0.5, "tercios": 1 / 3, "zonas": 1 / 3}.get(cfg["entry"].get("scale"), 1.0)))
                         if half < 1:
                             setup, reason = None, "tamaño inferior a 1 título por compra"
                 status = "orden" if setup else next((k for k in CATEGORIES if k in reason), reason)
@@ -197,6 +197,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                             buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
                                          "stop": setup["stop"], "zone": bo["level"],
                                          "full": full, "atr": float(wt["atr"].iloc[-1]),
+                                         "tp": setup.get("next_resistance"),
                                          "sig": {**{k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")},
                                                  **setup.get("extra", {})}})
 
@@ -216,7 +217,25 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
 
         # ---------- promediar al alza (entry.scale, solo pruebas): añadir según avanza el precio
         scale = cfg["entry"].get("scale")
-        if pos is not None and scale and not weak and not sells and mstage != 4 and pos.get("full"):
+        if pos is not None and scale == "zonas" and pos.get("full") and not any(k == "salida" for k, _, _ in sells):
+            # promediado por zonas (solo pruebas): un tercio tras la ruptura, otro en el retroceso al nivel roto
+            # y otro junto a la media de 30 semanas; lo añadido se cierra cuando el precio vuelve al precio medio
+            third = max(1, int(pos["full"] / 3))
+            held = {a["k"] for a in pos["badds"]}
+            l2 = round(pos["zone"] * (1 + cfg["entry"]["pullback_buffer"]), 2)
+            l3 = round(float(wt["sma"].iloc[-1]) * 1.02, 2)
+            if not weak and not sells and mstage != 4:
+                if 2 not in held and l2 > pos["stop"]:
+                    buys.append({"kind": "zona", "k": 2, "limit": l2, "qty": third, "stop": pos["stop"],
+                                 "zone": pos["zone"], "sig": {}})
+                if 3 not in held and pos["stop"] < l3 < l2:
+                    buys.append({"kind": "zona", "k": 3, "limit": l3, "qty": third, "stop": pos["stop"],
+                                 "zone": pos["zone"], "sig": {}})
+            if pos["badds"]:
+                lsells.append({"limit": round(pos["avg"], 2), "qty": pos["badds"][-1]["qty"], "add": pos["badds"][-1]})
+            if cfg["entry"].get("zonas_tp") and pos.get("tp1") and not pos.get("tp_done"):
+                lsells.append({"limit": pos["tp1"], "qty": max(1, pos["qty"] // 3), "tp": True})
+        elif pos is not None and scale and not weak and not sells and mstage != 4 and pos.get("full"):
             e0, atr0 = pos["e0"], pos.get("atr0") or 0.0
             plan = {"oneil": [(e0 * 1.025, 0.30), (e0 * 1.05, 0.20)],
                     "tercios": [(e0 + atr0, 1 / 3), (e0 + 2 * atr0, 1 / 3)],
@@ -274,10 +293,18 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
                            "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura",
                            "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": [], "qty0": b["qty"], "adds": 0,
-                           "full": b.get("full"), "atr0": b.get("atr"), "e0": price, "steps": 0}
+                           "full": b.get("full"), "atr0": b.get("atr"), "e0": price, "steps": 0,
+                           "tp1": b.get("tp"), "badds": [], "tp_done": False}
                     if cfg["entry"].get("full_first"):
                         pos["tranches"] = 2   # la primera compra ya lleva el tamaño completo
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
+                elif b["kind"] == "zona":
+                    pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
+                    pos["qty"] += b["qty"]
+                    pos["badds"].append({"k": b["k"], "qty": b["qty"]})
+                    pos["buys"].append((b["qty"], price))
+                    pos["flows"].append([_d(day), b["qty"], round(price, 4)])
+                    log(day, "compra", f"Promedio en la zona {b['k']} a {_num(price)} {cur}", price)
                 elif b["kind"] in ("ampliación", "escalón"):
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
                     pos["qty"] += b["qty"]
@@ -293,6 +320,24 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos["buys"].append((b["qty"], price))
                     pos["flows"].append([_d(day), b["qty"], round(price, 4)])
                     log(day, "compra", f"Compra 2 {nombre} a {_num(price)} {cur}", price)
+            for ls in lsells:
+                if ls.get("done") or pos is None or r["high"] < ls["limit"]:
+                    continue
+                qty = min(ls["qty"], pos["qty"] - 1)
+                if qty < 1:
+                    continue
+                price = float(max(r["open"], ls["limit"]))
+                ls["done"] = True
+                pos["sells"].append((qty, price))
+                pos["flows"].append([_d(day), -qty, round(price, 4)])
+                pos["qty"] -= qty
+                if ls.get("tp"):
+                    pos["tp_done"] = True
+                    pos["stop"] = max(pos["stop"], round(pos["avg"], 2))
+                    log(day, "reduccion", f"Venta de un tercio en la resistencia a {_num(price)} {cur}; stop al precio medio", price)
+                else:
+                    pos["badds"].remove(ls["add"])
+                    log(day, "reduccion", f"Cierre de lo promediado al volver al precio medio ({_num(price)} {cur})", price)
             if pos and r["low"] <= pos["stop"] and not cfg["stops"].get("on_close"):
                 price = float(min(r["open"], pos["stop"]))
                 pct = (price / pos["avg"] - 1) * 100
