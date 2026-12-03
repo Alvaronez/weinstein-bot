@@ -9,6 +9,10 @@ on:
         description: "Solo simular (no envía órdenes)"
         type: boolean
         default: false
+      forzar:
+        description: "Con 'Solo simular': ensayar aunque el mercado esté abierto"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,7 +34,7 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python -m bot.run_weekly ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python -m bot.run_weekly ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.dry_run && inputs.forzar && '--force' || '' }}
       - name: Guardar estado y web
         run: |
           git config user.name "weinstein-bot"
