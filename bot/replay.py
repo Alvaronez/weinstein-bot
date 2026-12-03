@@ -84,7 +84,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
         # ---------- decisiones del fin de semana: posición abierta
         if pos:
             d = strategy.manage(wt, {"stop": pos["stop"], "entry_date": _d(pos["entry_date"]),
-                                     "flags": pos["flags"]}, cfg)
+                                     "flags": pos["flags"], "zone": pos["zone"], "entry_price": pos["avg"]}, cfg)
             pos["flags"] = d["flags"]
             why = "; ".join(r for r in d["reasons"] if not r.startswith("stop subido"))
             if d["action"] == "exit":
@@ -166,7 +166,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                         if pos is None or o["kind"] == "retroceso":
                             buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
                                          "stop": setup["stop"], "zone": bo["level"],
-                                         "sig": {k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")}})
+                                         "sig": {**{k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")},
+                                                 **setup.get("extra", {})}})
 
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
@@ -185,7 +186,9 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     if kind == "salida" or pos["qty"] == 0:
                         log(day, "salida", f"Salida total a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}", r["open"])
                         close_trade(day, "No confirmada" if why.startswith("ruptura no confirmada")
-                                    else "Stop" if why.startswith("cierre semanal bajo") else "Fase 4")
+                                    else "Stop" if why.startswith("cierre semanal bajo")
+                                    else "Ruptura fallida" if why.startswith("ruptura fallida")
+                                    else "Sin avance" if why.startswith("sin avance") else "Fase 4")
                         break
                     log(day, "reduccion", f"Venta del {frac:.0%} a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}",
                         r["open"])

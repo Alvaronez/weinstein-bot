@@ -198,6 +198,10 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         "vol_ratio": round(bo["vol_ratio"], 1), "mrs": round(float(r["mrs"]), 1),
         "next_resistance": None if next_res is None else round_price(next_res),
         "room_pct": room_pct,   # margen hasta la siguiente resistencia; None = subida libre
+        "extra": {"stage": stage, "trend_age": int(r["trend_age"]), "touches": bo["touches"],
+                  "base_weeks": bo["base_weeks"], "over_level_pct": round((close / level - 1) * 100, 1),
+                  "over_sma_pct": round((close / sma - 1) * 100, 1), "slope_pct": round(float(r["slope"]) * 100, 2),
+                  "kind": kept[0]["kind"]},
         "reason": reason,
     }, reason, True
 
@@ -282,6 +286,18 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
     if stage == 4:
         return {"action": "exit", "fraction": 1.0, "stop": cur_stop, "flags": flags,
                 "reasons": ["Fase 4: cierre bajo la MM30 descendente"]}
+
+    # Salidas adicionales (desactivadas si valen 0): ruptura fallida y posición que no avanza
+    ex = cfg.get("exits") or {}
+    held = int((w.index >= entry_date).sum())   # semanas en cartera, contando la de la compra
+    if ex.get("fail_weeks") and pos.get("zone") and held <= ex["fail_weeks"] \
+            and close < pos["zone"] * (1 - ex.get("fail_tolerance", 0.0)):
+        return {"action": "exit", "fraction": 1.0, "stop": cur_stop, "flags": flags,
+                "reasons": [f"ruptura fallida: cierre semanal por debajo del nivel roto ({pos['zone']:.2f})"]}
+    if ex.get("time_weeks") and pos.get("entry_price") and held == ex["time_weeks"] \
+            and close < pos["entry_price"] * (1 + ex.get("time_min_gain", 0.0)):
+        return {"action": "exit", "fraction": 1.0, "stop": cur_stop, "flags": flags,
+                "reasons": [f"sin avance tras {held} semanas"]}
 
     # R-D1..R-D4 · reducciones, cada una una sola vez
     fraction, reasons = 0.0, []

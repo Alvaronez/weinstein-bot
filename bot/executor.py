@@ -136,7 +136,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                 decisions.append({"symbol": sym, "action": "Mantener",
                                   "detail": f"sin datos esta semana; {note}"})
                 continue
-            d = strategy.manage(w, st, cfg)
+            d = strategy.manage(w, {**st, "entry_price": p["avg_entry_price"]}, cfg)
             before = st["stop"]
             st["flags"], st["stop"] = d["flags"], d["stop"]
             st.pop("stop_moved", None)

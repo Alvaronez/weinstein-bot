@@ -1,0 +1,197 @@
+"""Simulación de cartera a partir de las operaciones que guarda bot.backtest --dump.
+
+    python -m bot.portfolio backtest/versiones.json --variant v1 --universe sp500 --positions 15
+
+Cada operación viene simulada valor a valor con una cuenta de 100.000. Aquí se decide, semana a semana,
+cuáles caben en la cartera (huecos, liquidez, riesgo total abierto) y se escalan al patrimonio de cada
+momento. Límites: el universo es el índice de hoy (sesgo de supervivencia), la liquidez no renta nada y
+una señal descartada no genera otra más tarde en el mismo valor.
+"""
+import argparse
+import bisect
+import json
+import random
+
+UNIT = 100_000.0
+
+
+def _rank_key(rank: str, rng: random.Random):
+    if rank == "azar":
+        return lambda t: rng.random()
+    if rank == "mrs":
+        return lambda t: -(t.get("mrs") or 0)
+    if rank == "stop_lejano":
+        return lambda t: -(t.get("risk_pct") or 0)
+    if rank == "volumen":
+        return lambda t: -(t.get("vol_ratio") or 0)
+    if rank == "mixto":   # fuerza relativa y distancia al stop, cada una normalizada de forma simple
+        return lambda t: -((t.get("mrs") or 0) / 40 + (t.get("risk_pct") or 0) / 35)
+    raise ValueError(rank)
+
+
+def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk_mult: float = 1.0,
+             max_heat: float | None = None, rank: str = "mrs", pause_stops: int | None = None,
+             pause_weeks: int = 2, max_weight: float = 0.10, cost: float = 0.0005,
+             start: str | None = None, seed: int = 0, equity0: float = UNIT) -> dict:
+    rng = random.Random(seed)
+    key = _rank_key(rank, rng)
+    if start is None:   # diez años antes del último dato, como la simulación valor a valor
+        y, rest = bench[-1][0][:4], bench[-1][0][4:]
+        start = f"{int(y) - 10}{rest}"
+    fridays = [d for d, _ in bench if d >= start]
+    i0 = [d for d, _ in bench].index(fridays[0])
+    fridays = [bench[i0 - 1][0]] + fridays if i0 > 0 else fridays
+    bpx = dict(bench)
+
+    # semana de decisión de cada operación: el último viernes anterior a su primera compra
+    by_week: dict[str, list[dict]] = {}
+    for t in trades:
+        j = bisect.bisect_left(fridays, t["flows"][0][0]) - 1
+        if j >= 0:
+            by_week.setdefault(fridays[j], []).append(t)
+
+    cash = equity0
+    open_pos: list[dict] = []   # {"t": operación, "k": escala, "qty": títulos vivos, "fi": flujos procesados, "mark": (cierre, stop)}
+    curve, invested, counts = [], [], []
+    taken = skipped_slots = skipped_heat = skipped_cash = 0
+    closed, pause_until = [], -1
+    for wi, f in enumerate(fridays):
+        stops_this_week = 0
+        # 1. flujos de la semana (prev, f]
+        for p in list(open_pos):
+            t = p["t"]
+            while p["fi"] < len(t["flows"]) and t["flows"][p["fi"]][0] <= f:
+                d, q, px = t["flows"][p["fi"]]
+                p["fi"] += 1
+                amount = q * px * p["k"]
+                cash -= amount + abs(amount) * cost
+                p["qty"] += q
+                if q > 0:
+                    p["cost"] += amount
+                    p["bq"] += q
+                    p["bamt"] += q * px
+                    p["avg"] = p["bamt"] / p["bq"]
+                else:
+                    p["got"] += -amount
+            marks = t["marks"]
+            while p["mi"] < len(marks) and marks[p["mi"]][0] <= f:
+                p["mark"] = (marks[p["mi"]][1], marks[p["mi"]][2])
+                p["mi"] += 1
+            if p["qty"] <= 0 and p["fi"] >= len(t["flows"]):
+                open_pos.remove(p)
+                pnl = p["got"] - p["cost"]
+                closed.append({"symbol": t["symbol"], "entry": t["flows"][0][0], "exit": t["flows"][-1][0],
+                               "pnl": pnl, "pct_equity": pnl / p["eq_at_entry"] * 100})
+                if pnl < 0:
+                    stops_this_week += 1
+        # 2. valoración
+        value = sum(p["qty"] * p["k"] * p["mark"][0] for p in open_pos)
+        equity = cash + value
+        curve.append((f, equity))
+        invested.append(value / equity if equity > 0 else 0)
+        counts.append(len(open_pos))
+        if pause_stops and stops_this_week >= pause_stops:
+            pause_until = wi + pause_weeks
+        # 3. decisiones del fin de semana
+        cands = sorted(by_week.get(f, []), key=key)
+        heat = sum(p["qty"] * p["k"] * max(0.0, p["avg"] - p["mark"][1]) for p in open_pos) / equity
+        slots = positions - len(open_pos)
+        for t in cands:
+            if wi <= pause_until:
+                skipped_slots += 1
+                continue
+            if slots <= 0:
+                skipped_slots += 1
+                continue
+            d, q, px = t["flows"][0]
+            k = equity / UNIT * risk_mult
+            k = min(k, max_weight * equity / (q * px))
+            new_heat = q * k * max(0.0, px - t["init_stop"]) / equity
+            if max_heat is not None and heat + new_heat > max_heat:
+                skipped_heat += 1
+                continue
+            if q * px * k > cash:
+                k = cash / (q * px) * 0.98
+                if k < 0.25 * equity / UNIT * risk_mult:
+                    skipped_cash += 1
+                    continue
+            open_pos.append({"t": t, "k": k, "qty": 0, "fi": 0, "mark": (px, t["init_stop"]), "avg": px,
+                             "cost": 0.0, "got": 0.0, "eq_at_entry": equity, "bq": 0, "bamt": 0.0, "mi": 0})
+            slots -= 1
+            heat += new_heat
+            taken += 1
+
+    # ----- métricas
+    eq = [e for _, e in curve]
+    years = (len(eq) - 1) / 52.1775
+    cagr = (eq[-1] / eq[0]) ** (1 / years) - 1
+    peak, mdd = eq[0], 0.0
+    for e in eq:
+        peak = max(peak, e)
+        mdd = min(mdd, e / peak - 1)
+    b = [bpx[f] for f, _ in curve]
+    bcagr = (b[-1] / b[0]) ** (1 / years) - 1
+    bpeak, bmdd = b[0], 0.0
+    for e in b:
+        bpeak = max(bpeak, e)
+        bmdd = min(bmdd, e / bpeak - 1)
+    monthly, last = {}, {}
+    for f, e in curve:
+        monthly.setdefault(f[:7], e)
+        last[f[:7]] = e
+    months = sorted(last)
+    mret = [last[m] / (last[months[i - 1]] if i else eq[0]) - 1 for i, m in enumerate(months)]
+    yearly, ylast = {}, {}
+    for f, e in curve:
+        ylast[f[:4]] = e
+    ys = sorted(ylast)
+    for i, y in enumerate(ys):
+        yearly[y] = round((ylast[y] / (ylast[ys[i - 1]] if i else eq[0]) - 1) * 100, 1)
+    wins = [c for c in closed if c["pnl"] > 0]
+    return {
+        "cagr": round(cagr * 100, 2), "max_drawdown": round(mdd * 100, 1),
+        "worst_month": round(min(mret) * 100, 1), "final": round(eq[-1]),
+        "bench_cagr": round(bcagr * 100, 2), "bench_drawdown": round(bmdd * 100, 1),
+        "alpha": round((cagr - bcagr) * 100, 2),
+        "invested_avg": round(sum(invested) / len(invested) * 100), "positions_avg": round(sum(counts) / len(counts), 1),
+        "taken": taken, "skipped_slots": skipped_slots, "skipped_heat": skipped_heat, "skipped_cash": skipped_cash,
+        "win_rate": round(len(wins) / len(closed) * 100, 1) if closed else None,
+        "avg_trade_pct_equity": round(sum(c["pct_equity"] for c in closed) / len(closed), 3) if closed else None,
+        "worst_trade_pct_equity": round(min(c["pct_equity"] for c in closed), 2) if closed else None,
+        "years": round(years, 1), "yearly": yearly, "curve": curve,
+    }
+
+
+def load(path: str, variant: str, universe: str | None = None) -> tuple[list[dict], list[list]]:
+    d = json.load(open(path, encoding="utf-8"))
+    ts = [t for t in d["trades"][variant] if t.get("flows") and (universe is None or t.get("universe") == universe)]
+    return ts, d["bench"]
+
+
+def averaged(trades, bench, seeds=20, **kw) -> dict:
+    """Media de varias ejecuciones con elección al azar: referencia para juzgar un criterio de elección."""
+    runs = [simulate(trades, bench, rank="azar", seed=s, **kw) for s in range(seeds)]
+    out = {k: round(sum(r[k] for r in runs) / seeds, 2) for k in ("cagr", "max_drawdown", "worst_month", "invested_avg")}
+    out["cagr_min"], out["cagr_max"] = min(r["cagr"] for r in runs), max(r["cagr"] for r in runs)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--variant", required=True)
+    ap.add_argument("--universe", default=None)
+    ap.add_argument("--positions", type=int, default=15)
+    ap.add_argument("--risk-mult", type=float, default=1.0)
+    ap.add_argument("--max-heat", type=float, default=None)
+    ap.add_argument("--rank", default="mrs")
+    args = ap.parse_args(argv)
+    trades, bench = load(args.file, args.variant, args.universe)
+    r = simulate(trades, bench, positions=args.positions, risk_mult=args.risk_mult, max_heat=args.max_heat,
+                 rank=args.rank)
+    r.pop("curve")
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

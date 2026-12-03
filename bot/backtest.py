@@ -96,6 +96,14 @@ EXPERIMENTS = {
         ("v0", {"entry.min_mrs": 0, "entry.full_first": False}),
         ("v1", {}),
     ],
+    "ronda3": [
+        ("v1", {}),
+        ("v1_mrs0", {"entry.min_mrs": 0}),
+        ("fallida_3", {"exits.fail_weeks": 8, "exits.fail_tolerance": 0.03}),
+        ("fallida_0", {"exits.fail_weeks": 8, "exits.fail_tolerance": 0.0}),
+        ("tiempo_12", {"exits.time_weeks": 12, "exits.time_min_gain": 0.0}),
+        ("tiempo_20", {"exits.time_weeks": 20, "exits.time_min_gain": 0.05}),
+    ],
     "mejoras": [
         ("actual", {}),
         ("mrs_5", {"entry.min_mrs": 5}),

@@ -46,6 +46,12 @@ stops:                      # R-S
   swing_window: 2
   fallback_pct: 0.08        # solo si el guardián encuentra una posición sin stop previsto
 
+exits:                      # salidas adicionales; 0 = desactivada
+  fail_weeks: 0             # semanas tras la compra en las que un cierre bajo el nivel roto es ruptura fallida
+  fail_tolerance: 0.03
+  time_weeks: 0             # semana en la que se revisa si la posición avanza
+  time_min_gain: 0.0
+
 weakness:                   # R-D
   stage3_reduce: 0.50
   rs_negative_weeks: 2
