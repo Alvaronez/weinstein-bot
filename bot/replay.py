@@ -138,12 +138,12 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 key = (_d(wt.index[bo["index"]]), round(bo["level"], 2))
                 half = 0
                 if setup:
-                    if mstage == 4:
+                    if mstage == 4 or (mstage == 3 and cfg["entry"].get("block_stage3")):
                         setup, reason = None, "S&P 500 en Fase 4: no se abren posiciones"
                     else:
                         full = strategy.position_size(equity, max(o["limit"] for o in setup["orders"]),
                                                       setup["stop"], cfg, mstage)
-                        half = full // 2
+                        half = full if cfg["entry"].get("full_first") else full // 2   # full_first: solo pruebas
                         if half < 1:
                             setup, reason = None, "tamaño inferior a 1 título por compra"
                 status = "orden" if setup else next((k for k in CATEGORIES if k in reason), reason)
@@ -203,6 +203,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
                            "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura"}
+                    if cfg["entry"].get("full_first"):
+                        pos["tranches"] = 2   # la primera compra ya lleva el tamaño completo
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
                 elif pos["tranches"] < 2:
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])

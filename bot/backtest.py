@@ -92,6 +92,14 @@ EXPERIMENTS = {
         ("cierre_semanal", {"stops.on_close": True}),
         ("sin_reducciones", {"weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}),
     ],
+    "mejoras": [
+        ("actual", {}),
+        ("mrs_5", {"entry.min_mrs": 5}),
+        ("mrs_10", {"entry.min_mrs": 10}),
+        ("compra_completa", {"entry.full_first": True}),
+        ("sin_fase3", {"entry.block_stage3": True}),
+        ("combinada", {"entry.min_mrs": 10, "entry.full_first": True}),
+    ],
 }
 
 

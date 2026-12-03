@@ -127,8 +127,10 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     starting = stage == 1 and close > sma and r["slope"] >= 0
     if stage != 2 and not starting:
         return None, f"no está en Fase 2 ({STAGE_NAMES[stage]})", False
-    if pd.isna(r["mrs"]) or r["mrs"] <= 0:
-        return None, "fuerza relativa de Mansfield negativa", False
+    min_mrs = e.get("min_mrs", 0)   # min_mrs solo se usa en pruebas
+    if pd.isna(r["mrs"]) or r["mrs"] <= min_mrs:
+        return None, ("fuerza relativa de Mansfield negativa" if not min_mrs
+                      else f"fuerza relativa de Mansfield por debajo de {min_mrs}"), False
     if close < e["min_price"]:
         return None, "precio por debajo del mínimo", False
 
