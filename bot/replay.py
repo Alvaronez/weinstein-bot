@@ -202,7 +202,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                         close_trade(day, "No confirmada" if why.startswith("ruptura no confirmada")
                                     else "Stop" if why.startswith("cierre semanal bajo")
                                     else "Ruptura fallida" if why.startswith("ruptura fallida")
-                                    else "Sin avance" if why.startswith("sin avance") else "Fase 4")
+                                    else "Sin avance" if why.startswith("sin avance")
+                                    else "RSI" if why.startswith("RSI") else "Fase 4")
                         break
                     log(day, "reduccion", f"Venta del {frac:.0%} a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}",
                         r["open"])

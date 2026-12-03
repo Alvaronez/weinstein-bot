@@ -98,6 +98,14 @@ EXPERIMENTS = {
         ("v2", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 0}),
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
+    "rsi": [   # debilidad medida con el RSI semanal de 14 semanas
+        ("v3", {}),
+        ("rsi50_mas", {"weakness.rsi_mode": "bajo50"}),
+        ("rsi50_solo", {"weakness.rsi_mode": "bajo50", "weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}),
+        ("rsi_sobrecompra", {"weakness.rsi_mode": "sobrecompra"}),
+        ("rsi_divergencia", {"weakness.rsi_mode": "divergencia"}),
+        ("rsi_salida40", {"weakness.rsi_mode": "salida40"}),
+    ],
     "ronda4b": [   # stops de seguimiento con la ampliación activa (la liquidez ya no está parada)
         ("v3", {}),
         ("colchon_3", {"stops.trail_buffer": 0.03}),

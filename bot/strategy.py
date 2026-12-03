@@ -311,6 +311,28 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
         fraction = max(fraction, wk["rs_negative_reduce"])
         reasons.append(f"MRS negativa {n} semanas seguidas")
 
+    # Debilidad por RSI semanal (weakness.rsi_mode; vacío = desactivada)
+    mode = wk.get("rsi_mode")
+    if mode and "rsi" in w and not pd.isna(w["rsi"].iloc[-1]):
+        rsi = w["rsi"]
+        cur = float(rsi.iloc[-1])
+        since = rsi[w.index >= entry_date]
+        hit = None
+        if mode == "salida40" and cur < 40:
+            return {"action": "exit", "fraction": 1.0, "stop": cur_stop, "flags": flags,
+                    "reasons": [f"RSI semanal en {cur:.0f}, por debajo de 40"]}
+        if mode == "bajo50" and cur < 50:
+            hit = f"RSI semanal en {cur:.0f}, por debajo de 50"
+        elif mode == "sobrecompra" and since.max() >= 70 and cur < 60:
+            hit = f"RSI semanal en {cur:.0f} tras haber superado 70"
+        elif mode == "divergencia" and len(w) > 27 and close >= w["close"].iloc[-26:].max() \
+                and cur < float(rsi.iloc[-27:-1].max()) - 10:
+            hit = f"divergencia bajista: nuevo máximo con RSI en {cur:.0f}"
+        if hit and "rsi" not in flags:
+            flags.append("rsi")
+            fraction = max(fraction, wk.get("rsi_reduce", 0.5))
+            reasons.append(hit)
+
     # R-S3, R-S4 · stop de seguimiento, nunca baja
     lows = [p for d, p in swing_lows(w, st["swing_window"])
             if cur_stop is None or d >= entry_date]

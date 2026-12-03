@@ -63,6 +63,8 @@ weakness:                   # R-D
   stage3_reduce: 0.50
   rs_negative_weeks: 2
   rs_negative_reduce: 0.25
+  rsi_mode: ""              # debilidad por RSI semanal; solo en pruebas (bajo50, sobrecompra, divergencia, salida40)
+  rsi_reduce: 0.50
 
 alpaca:
   base_url: https://paper-api.alpaca.markets   # cuenta paper
