@@ -33,7 +33,7 @@ entry:                      # R-E
   pullback_buffer: 0.01       # límite de la compra en retroceso sobre el nivel roto
   min_room: 0.12
   min_price: 5.0
-  min_mrs: 10                 # fuerza relativa de Mansfield mínima para comprar (v1)
+  min_mrs: 0                  # fuerza relativa de Mansfield mínima para comprar (v1 probó 10; en cartera no aporta)
   full_first: true            # una sola compra con el tamaño completo: tras la ruptura o, si ya pasó, en el retroceso (v1)
 
 risk:                       # R-E5
@@ -46,6 +46,11 @@ stops:                      # R-S
   buffer: 0.01
   swing_window: 2
   fallback_pct: 0.08        # solo si el guardián encuentra una posición sin stop previsto
+
+idle:                       # v2 · la liquidez que no está en acciones se aparca en el índice
+  symbol: SPY
+  fraction: 1.0             # parte de la liquidez libre que se aparca (0 = desactivado)
+  rule: siempre             # "siempre" o "mm30" (solo con el índice por encima de su media de 30 semanas)
 
 exits:                      # salidas adicionales; 0 = desactivada
   fail_weeks: 0             # semanas tras la compra en las que un cierre bajo el nivel roto es ruptura fallida

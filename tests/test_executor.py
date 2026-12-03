@@ -166,7 +166,7 @@ def test_v1_una_sola_compra_con_el_tamano_completo():
     broker, state = SimBroker(), empty_state()
     data, markets = universe()
     executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
-    buys = [o for o in broker.orders if o["side"] == "buy"]
+    buys = [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"]
     assert [(o["symbol"], o["limit_price"]) for o in buys] == [("AAA", 105.04)]
     base, state2 = SimBroker(), empty_state()
     executor.weekly_cycle(base, data, markets, CFG, state2, TODAY)
@@ -181,12 +181,49 @@ def test_v2_el_guardian_cancela_las_compras_sobrantes_cuando_la_cartera_se_llena
             "EEE": analyzed(BREAKOUT, spike(BREAKOUT))}
     broker, state = SimBroker(), empty_state()
     executor.weekly_cycle(broker, data, {"AAA": "US", "EEE": "US"}, cfg, state, TODAY)
-    buys = [o for o in broker.orders if o["side"] == "buy"]
+    buys = [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"]
     assert sorted(o["symbol"] for o in buys) == ["AAA", "EEE"]          # un hueco, dos órdenes
     first = min(state["pending"], key=lambda s: state["pending"][s]["rank"])
     other = "EEE" if first == "AAA" else "AAA"
     broker.orders[:] = [o for o in broker.orders if o["symbol"] != first]   # la primera se ejecuta
     broker._positions.append(position(first, 10, 105.0))
     log = executor.guard_cycle(broker, cfg, state, "2026-11-24")
-    assert not [o for o in broker.orders if o["side"] == "buy" and o["status"] != "canceled"]
+    assert not [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"]
     assert other not in state["pending"] and any("cancelada" in x for x in log)
+
+
+def test_v2_la_liquidez_libre_se_aparca_en_el_indice():
+    broker, state = SimBroker(), empty_state()
+    data, markets = universe()
+    out = executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
+    compra = next(o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit")
+    indice = next(o for o in broker.orders if o["symbol"] == "SPY")
+    precio = float(data["SPY"]["close"].iloc[-1])
+    libre = 100_000 - float(compra["qty"]) * compra["limit_price"]
+    assert (indice["side"], indice["type"]) == ("buy", "market")
+    assert 0.9 * libre < float(indice["qty"]) * precio <= libre          # casi toda la liquidez, nunca más
+    assert any("Aparcar liquidez" in o["kind"] for o in out["week_orders"])
+
+
+def test_v2_se_vende_indice_para_pagar_las_compras_y_no_se_gestiona_como_posicion():
+    data, markets = universe()
+    precio = float(data["SPY"]["close"].iloc[-1])
+    broker = SimBroker(equity=100_000.0, cash=0.0, positions=[position("SPY", 1000, precio)])
+    state = empty_state()
+    executor.weekly_cycle(broker, data, markets, LIVE, state, TODAY)
+    compra = next(o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit")
+    venta = next(o for o in broker.orders if o["symbol"] == "SPY")
+    assert (venta["side"], venta["type"]) == ("sell", "market")
+    assert float(venta["qty"]) * precio >= float(compra["qty"]) * compra["limit_price"]
+    assert "SPY" not in state["positions"]
+    # el guardián no le pone stop al índice
+    broker.orders.clear()
+    executor.guard_cycle(broker, LIVE, state, "2026-11-24")
+    assert not [o for o in broker.orders if o["symbol"] == "SPY"]
+
+
+def test_v2_el_guardian_vende_indice_si_la_liquidez_queda_en_negativo():
+    broker = SimBroker(equity=100_000.0, cash=-5_000.0, positions=[position("SPY", 1000, 100.0)])
+    log = executor.guard_cycle(broker, LIVE, empty_state(), "2026-11-24")
+    (venta,) = [o for o in broker.orders if o["symbol"] == "SPY"]
+    assert venta["side"] == "sell" and 50 <= float(venta["qty"]) <= 52 and any("índice" in x for x in log)

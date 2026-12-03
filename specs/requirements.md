@@ -42,7 +42,7 @@ identificador que se referencia desde `design.md`, `tasks.md` y los tests.
 
 El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su retroceso.
 
-- **R-E1** El sistema solo DEBE proponer compras en valores en **Fase 2**, o saliendo de la base (cierre sobre la MM30 y MM30 sin caer), con MRS superior a 10 (`entry.min_mrs`; por debajo las operaciones apenas rinden, ver `docs/backtest`). NO se descarta un valor por estar lejos de su MM30.
+- **R-E1** El sistema solo DEBE proponer compras en valores en **Fase 2**, o saliendo de la base (cierre sobre la MM30 y MM30 sin caer), con MRS > 0 (`entry.min_mrs`; la versión 1 probó un mínimo de 10, que medido en cartera no aporta). NO se descarta un valor por estar lejos de su MM30.
 - **R-E2** DEBE existir una **ruptura confirmada**: en las últimas 6 semanas un cierre semanal superó en un 0,5 % una zona de resistencia válida, con un volumen esa semana de al menos 2× la media de las 4 semanas previas. SI el precio volvió a cerrar más de un 3 % por debajo del nivel roto, la ruptura se considera fallida.
 - **R-E3** Con una ruptura confirmada el sistema DEBE colocar UNA orden límite GTC con el tamaño completo (`entry.full_first`): la compra en confirmación el fin de semana de la ruptura o, si ya pasó, la compra en retroceso. (Hasta la versión 0 eran dos órdenes a mitad de tamaño; las acciones que no retrocedían, las mejores, se quedaban con media posición.)
   - **compra en confirmación** — solo el fin de semana de la ruptura, por lejos que haya cerrado del nivel roto (el tamaño se ajusta al riesgo, R-E5); límite un 1 % sobre el último cierre;
@@ -53,6 +53,8 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
   - c) el S&P 500 está en Fase 4.
   SI el S&P 500 está en Fase 3, el riesgo por operación DEBE reducirse a la mitad.
 - **R-E5** El tamaño total DEBE calcularse por riesgo: 1 % del patrimonio dividido por la distancia al stop, con un máximo del 10 % del patrimonio por posición, un máximo de 15 posiciones y sin apalancamiento.
+- **R-E5b** (v2) La liquidez que no está invertida en acciones DEBE aparcarse en el índice (`idle.symbol`, por defecto SPY): cada fin de semana se vende índice para pagar las compras previstas y se compra con lo que sobra, sin operar por diferencias menores del 2 % del patrimonio. El índice aparcado NO es una posición del método: no lleva stop ni se gestiona. SI una compra deja la liquidez en negativo, el guardián diario vende índice para cubrirla.
+- **R-E5c** (v2) El sistema PUEDE colocar hasta `risk.overbook` órdenes de compra más que huecos libres; el guardián diario cancela las sobrantes, de menor prioridad, cuando la cartera se llena.
 - **R-E6** CUANDO haya más candidatos que huecos, el sistema DEBE priorizar por MRS descendente. A una posición ya abierta solo se le puede añadir la compra en retroceso, una vez, y nunca si ha dado señales de debilidad.
 - **R-E7** Las órdenes de entrada no ejecutadas DEBEN cancelarse y recalcularse cada fin de semana.
 - **R-E8** Toda ruptura que no acabe en orden DEBE quedar registrada con su motivo (en `state/analysis.json` y en el registro de la simulación). No se muestra en la web.

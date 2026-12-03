@@ -63,6 +63,48 @@ def _cancel_sells(broker, sym: str, orders: list[dict]) -> None:
     broker.wait_cancelled(ids)
 
 
+def idle_symbol(cfg: dict) -> str | None:
+    """Valor en el que se aparca la liquidez libre (v2), o None si está desactivado."""
+    i = cfg.get("idle") or {}
+    return i.get("symbol") if i.get("symbol") and float(i.get("fraction") or 0) > 0 else None
+
+
+def _buy_market(broker, sym: str, qty: float, kind: str) -> None:
+    broker.submit({"symbol": sym, "qty": str(qty), "side": "buy", "type": "market",
+                   "time_in_force": "day", "client_order_id": _cid(kind, sym)})
+
+
+def _rebalance_idle(broker, cfg: dict, acct: dict, idle_pos: dict | None, needed: float, price: float | None,
+                    index_ok: bool, week_orders: list, decisions: list) -> None:
+    """Ajusta lo aparcado en el índice: vende para pagar las compras previstas y aparca lo que sobra."""
+    sym = idle_symbol(cfg)
+    if not sym or not price:
+        return
+    money = strategy.money
+    qty = idle_pos["qty"] if idle_pos else 0.0
+    held_val = qty * price
+    spare = acct["cash"] - needed                      # liquidez tras pagar las compras previstas
+    hold = cfg["idle"].get("rule", "siempre") == "siempre" or index_ok
+    target = max(0.0, held_val + spare) * float(cfg["idle"]["fraction"]) * 0.98 if hold else 0.0
+    diff = target - held_val
+    band = 0.02 * acct["equity"]                       # no se opera por diferencias pequeñas
+    if qty > 0 and (diff < -band or spare < 0 or not hold):
+        n = min(qty, math.ceil(max(-diff, -spare, 0.0) / price)) if hold else qty
+        if n > 0:
+            _sell_market(broker, sym, n, "idle")
+            why = ("para pagar las compras de la semana" if hold
+                   else "el índice ha perdido su media de 30 semanas")
+            week_orders.append({"symbol": sym, "kind": f"Vender {n:g} títulos del índice", "reason": why})
+            decisions.append({"symbol": sym, "action": "Liquidez", "detail": f"venta de {n:g} títulos: {why}"})
+    elif diff > band:
+        n = math.floor(diff / price)
+        if n > 0:
+            _buy_market(broker, sym, n, "idle")
+            week_orders.append({"symbol": sym, "kind": f"Aparcar liquidez: comprar {n:g} títulos del índice",
+                                "reason": f"{money(n * price)} de liquidez sin usar pasan al S&P 500"})
+            decisions.append({"symbol": sym, "action": "Liquidez", "detail": f"compra de {n:g} títulos del índice"})
+
+
 def _sell_market(broker, sym: str, qty: float, kind: str) -> None:
     broker.submit({"symbol": sym, "qty": str(qty), "side": "sell", "type": "market",
                    "time_in_force": "day", "client_order_id": _cid(kind, sym)})
@@ -108,7 +150,10 @@ def _submit_entry(broker, sym: str, qty: int, limit: float, stop: float, kind: s
 def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, today: str) -> dict:
     """analyzed: {ticker Yahoo: velas analizadas}; markets: {ticker: 'US'|'EU'}."""
     acct = broker.account()
-    positions = broker.positions()
+    idle_sym = idle_symbol(cfg)
+    everything = broker.positions()
+    idle_pos = next((p for p in everything if p["symbol"] == idle_sym), None)
+    positions = [p for p in everything if p["symbol"] != idle_sym]   # el índice aparcado no se gestiona como posición
     orders = broker.open_orders()
     sync_fills(positions, state, today)
     decisions, rejected, europe = [], [], []
@@ -208,7 +253,8 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
     # se colocan algunas órdenes más que huecos libres, porque no todas se ejecutan;
     # el guardián diario cancela las sobrantes en cuanto la cartera se llena
     slots = free + cfg["risk"].get("overbook", 0) if free > 0 else 0
-    budget = acct["cash"]
+    budget = acct["cash"] + (idle_pos["qty"] * idle_pos["current_price"] if idle_pos else 0.0)
+    funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
     for s in setups:
         sym = s["symbol"]
@@ -264,11 +310,22 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             if sym not in held:
                 slots -= 1
             budget -= cost
+            if len(funded) < free:
+                funded.append(cost)
             state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
                                      "zone": s["zone"], "rank": len(state["pending"])}
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})
+
+    index_ok = bench is not None and float(bench["close"].iloc[-1]) > float(bench["sma"].iloc[-1])
+    idle_price = (idle_pos["current_price"] if idle_pos
+                  else float(analyzed[to_yahoo(idle_sym)]["close"].iloc[-1])
+                  if idle_sym and to_yahoo(idle_sym) in analyzed else None)
+    try:
+        _rebalance_idle(broker, cfg, acct, idle_pos, sum(funded), idle_price, index_ok, week_orders, decisions)
+    except BrokerError as exc:   # R-X4
+        decisions.append({"symbol": idle_sym, "action": "Error", "detail": str(exc)[:200]})
 
     return {
         "date": today,
@@ -287,7 +344,10 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
 
 def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
     """R-S5: asegura que cada posición tiene su stop. No toma otras decisiones."""
-    positions = broker.positions()
+    idle_sym = idle_symbol(cfg)
+    everything = broker.positions()
+    idle_pos = next((p for p in everything if p["symbol"] == idle_sym), None)
+    positions = [p for p in everything if p["symbol"] != idle_sym]
     sync_fills(positions, state, today)
     every = broker.open_orders()
     orders = [o for o in every if o["side"] == "sell" and o["status"] != "held"]
@@ -305,6 +365,12 @@ def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
                 broker.cancel(o["id"])
         state["pending"].pop(sym, None)
         log.append(f"{sym}: orden de compra cancelada, cartera completa")
+    # si una compra dejó la liquidez en negativo, se vende índice aparcado para cubrirla
+    cash = broker.account()["cash"]
+    if idle_pos and cash < 0 and not any(o["symbol"] == idle_sym and o["side"] == "sell" for o in every):
+        n = min(idle_pos["qty"], math.ceil(-cash * 1.02 / idle_pos["current_price"]))
+        _sell_market(broker, idle_sym, n, "idle")
+        log.append(f"{idle_sym}: venta de {n:g} títulos del índice para cubrir las compras ejecutadas")
     for p in positions:
         st = state["positions"][p["symbol"]]
         if any(o["symbol"] == p["symbol"] and o["type"] == "market" for o in orders):

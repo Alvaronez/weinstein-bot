@@ -24,6 +24,10 @@ def _rank_key(rank: str, rng: random.Random):
         return lambda t: -(t.get("risk_pct") or 0)
     if rank == "volumen":
         return lambda t: -(t.get("vol_ratio") or 0)
+    if rank == "pendiente":   # valores cuya media de 30 semanas sube con más fuerza
+        return lambda t: -(t.get("slope_pct") or 0)
+    if rank == "sobre_media":
+        return lambda t: -(t.get("over_sma_pct") or 0)
     if rank == "mixto":   # fuerza relativa y distancia al stop, cada una normalizada de forma simple
         return lambda t: -((t.get("mrs") or 0) / 40 + (t.get("risk_pct") or 0) / 35)
     raise ValueError(rank)
@@ -33,7 +37,8 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
              max_heat: float | None = None, rank: str = "mrs", pause_stops: int | None = None,
              pause_weeks: int = 2, max_weight: float = 0.10, cost: float = 0.0005,
              start: str | None = None, seed: int = 0, equity0: float = UNIT,
-             weight: float | None = None, max_risk: float | None = None) -> dict:
+             weight: float | None = None, max_risk: float | None = None,
+             idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -54,6 +59,13 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             by_week.setdefault(fridays[j], []).append(t)
 
     cash = equity0
+    bench_units = 0.0   # liquidez aparcada en el índice (idle_in_bench: fracción de la liquidez libre)
+    bdates = [d for d, _ in bench]
+    bvals = [v for _, v in bench]
+
+    def bench_ok(f):   # el índice por encima de su media de 30 semanas
+        i = bdates.index(f)
+        return idle_rule == "siempre" or (i >= 30 and bvals[i] > sum(bvals[i - 29:i + 1]) / 30)
     open_pos: list[dict] = []   # {"t": operación, "k": escala, "qty": títulos vivos, "fi": flujos procesados, "mark": (cierre, stop)}
     curve, invested, counts = [], [], []
     taken = skipped_slots = skipped_heat = skipped_cash = 0
@@ -68,6 +80,10 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 p["fi"] += 1
                 amount = q * px * p["k"]
                 cash -= amount + abs(amount) * cost
+                if cash < 0 and bench_units > 0:   # se vende índice aparcado para pagar la compra
+                    sell = min(bench_units, -cash / bpx[min(f, bdates[-1])])
+                    bench_units -= sell
+                    cash += sell * bpx[f]
                 p["qty"] += q
                 if q > 0:
                     p["cost"] += amount
@@ -89,7 +105,12 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                     stops_this_week += 1
         # 2. valoración
         value = sum(p["qty"] * p["k"] * p["mark"][0] for p in open_pos)
-        equity = cash + value
+        parked = bench_units * bpx[f]
+        equity = cash + value + parked
+        if idle_in_bench:   # se recoloca la liquidez libre cada semana
+            target = max(0.0, cash + parked) * idle_in_bench if bench_ok(f) else 0.0
+            cash += parked - target
+            bench_units = target / bpx[f]
         curve.append((f, equity))
         invested.append(value / equity if equity > 0 else 0)
         counts.append(len(open_pos))
@@ -113,13 +134,16 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                     k = min(k, max_risk * equity / (q * (px - t["init_stop"])))
             else:
                 k = equity / UNIT * risk_mult
+                if trade_mult:
+                    k *= trade_mult(t)
                 k = min(k, max_weight * equity / (q * px))
             new_heat = q * k * max(0.0, px - t["init_stop"]) / equity
             if max_heat is not None and heat + new_heat > max_heat:
                 skipped_heat += 1
                 continue
-            if q * px * k > cash:
-                k = cash / (q * px) * 0.98
+            avail = cash + bench_units * bpx[f]
+            if q * px * k > avail:
+                k = avail / (q * px) * 0.98
                 if q * px * k < 0.01 * equity:
                     skipped_cash += 1
                     continue

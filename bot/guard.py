@@ -24,7 +24,8 @@ def main():
     analysis = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     equity = report.record_equity(state_dir, today, broker.account())
     spy = data.adj_close(cfg["benchmark"]["us"], equity["date"].iloc[0])
-    report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json")
+    report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json",
+                 idle_symbol=executor.idle_symbol(cfg))
 
 
 if __name__ == "__main__":

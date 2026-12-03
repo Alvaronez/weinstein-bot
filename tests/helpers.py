@@ -8,6 +8,8 @@ LIVE = config.load()                      # la configuración real del bot
 CFG = config.load()                       # reglas de base: dos compras a mitad de tamaño y fuerza relativa > 0
 CFG["entry"]["full_first"] = False
 CFG["entry"]["min_mrs"] = 0
+CFG["idle"]["fraction"] = 0              # sin aparcar la liquidez en el índice
+CFG["risk"]["overbook"] = 0
 
 
 def series(closes, volume=1_000_000.0, end="2026-11-20"):

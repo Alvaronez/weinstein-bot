@@ -91,3 +91,11 @@ def test_divisa_del_activo():
     from bot.broker import currency
     assert [currency(t) for t in ("AAPL", "BRK-B", "SAP.DE", "SHEL.L", "NESN.SW", "SAN.MC")] == [
         "$", "$", "€", "p", "CHF", "€"]
+
+
+def test_v2_orden_de_liquidez_en_el_indice():
+    from bot import report
+    o = {"symbol": "SPY", "client_order_id": "wb-idle-SPY-1", "side": "buy", "type": "market", "qty": 10,
+         "stop_price": None, "limit_price": None, "status": "accepted", "time_in_force": "day"}
+    row = report._order_row(o, {"positions": {}, "pending": {}})
+    assert "índice" in row["kind"] and "S&P 500" in row["reason"]

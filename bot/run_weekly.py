@@ -79,7 +79,8 @@ def main(argv=None):
         json.dumps(analysis, ensure_ascii=False, indent=1), encoding="utf-8")
     equity = report.record_equity(state_dir, today.isoformat(), broker.account())
     spy = data.adj_close(benches["US"], equity["date"].iloc[0])
-    report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json")
+    report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json",
+                 idle_symbol=executor.idle_symbol(cfg))
 
 
 if __name__ == "__main__":

@@ -70,7 +70,10 @@ def _order_row(o: dict, state: dict) -> dict:
     """Texto de la orden y su motivo. Alpaca solo opera EE. UU.: los precios van en dólares."""
     sym, cid = o["symbol"], o["client_order_id"]
     st = state["positions"].get(sym, {})
-    if o["side"] == "buy":
+    if "-idle-" in cid:   # liquidez aparcada en el índice (v2)
+        kind = "Aparcar liquidez en el índice" if o["side"] == "buy" else "Vender índice para liberar liquidez"
+        reason = "La liquidez que no está en acciones se mantiene en el S&P 500"
+    elif o["side"] == "buy":
         name = "Compra en retroceso" if "-entp-" in cid else "Compra tras ruptura confirmada"
         kind = f"{name} a {money(o['limit_price'])}"
         reason = state["pending"].get(sym, {}).get("reason", "")
@@ -95,13 +98,18 @@ def _order_row(o: dict, state: dict) -> dict:
             "status": o["status"], "tif": o["time_in_force"], "reason": reason}
 
 
-def build(broker, state: dict, analysis: dict, equity: pd.DataFrame, spy: pd.Series, out: Path) -> dict:
+def build(broker, state: dict, analysis: dict, equity: pd.DataFrame, spy: pd.Series, out: Path,
+          idle_symbol: str | None = None) -> dict:
     acct = broker.account()
     perf = performance(equity, spy)
-    positions = []
+    positions, idle = [], None
     for p in broker.positions():
         st = state["positions"].get(p["symbol"], {})
         value = p["qty"] * p["current_price"]
+        if p["symbol"] == idle_symbol:   # liquidez aparcada en el índice: no es una posición del método
+            idle = {"symbol": p["symbol"], "value": round(value, 2),
+                    "weight_pct": round(value / acct["equity"] * 100, 1)}
+            continue
         positions.append({
             "symbol": p["symbol"], "qty": p["qty"], "avg": round(p["avg_entry_price"], 2),
             "price": round(p["current_price"], 2),
@@ -117,6 +125,7 @@ def build(broker, state: dict, analysis: dict, equity: pd.DataFrame, spy: pd.Ser
     data = {
         "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "cash": round(acct["cash"], 2),
+        "idle": idle,
         **perf,
         "positions": sorted(positions, key=lambda x: -x["weight_pct"]),
         "orders": sorted((_order_row(o, state) for o in broker.open_orders()),

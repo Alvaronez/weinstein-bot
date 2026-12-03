@@ -66,7 +66,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             "result_pct": round((avg_out / avg_in - 1) * 100, 1),
             "r_multiple": round((avg_out - avg_in) / risk, 1) if risk > 0 else None,
             "weeks": int(round((pd.Timestamp(date) - pd.Timestamp(pos["entry_date"])).days / 7)),
-            "tranches": pos["tranches"], "exit_reason": how,
+            "tranches": pos["tranches"], "adds": pos.get("adds", 0), "exit_reason": how,
             "invested_pct": round(cost / equity * 100, 1),
             "account_pct": round((got - cost) / equity * 100, 2),
             **pos["sig"],   # cómo era la señal: volumen, fuerza relativa, margen y distancia al stop
@@ -169,6 +169,20 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                                          "sig": {**{k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")},
                                                  **setup.get("extra", {})}})
 
+        # ---------- ampliación (entry.pyramid): nueva ruptura confirmada con la posición ya protegida
+        pyr = cfg["entry"].get("pyramid", 0)
+        if pos is not None and pyr and pos.get("adds", 0) < pyr and not pos["flags"] and not sells \
+                and pos["stop"] >= pos["avg"] and mstage != 4:
+            setup, _, _ = strategy.check_entry(wt, cfg)
+            if setup and setup["weeks_ago"] == 0 and setup["zone"] > pos["zone"] * 1.005:
+                limit = setup["orders"][0]["limit"]
+                if limit > pos["stop"]:
+                    qty = min(strategy.position_size(equity, limit, pos["stop"], cfg, mstage), pos["qty0"])
+                    qty = min(qty, int((cfg["risk"]["max_position_pct"] * equity - pos["qty"] * limit) // limit))
+                    if qty >= 1:
+                        buys.append({"kind": "ampliación", "limit": limit, "qty": qty, "stop": pos["stop"],
+                                     "zone": setup["zone"], "sig": {}})
+
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
             pending = [{"kind": b["kind"], "limit": b.get("limit", b.get("trigger")), "stop": b["stop"]} for b in buys]
@@ -210,10 +224,18 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
                            "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura",
-                           "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": []}
+                           "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": [], "qty0": b["qty"], "adds": 0}
                     if cfg["entry"].get("full_first"):
                         pos["tranches"] = 2   # la primera compra ya lleva el tamaño completo
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
+                elif b["kind"] == "ampliación":
+                    pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
+                    pos["qty"] += b["qty"]
+                    pos["adds"] += 1
+                    pos["zone"] = b["zone"]
+                    pos["buys"].append((b["qty"], price))
+                    pos["flows"].append([_d(day), b["qty"], round(price, 4)])
+                    log(day, "compra", f"Ampliación tras una nueva ruptura a {_num(price)} {cur}", price)
                 elif pos["tranches"] < 2:
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
                     pos["qty"] += b["qty"]

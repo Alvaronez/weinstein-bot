@@ -99,13 +99,14 @@ function table(el, cols, rows, empty) {
       `<td class="${c.n ? "n" : ""} ${c.cls ? c.cls(r) : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
 }
 
-function kpis(s, cash) {
+function kpis(s, cash, idle) {
   const items = [
     ["Rentabilidad del bot", pct(s.return_pct), sign(s.return_pct), `desde el ${s.start_date}`],
     ["CAGR", s.cagr_pct == null ? "—" : pct(s.cagr_pct), sign(s.cagr_pct),
       s.cagr_pct == null ? "rentabilidad anual; disponible a los 3 meses" : `rentabilidad anual · S&P 500 ${pct(s.spy_cagr_pct)}`],
     ["Alfa frente al S&P 500", pct(s.alpha_pct), sign(s.alpha_pct), `S&P 500 en el periodo: ${pct(s.spy_return_pct)}`],
-    ["Patrimonio", num(s.equity, 0) + " $", "", `liquidez ${num(cash, 0)} $`],
+    ["Patrimonio", num(s.equity, 0) + " $", "",
+     idle ? `en el S&P 500 ${num(idle.value, 0)} $ · liquidez ${num(cash, 0)} $` : `liquidez ${num(cash, 0)} $`],
   ];
   $("kpis").innerHTML = items.map(([l, v, c, n]) =>
     `<div class="kpi"><div class="label">${l}</div><div class="value ${c}">${v}</div><div class="note">${n}</div></div>`).join("");
@@ -176,7 +177,7 @@ fetch((DEMO ? "demo.json?" : "data.json?") + Date.now()).then(r => r.json()).the
     ? '<div class="banner">Datos de ejemplo para ver la estructura de la página. <a href="./">Ver los datos reales</a></div>'
     : (d.positions.length || (a.week_orders || []).length) ? ""
     : '<div class="banner">El bot todavía no tiene posiciones ni órdenes. <a href="?demo">Ver la página con datos de ejemplo</a></div>';
-  kpis(s, d.cash);
+  kpis(s, d.cash, d.idle);
   $("chart-sub").textContent = `Base 100 el ${s.start_date}`;
   chart(d.curve);
 

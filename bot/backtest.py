@@ -92,9 +92,16 @@ EXPERIMENTS = {
         ("cierre_semanal", {"stops.on_close": True}),
         ("sin_reducciones", {"weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}),
     ],
-    "versiones": [
+    "versiones": [   # reglas de cada versión que afectan a la simulación valor a valor
         ("v0", {"entry.min_mrs": 0, "entry.full_first": False}),
-        ("v1", {}),
+        ("v1", {"entry.min_mrs": 10, "entry.full_first": True}),
+        ("v2", {"entry.min_mrs": 0, "entry.full_first": True}),
+    ],
+    "ronda4": [
+        ("v2", {}),
+        ("piramide_1", {"entry.pyramid": 1}),
+        ("piramide_2", {"entry.pyramid": 2}),
+        ("vol_15", {"entry.breakout_volume_mult": 1.5}),
     ],
     "ronda3": [
         ("v1", {}),
@@ -143,6 +150,55 @@ def by_exit(trades: list[dict]) -> dict:
         groups.setdefault(t["exit_reason"], []).append(t)
     return {k: {x: a[x] for x in ("trades", "win_rate", "avg_result_pct", "account_per_trade", "account_sum", "avg_weeks")}
             for k, a in ((k, aggregate(v)) for k, v in sorted(groups.items()))}
+
+
+def _add_sector_strength(trades: dict, opened: dict, raw: dict, bench: str, indexes: list[str]) -> None:
+    """Añade a cada operación su sector y la fuerza de ese sector la semana anterior a la compra."""
+    import bisect
+    import io
+
+    import pandas as pd
+    import requests
+    sector = {}
+    for name in indexes:
+        html = requests.get(universe.WIKI[name], headers=universe.UA, timeout=30).text
+        for t in pd.read_html(io.StringIO(html)):
+            cols = {str(c).lower(): c for c in t.columns}
+            sym = next((cols[c] for c in cols if "symbol" in c or "ticker" in c), None)
+            sec = next((cols[c] for c in cols if "sector" in c), None)
+            if sym is not None and sec is not None and 90 <= len(t) <= 600:
+                for a, b in zip(t[sym], t[sec]):
+                    sector[str(a).strip().replace(".", "-")] = str(b).strip()
+                break
+
+    def weekly(sym):
+        s = raw[sym]["Close"].dropna()
+        if getattr(s.index, "tz", None) is not None:
+            s.index = s.index.tz_localize(None)
+        return s.resample("W-FRI").last().dropna()
+
+    spy = weekly(bench)
+    groups = {}
+    for sym, sec in sector.items():
+        if sym in raw:
+            groups.setdefault(sec, []).append(weekly(sym).pct_change())
+    state = {}
+    for sec, rets in groups.items():
+        idx = (1 + pd.concat(rets, axis=1).mean(axis=1).reindex(spy.index).fillna(0)).cumprod()
+        rp = idx / spy
+        mrs = (rp / rp.rolling(52, min_periods=30).mean() - 1) * 100
+        sma = idx.rolling(30).mean()
+        state[sec] = {"dates": [d.strftime("%Y-%m-%d") for d in spy.index], "mrs": mrs.round(1).tolist(),
+                      "up": ((idx > sma) & (sma > sma.shift(4))).tolist()}
+    for group in list(trades.values()) + list(opened.values()):
+        for t in group:
+            sec = sector.get(t["symbol"])
+            t["sector"] = sec
+            st = state.get(sec)
+            if st and t.get("flows"):
+                i = bisect.bisect_left(st["dates"], t["flows"][0][0]) - 1
+                if i >= 0 and st["mrs"][i] == st["mrs"][i]:
+                    t["sector_mrs"], t["sector_up"] = st["mrs"][i], bool(st["up"][i])
 
 
 def main(argv=None):
@@ -239,6 +295,10 @@ def main(argv=None):
             for t in sorted(trades[k], key=lambda t: (t["entry_date"], t["symbol"])):
                 wr.writerow({"variant": k, **t})
     if args.dump:
+        try:
+            _add_sector_strength(trades, opened, raw, bench, [g for g in groups if g != "manual"])
+        except Exception as exc:
+            print(f"aviso: sin datos de sector ({exc})")
         b = raw[bench]["Adj Close"].dropna()
         if getattr(b.index, "tz", None) is not None:
             b.index = b.index.tz_localize(None)
