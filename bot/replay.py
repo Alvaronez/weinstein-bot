@@ -29,6 +29,30 @@ def _num(x: float) -> str:
     return f"{x:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+def _snapshot(wt: pd.DataFrame, pos: dict, mstage: int) -> dict:
+    """Estado del valor en la semana en que se detecta la Fase 3 (solo para analizar las reducciones)."""
+    r = wt.iloc[-1]
+    close = float(r["close"])
+    since = wt[wt.index >= pd.Timestamp(pos["entry_date"]) - pd.Timedelta(days=6)]
+    last8 = wt.iloc[-8:]
+    chg = last8["close"].diff()
+    up, down = last8["volume"][chg > 0].mean(), last8["volume"][chg < 0].mean()
+    sma10 = float(wt["close"].iloc[-10:].mean())
+    mrs = wt["mrs"]
+
+    def num(x, nd=1):
+        return None if pd.isna(x) else round(float(x), nd)
+    return {"date": _d(wt.index[-1]), "close": round(close, 2), "mrs": num(r["mrs"]),
+            "mrs_4w": num(r["mrs"] - mrs.iloc[-5]) if len(mrs) > 5 else None,
+            "mrs_max": num(since["mrs"].max()), "rsi": num(r["rsi"]),
+            "over_sma_pct": num((close / r["sma"] - 1) * 100), "over_sma10_pct": num((close / sma10 - 1) * 100),
+            "slope_pct": num(r["slope"] * 100, 2), "vol_ratio": num(r["vol_ratio"]),
+            "gain_pct": num((close / pos["avg"] - 1) * 100), "weeks": int(len(since)),
+            "from_high_pct": num((close / float(since["close"].max()) - 1) * 100),
+            "down_up_vol": num(down / up, 2) if up and up == up and down == down else None,
+            "market_stage": mstage, "week_pct": num((close / float(wt["close"].iloc[-2]) - 1) * 100)}
+
+
 def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: dict, years: int = 10,
              today: dt.date | None = None, equity: float = 100_000.0) -> dict:
     today = today or dt.date.today()
@@ -73,7 +97,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             "confirmed": pos.get("confirmed"),
         })
         if cfg.get("dump_paths"):
-            trades[-1].update(init_stop=pos["init_stop"], flows=pos["flows"], marks=pos["marks"])
+            trades[-1].update(init_stop=pos["init_stop"], flows=pos["flows"], marks=pos["marks"], red=pos.get("red"))
         pos = None
 
     for t in range(t0, n):
@@ -95,6 +119,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos["stop"] = d["stop"]
                 if d["action"] == "reduce":
                     sells.append(("reduccion", d["fraction"], why))
+                    if cfg.get("dump_paths") and "red" not in pos and "Fase 3" in why:
+                        pos["red"] = _snapshot(wt, pos, mstage)   # cómo estaba el valor al detectar la Fase 3
             stops[_d(date)] = pos["stop"]
             pos["marks"].append([_d(date), round(float(wt["close"].iloc[-1]), 2), pos["stop"]])
 

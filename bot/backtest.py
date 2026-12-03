@@ -98,6 +98,7 @@ EXPERIMENTS = {
         ("v2", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 0}),
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
+    "v3solo": [("v3", {})],
     "fase3": [   # qué hacer al detectar Fase 3 en una posición abierta
         ("v3", {}),
         ("cerrar_100", {"weakness.stage3_reduce": 1.0}),
