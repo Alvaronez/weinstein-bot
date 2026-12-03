@@ -301,7 +301,8 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
 
     # R-D1..R-D4 · reducciones, cada una una sola vez
     fraction, reasons = 0.0, []
-    if stage == 3 and "stage3" not in flags:
+    # stage3_below_ma (solo pruebas): la Fase 3 solo cuenta si el precio ha perdido la media
+    if stage == 3 and "stage3" not in flags and (not wk.get("stage3_below_ma") or close < sma):
         flags.append("stage3")
         fraction = max(fraction, wk["stage3_reduce"])
         reasons.append("entra en Fase 3 (la MM30 se aplana o el precio la pierde)")

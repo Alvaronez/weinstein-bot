@@ -98,6 +98,13 @@ EXPERIMENTS = {
         ("v2", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 0}),
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
+    "fase3": [   # qué hacer al detectar Fase 3 en una posición abierta
+        ("v3", {}),
+        ("cerrar_100", {"weakness.stage3_reduce": 1.0}),
+        ("reducir_25", {"weakness.stage3_reduce": 0.25}),
+        ("bajo_media_50", {"weakness.stage3_below_ma": True}),
+        ("bajo_media_100", {"weakness.stage3_below_ma": True, "weakness.stage3_reduce": 1.0}),
+    ],
     "rsi": [   # debilidad medida con el RSI semanal de 14 semanas
         ("v3", {}),
         ("rsi50_mas", {"weakness.rsi_mode": "bajo50"}),
