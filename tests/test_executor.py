@@ -247,7 +247,7 @@ def test_v3_ampliacion_solo_con_nueva_ruptura_y_stop_sobre_el_precio_de_compra()
     assert any("Ampliar" in o["kind"] for o in out["week_orders"])
     assert not ciclo(90.0, avg=103.0)[0]                 # stop por debajo del precio de compra: no
     assert not ciclo(90.0, adds=2)[0]                    # ya se amplió dos veces: no
-    assert not ciclo(90.0, zone=100.0)[0]                # la misma ruptura de la compra original: no
+    assert not ciclo(90.0, zone=101.0)[0]                # la misma ruptura de la compra original: no
     # al ejecutarse, cuenta como ampliación y la nueva ruptura pasa a ser la referencia
     st = {**base, "stop": 90.0, "pending_add": {"zone": 100.0, "qty": 10}}
     executor.sync_fills([{"symbol": "AAA", "qty": 30.0, "avg_entry_price": 91.0, "current_price": 104.0}],
