@@ -1,19 +1,20 @@
 {
- "updated": "2026-12-02 17:00 UTC",
+ "updated": "2026-12-03 21:09 UTC",
  "cash": 100000.0,
+ "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-02",
+  "last_date": "2026-12-03",
   "equity": 100000.0,
   "start_equity": 100000.0,
   "return_pct": 0.0,
-  "spy_return_pct": 1.52,
-  "alpha_pct": -1.52,
+  "spy_return_pct": 1.5,
+  "alpha_pct": -1.5,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 5,
+  "days": 6,
   "weeks": 1
  },
  "curve": [
@@ -35,7 +36,12 @@
   {
    "d": "2026-12-02",
    "bot": 100.0,
-   "spy": 101.52
+   "spy": 101.45
+  },
+  {
+   "d": "2026-12-03",
+   "bot": 100.0,
+   "spy": 101.5
   }
  ],
  "positions": [],
