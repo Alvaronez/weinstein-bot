@@ -150,3 +150,14 @@ def test_r_w5_analisis_de_la_posicion():
     w = analyzed(STAGE4)
     fuera = strategy.describe(w, strategy.manage(w, pos(w, stop=50), CFG), 50, CFG, hoy)
     assert "Se vende toda la posición" in fuera and "vigila" not in fuera
+
+
+def test_prueba_compra_anticipada_orden_y_revision():
+    pre = strategy.pre_breakout(analyzed(STAGE2_SETUP), CFG, True)
+    assert pre and pre["stop"] < pre["trigger"] and pre["trigger"] > STAGE2_SETUP[-1]
+    con_volumen = analyzed(BREAKOUT, spike(BREAKOUT))
+    sin_volumen = analyzed(BREAKOUT)
+    assert strategy.confirmation(con_volumen, CFG, pre["level"], True)[0]
+    ok, why = strategy.confirmation(sin_volumen, CFG, pre["level"], True)
+    assert not ok and "volumen" in why
+    assert strategy.confirmation(sin_volumen, CFG, pre["level"], False)[0]

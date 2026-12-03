@@ -75,15 +75,38 @@ def buckets(trades: list[dict], field: str, ranges: list[tuple], none_label: str
     return out
 
 
+# Experimentos con nombre: cada variante cambia claves de cfg["entry"]
+EXPERIMENTS = {
+    "entrada": [
+        ("cierre", {}),
+        ("anticipada", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "completa"}),
+        ("anticipada_suave", {"mode": "anticipada", "pre_filter": "suave", "confirm": "completa"}),
+        ("anticipada_precio", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "precio"}),
+        ("anticipada_sin_revision", {"mode": "anticipada", "pre_filter": "estricto", "confirm": "ninguna"}),
+    ],
+}
+
+
 def _one(args):
-    symbol, daily, bench, cfg, years, volumes = args
+    symbol, daily, bench, variants, years = args
+    out = {}
     try:
-        res = replay.simulate_variants(symbol, daily, bench, cfg, years, volumes)
+        for key, cfg in variants:
+            res = replay.simulate(symbol, daily, bench, cfg, years)
+            if res.get("error"):
+                return symbol, {"error": res["error"]}
+            out[key] = {"trades": res["trades"], "open": res["open_position"]}
     except Exception as exc:   # un valor con datos raros no debe parar la prueba
         return symbol, {"error": str(exc)}
-    if res.get("error"):
-        return symbol, {"error": res["error"]}
-    return symbol, {k: {"trades": v["trades"], "open": v["open_position"]} for k, v in res["variants"].items()}
+    return symbol, out
+
+
+def by_exit(trades: list[dict]) -> dict:
+    groups = {}
+    for t in trades:
+        groups.setdefault(t["exit_reason"], []).append(t)
+    return {k: {x: a[x] for x in ("trades", "win_rate", "avg_result_pct", "account_per_trade", "account_sum", "avg_weeks")}
+            for k, a in ((k, aggregate(v)) for k, v in sorted(groups.items()))}
 
 
 def main(argv=None):
@@ -94,6 +117,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="solo los primeros N valores (prueba rápida)")
     ap.add_argument("--set", dest="overrides", default="")
     ap.add_argument("--name", default="volumen")
+    ap.add_argument("--experiment", default="", help="vacío: comparar volúmenes; 'entrada': cierre semanal frente a compra anticipada")
     args = ap.parse_args(argv)
     cfg = config.load()
     for item in [x for x in args.overrides.replace(",", " ").split() if "=" in x]:
@@ -102,6 +126,10 @@ def main(argv=None):
         cfg[section][name] = type(cfg[section][name])(float(value))
         print(f"REGLA CAMBIADA: {key} = {cfg[section][name]}")
     volumes = [float(x) for x in args.volumes.replace(",", " ").split()] or [2.0, 1.5, 1.2, 1.0, 0.0]
+    if args.experiment:
+        variants = [(k, {**cfg, "entry": {**cfg["entry"], **changes}}) for k, changes in EXPERIMENTS[args.experiment]]
+    else:
+        variants = [(f"{v:g}", {**cfg, "entry": {**cfg["entry"], "breakout_volume_mult": v}}) for v in volumes]
     tickers = [x.upper() for x in args.tickers.replace(",", " ").split()] or universe._index("sp500")
     if args.limit:
         tickers = tickers[:args.limit]
@@ -109,10 +137,10 @@ def main(argv=None):
     raw = data.download_daily(sorted(set(tickers) | {bench}), period=f"{args.years + 3}y")
     if bench not in raw:
         raise SystemExit("sin datos del índice de referencia")
-    jobs = [(t, raw[t], raw[bench], cfg, args.years, volumes) for t in tickers if t in raw]
-    print(f"{len(tickers)} valores en el índice, {len(jobs)} con datos; variantes de volumen: {volumes}")
+    jobs = [(t, raw[t], raw[bench], variants, args.years) for t in tickers if t in raw]
+    keys = [k for k, _ in variants]
+    print(f"{len(tickers)} valores en el índice, {len(jobs)} con datos; variantes: {keys}")
 
-    keys = [f"{v:g}" for v in volumes]
     trades = {k: [] for k in keys}
     opened = {k: [] for k in keys}
     errors = []
@@ -129,7 +157,7 @@ def main(argv=None):
                 print(f"  {i}/{len(jobs)} valores", flush=True)
 
     out = {"years": args.years, "universe": len(jobs), "errors": errors, "variants": {}}
-    print("\n===== POR EXIGENCIA DE VOLUMEN (operaciones cerradas)")
+    print("\n===== POR VARIANTE (operaciones cerradas)")
     for k in keys:
         a = aggregate(trades[k])
         a["symbols"] = len({t["symbol"] for t in trades[k]})
@@ -140,8 +168,9 @@ def main(argv=None):
         for t in trades[k]:
             years.setdefault(t["entry_date"][:4], []).append(t)
         a["by_year"] = {y: aggregate(ts) for y, ts in sorted(years.items())}
+        a["by_exit"] = by_exit(trades[k])
         out["variants"][k] = a
-        print(f"--- {k}×: {json.dumps({x: y for x, y in a.items() if x != 'by_year'}, ensure_ascii=False)}")
+        print(f"--- {k}: {json.dumps({x: y for x, y in a.items() if x != 'by_year'}, ensure_ascii=False)}")
         print("    por año de entrada: " + " · ".join(
             f"{y}: {s['trades']} op, {s['avg_result_pct']:+.1f} %" for y, s in a["by_year"].items()))
 
@@ -162,7 +191,7 @@ def main(argv=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{args.name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     fields = ["variant", "symbol", "entry_date", "exit_date", "entry", "exit", "result_pct", "r_multiple", "weeks",
-              "tranches", "exit_reason", "invested_pct", "account_pct", "vol_ratio", "mrs", "room_pct", "risk_pct"]
+              "tranches", "exit_reason", "invested_pct", "account_pct", "vol_ratio", "mrs", "room_pct", "risk_pct", "confirmed"]
     with open(out_dir / f"{args.name}_operaciones.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         wr.writeheader()

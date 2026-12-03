@@ -70,6 +70,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             "invested_pct": round(cost / equity * 100, 1),
             "account_pct": round((got - cost) / equity * 100, 2),
             **pos["sig"],   # cómo era la señal: volumen, fuerza relativa, margen y distancia al stop
+            "confirmed": pos.get("confirmed"),
         })
         pos = None
 
@@ -94,12 +95,33 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     sells.append(("reduccion", d["fraction"], why))
             stops[_d(date)] = pos["stop"]
 
+        # ---------- compra anticipada (solo pruebas): revisión del fin de semana de la compra
+        mode = cfg["entry"].get("mode", "cierre")
+        if pos and pos.get("check"):
+            pos["check"] = False
+            rw = wt.iloc[-1]
+            pos["sig"]["vol_ratio"] = None if pd.isna(rw["vol_ratio"]) else round(float(rw["vol_ratio"]), 1)
+            pos["sig"]["mrs"] = None if pd.isna(rw["mrs"]) else round(float(rw["mrs"]), 1)
+            how = cfg["entry"].get("confirm", "completa")
+            pos["confirmed"] = strategy.confirmation(wt, cfg, pos["zone"], True)[0]
+            ok, why_not = (True, "") if how == "ninguna" else strategy.confirmation(wt, cfg, pos["zone"], how == "completa")
+            if not ok and not any(k == "salida" for k, _, _ in sells):
+                sells = [("salida", 1.0, f"ruptura no confirmada: {why_not}")]
+
         # ---------- decisiones del fin de semana: compras
         can_add = pos is not None and pos["tranches"] < 2 and not pos["flags"] and not sells
         zone = pos["zone"] if pos else None
         if pos is not None:
             armed = None
-        if pos is None or can_add:
+        if mode == "anticipada" and pos is None:
+            pre = strategy.pre_breakout(wt, cfg, cfg["entry"].get("pre_filter", "estricto") == "estricto")
+            if pre and mstage != 4:
+                half = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage) // 2
+                if half >= 1:
+                    buys.append({"kind": "ruptura", "trigger": pre["trigger"], "qty": half, "stop": pre["stop"],
+                                 "zone": pre["level"], "sig": {"vol_ratio": None, "mrs": None,
+                                                               "room_pct": pre["room_pct"], "risk_pct": pre["risk_pct"]}})
+        elif pos is None or can_add:
             setup, reason, had = strategy.check_entry(wt, cfg)
             if armed and pos is None and (not had or not setup):
                 motivo = reason if had else (f"el precio no retrocedió hasta {_num(armed['limit'])} {cur} "
@@ -140,7 +162,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
 
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
-            pending = [{"kind": b["kind"], "limit": b["limit"], "stop": b["stop"]} for b in buys]
+            pending = [{"kind": b["kind"], "limit": b.get("limit", b.get("trigger")), "stop": b["stop"]} for b in buys]
             pending += [{"kind": k, "fraction": f, "reason": r} for k, f, r in sells]
             break
         week = days.loc[(days.index > date) & (days.index <= w.index[t + 1])]
@@ -153,20 +175,28 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pct = (r["open"] / pos["avg"] - 1) * 100
                     if kind == "salida" or pos["qty"] == 0:
                         log(day, "salida", f"Salida total a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}", r["open"])
-                        close_trade(day, "Fase 4")
+                        close_trade(day, "No confirmada" if why.startswith("ruptura no confirmada") else "Fase 4")
                         break
                     log(day, "reduccion", f"Venta del {frac:.0%} a {_num(r['open'])} {cur} ({pct:+.1f} %): {why}",
                         r["open"])
             for b in buys:
-                if b.get("done") or r["low"] > b["limit"]:
+                if b.get("done"):
                     continue
-                price = float(min(r["open"], b["limit"]))
+                if "trigger" in b:   # stop de compra: se ejecuta al superar el nivel, o en la apertura si abre por encima
+                    if r["high"] < b["trigger"]:
+                        continue
+                    price = float(max(r["open"], b["trigger"]))
+                else:
+                    if r["low"] > b["limit"]:
+                        continue
+                    price = float(min(r["open"], b["limit"]))
                 b["done"] = True
-                nombre = "tras la ruptura confirmada" if b["kind"] == "confirmación" else "en el retroceso"
+                nombre = {"confirmación": "tras la ruptura confirmada", "ruptura": "al superar la resistencia"}.get(
+                    b["kind"], "en el retroceso")
                 if pos is None:
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
-                           "zone": b["zone"], "sig": b["sig"]}
+                           "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura"}
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
                 elif pos["tranches"] < 2:
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])

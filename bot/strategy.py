@@ -198,6 +198,59 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     }, reason, True
 
 
+def pre_breakout(w: pd.DataFrame, cfg: dict, strict: bool) -> dict | None:
+    """SOLO PARA PRUEBAS. Orden de compra anticipada: stop de compra justo sobre la resistencia más cercana.
+
+    strict=True exige ya Fase 2 (o salida de base) y fuerza relativa positiva antes de la ruptura;
+    strict=False solo exige precio sobre la MM30 y deja el resto para la revisión del fin de semana.
+    """
+    e, rc = cfg["entry"], cfg["resistance"]
+    r = w.iloc[-1]
+    close, sma = float(r["close"]), float(r["sma"])
+    if pd.isna(r["sma"]) or close < e["min_price"] or close <= sma:
+        return None
+    if strict:
+        stage = int(r["stage"])
+        starting = stage == 1 and r["slope"] >= 0
+        if (stage != 2 and not starting) or pd.isna(r["mrs"]) or r["mrs"] <= 0:
+            return None
+    zones = zones_above(w, cfg)
+    valid = [z for z in zones if z["touches"] >= 2 or z["age"] >= rc["min_base_weeks"]]
+    if not valid:
+        return None
+    z = valid[0]
+    trigger = round_price(z["level"] * (1 + e["trigger_buffer"]))
+    above = [x["level"] for x in zones if x["confirmed"] and x["level"] > z["level"]]
+    next_res = min(above) if above else None
+    if next_res is not None and next_res / trigger - 1 < e["min_room"]:
+        return None
+    pivot = origin_low(w, cfg["stops"]["swing_window"], len(w) - 1)
+    stop = round_price(min(pivot, sma) * (1 - cfg["stops"]["buffer"]))
+    if stop >= trigger:
+        return None
+    return {"level": z["level"], "trigger": trigger, "stop": stop,
+            "room_pct": None if next_res is None else round((next_res / trigger - 1) * 100, 1),
+            "risk_pct": round((trigger - stop) / trigger * 100, 1)}
+
+
+def confirmation(w: pd.DataFrame, cfg: dict, level: float, full: bool) -> tuple[bool, str]:
+    """SOLO PARA PRUEBAS. Revisión del fin de semana de una compra anticipada."""
+    e = cfg["entry"]
+    r = w.iloc[-1]
+    close, stage = float(r["close"]), int(r["stage"])
+    if close <= level * (1 + e["trigger_buffer"]):
+        return False, "el cierre semanal no superó la resistencia"
+    if not full:
+        return True, ""
+    if stage != 2 and not (stage == 1 and close > r["sma"] and r["slope"] >= 0):
+        return False, f"no está en Fase 2 ({STAGE_NAMES[stage]})"
+    if pd.isna(r["mrs"]) or r["mrs"] <= 0:
+        return False, "fuerza relativa negativa"
+    if pd.isna(r["vol_ratio"]) or r["vol_ratio"] < e["breakout_volume_mult"]:
+        return False, f"volumen insuficiente ({r['vol_ratio']:.1f}×)"
+    return True, ""
+
+
 def position_size(equity: float, entry: float, stop: float, cfg: dict, market_stage: int) -> int:
     """R-E5 y R-E4: tamaño por riesgo, limitado por peso máximo."""
     risk_pct = cfg["risk"]["risk_per_trade"] * (0.5 if market_stage == 3 else 1.0)

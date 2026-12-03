@@ -21,6 +21,9 @@ on:
       nombre:
         description: "Nombre del resultado"
         default: "volumen"
+      experimento:
+        description: "Vacío: volúmenes. 'entrada': cierre semanal frente a compra anticipada"
+        default: ""
 
 permissions:
   contents: write
@@ -44,7 +47,8 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           AJUSTES: ${{ inputs.ajustes }}
           NOMBRE: ${{ inputs.nombre }}
-        run: python -m bot.backtest --years "$YEARS" --volumes "$VOLUMES" --tickers "$TICKERS" --limit "$LIMIT" --set "$AJUSTES" --name "$NOMBRE"
+          EXPERIMENTO: ${{ inputs.experimento }}
+        run: python -m bot.backtest --years "$YEARS" --volumes "$VOLUMES" --tickers "$TICKERS" --limit "$LIMIT" --set "$AJUSTES" --name "$NOMBRE" --experiment "$EXPERIMENTO"
       - name: Guardar resultado
         run: |
           git config user.name "weinstein-bot"
