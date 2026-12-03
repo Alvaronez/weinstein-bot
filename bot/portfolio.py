@@ -38,7 +38,8 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
              pause_weeks: int = 2, max_weight: float = 0.10, cost: float = 0.0005,
              start: str | None = None, seed: int = 0, equity0: float = UNIT,
              weight: float | None = None, max_risk: float | None = None,
-             idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None) -> dict:
+             idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None,
+             skipped: list | None = None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -126,6 +127,8 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 continue
             if slots <= 0:
                 skipped_slots += 1
+                if skipped is not None:   # señal que no cabe: cartera llena
+                    skipped.append({"trade": t, "week": f, "held": [p["t"]["symbol"] for p in open_pos]})
                 continue
             d, q, px = t["flows"][0]
             if weight:
