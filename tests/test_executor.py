@@ -172,3 +172,21 @@ def test_v1_una_sola_compra_con_el_tamano_completo():
     executor.weekly_cycle(base, data, markets, CFG, state2, TODAY)
     mitad = next(o for o in base.orders if o["side"] == "buy")["qty"]
     assert float(buys[0]["qty"]) >= 2 * float(mitad)
+
+
+def test_v2_el_guardian_cancela_las_compras_sobrantes_cuando_la_cartera_se_llena():
+    cfg = copy.deepcopy(LIVE)
+    cfg["risk"]["max_positions"], cfg["risk"]["overbook"] = 1, 2
+    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT)),
+            "EEE": analyzed(BREAKOUT, spike(BREAKOUT))}
+    broker, state = SimBroker(), empty_state()
+    executor.weekly_cycle(broker, data, {"AAA": "US", "EEE": "US"}, cfg, state, TODAY)
+    buys = [o for o in broker.orders if o["side"] == "buy"]
+    assert sorted(o["symbol"] for o in buys) == ["AAA", "EEE"]          # un hueco, dos órdenes
+    first = min(state["pending"], key=lambda s: state["pending"][s]["rank"])
+    other = "EEE" if first == "AAA" else "AAA"
+    broker.orders[:] = [o for o in broker.orders if o["symbol"] != first]   # la primera se ejecuta
+    broker._positions.append(position(first, 10, 105.0))
+    log = executor.guard_cycle(broker, cfg, state, "2026-11-24")
+    assert not [o for o in broker.orders if o["side"] == "buy" and o["status"] != "canceled"]
+    assert other not in state["pending"] and any("cancelada" in x for x in log)

@@ -204,7 +204,10 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             reason_counts[key] = reason_counts.get(key, 0) + 1
     setups.sort(key=lambda s: -s["mrs"])   # R-E6
 
-    slots = cfg["risk"]["max_positions"] - (len(positions) - len(exiting))
+    free = cfg["risk"]["max_positions"] - (len(positions) - len(exiting))
+    # se colocan algunas órdenes más que huecos libres, porque no todas se ejecutan;
+    # el guardián diario cancela las sobrantes en cuanto la cartera se llena
+    slots = free + cfg["risk"].get("overbook", 0) if free > 0 else 0
     budget = acct["cash"]
     held = {p["symbol"] for p in positions}
     for s in setups:
@@ -262,7 +265,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                 slots -= 1
             budget -= cost
             state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
-                                     "zone": s["zone"]}
+                                     "zone": s["zone"], "rank": len(state["pending"])}
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})
@@ -286,8 +289,22 @@ def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
     """R-S5: asegura que cada posición tiene su stop. No toma otras decisiones."""
     positions = broker.positions()
     sync_fills(positions, state, today)
-    orders = [o for o in broker.open_orders() if o["side"] == "sell" and o["status"] != "held"]
+    every = broker.open_orders()
+    orders = [o for o in every if o["side"] == "sell" and o["status"] != "held"]
     log = []
+    # cartera llena: se cancelan las órdenes de compra sobrantes, empezando por las de menor prioridad
+    held = {p["symbol"] for p in positions}
+    entries = [o for o in every if o["side"] == "buy" and o["client_order_id"].startswith(f"{PREFIX}-ent")
+               and o["symbol"] not in held]
+    free = max(0, cfg["risk"]["max_positions"] - len(positions))
+    waiting = sorted({o["symbol"] for o in entries},
+                     key=lambda s: state["pending"].get(s, {}).get("rank", 10 ** 6))
+    for sym in waiting[free:]:
+        for o in entries:
+            if o["symbol"] == sym:
+                broker.cancel(o["id"])
+        state["pending"].pop(sym, None)
+        log.append(f"{sym}: orden de compra cancelada, cartera completa")
     for p in positions:
         st = state["positions"][p["symbol"]]
         if any(o["symbol"] == p["symbol"] and o["type"] == "market" for o in orders):

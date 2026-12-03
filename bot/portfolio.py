@@ -32,7 +32,10 @@ def _rank_key(rank: str, rng: random.Random):
 def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk_mult: float = 1.0,
              max_heat: float | None = None, rank: str = "mrs", pause_stops: int | None = None,
              pause_weeks: int = 2, max_weight: float = 0.10, cost: float = 0.0005,
-             start: str | None = None, seed: int = 0, equity0: float = UNIT) -> dict:
+             start: str | None = None, seed: int = 0, equity0: float = UNIT,
+             weight: float | None = None, max_risk: float | None = None) -> dict:
+    """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
+    recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
     key = _rank_key(rank, rng)
     if start is None:   # diez años antes del último dato, como la simulación valor a valor
@@ -104,15 +107,20 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 skipped_slots += 1
                 continue
             d, q, px = t["flows"][0]
-            k = equity / UNIT * risk_mult
-            k = min(k, max_weight * equity / (q * px))
+            if weight:
+                k = weight * equity / (q * px)
+                if max_risk and px > t["init_stop"]:
+                    k = min(k, max_risk * equity / (q * (px - t["init_stop"])))
+            else:
+                k = equity / UNIT * risk_mult
+                k = min(k, max_weight * equity / (q * px))
             new_heat = q * k * max(0.0, px - t["init_stop"]) / equity
             if max_heat is not None and heat + new_heat > max_heat:
                 skipped_heat += 1
                 continue
             if q * px * k > cash:
                 k = cash / (q * px) * 0.98
-                if k < 0.25 * equity / UNIT * risk_mult:
+                if q * px * k < 0.01 * equity:
                     skipped_cash += 1
                     continue
             open_pos.append({"t": t, "k": k, "qty": 0, "fi": 0, "mark": (px, t["init_stop"]), "avg": px,

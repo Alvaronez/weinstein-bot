@@ -40,6 +40,7 @@ risk:                       # R-E5
   risk_per_trade: 0.01
   max_position_pct: 0.10
   max_positions: 15
+  overbook: 5               # órdenes de compra de más: no todas se ejecutan; el guardián cancela las sobrantes
 
 stops:                      # R-S
   buffer: 0.01
