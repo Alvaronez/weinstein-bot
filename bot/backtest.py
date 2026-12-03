@@ -99,6 +99,13 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "promediar": [   # promediar al alza: empezar con parte y añadir según avanza el precio
+        ("v3", {}),
+        ("oneil", {"entry.scale": "oneil"}),
+        ("tercios", {"entry.scale": "tercios"}),
+        ("tortuga", {"entry.scale": "tortuga"}),
+        ("tortuga_15", {"entry.scale": "tortuga", "risk.max_position_pct": 0.15}),
+    ],
     "primeras": [   # refuerzo de las primeras semanas tras la compra
         ("v3", {}),
         ("be_cierre", {"stops.breakeven": "cierre"}),

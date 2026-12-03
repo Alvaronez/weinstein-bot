@@ -175,6 +175,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                         full = strategy.position_size(equity, max(o["limit"] for o in setup["orders"]),
                                                       setup["stop"], cfg, mstage)
                         half = full if cfg["entry"].get("full_first") else full // 2   # full_first: solo pruebas
+                        # entry.scale (solo pruebas): promediar al alza empezando con parte de la posición
+                        half = max(1, int(half * {"oneil": 0.5, "tercios": 1 / 3}.get(cfg["entry"].get("scale"), 1.0)))
                         if half < 1:
                             setup, reason = None, "tamaño inferior a 1 título por compra"
                 status = "orden" if setup else next((k for k in CATEGORIES if k in reason), reason)
@@ -194,6 +196,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                         if pos is None or o["kind"] == "retroceso":
                             buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
                                          "stop": setup["stop"], "zone": bo["level"],
+                                         "full": full, "atr": float(wt["atr"].iloc[-1]),
                                          "sig": {**{k: setup[k] for k in ("vol_ratio", "mrs", "room_pct", "risk_pct")},
                                                  **setup.get("extra", {})}})
 
@@ -210,6 +213,23 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     if qty >= 1:
                         buys.append({"kind": "ampliación", "limit": limit, "qty": qty, "stop": pos["stop"],
                                      "zone": setup["zone"], "sig": {}})
+
+        # ---------- promediar al alza (entry.scale, solo pruebas): añadir según avanza el precio
+        scale = cfg["entry"].get("scale")
+        if pos is not None and scale and not weak and not sells and mstage != 4 and pos.get("full"):
+            e0, atr0 = pos["e0"], pos.get("atr0") or 0.0
+            plan = {"oneil": [(e0 * 1.025, 0.30), (e0 * 1.05, 0.20)],
+                    "tercios": [(e0 + atr0, 1 / 3), (e0 + 2 * atr0, 1 / 3)],
+                    "tortuga": [(e0 + atr0, 0.5), (e0 + 2 * atr0, 0.5)]}[scale]
+            k = pos.get("steps", 0)
+            last_close = float(wt["close"].iloc[-1])
+            if k < len(plan) and last_close >= plan[k][0]:
+                limit = round(last_close * (1 + cfg["entry"]["confirm_buffer"]), 2)
+                qty = min(int(pos["full"] * plan[k][1]),
+                          int((cfg["risk"]["max_position_pct"] * equity - pos["qty"] * limit) // limit))
+                if qty >= 1:
+                    buys.append({"kind": "escalón", "limit": limit, "qty": qty, "stop": pos["stop"],
+                                 "zone": pos["zone"], "sig": {}})
 
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
@@ -253,14 +273,15 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     pos = {"qty": b["qty"], "avg": price, "stop": b["stop"], "init_stop": b["stop"],
                            "entry_date": day, "flags": [], "tranches": 1, "buys": [(b["qty"], price)], "sells": [],
                            "zone": b["zone"], "sig": dict(b["sig"]), "check": b["kind"] == "ruptura",
-                           "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": [], "qty0": b["qty"], "adds": 0}
+                           "flows": [[_d(day), b["qty"], round(price, 4)]], "marks": [], "qty0": b["qty"], "adds": 0,
+                           "full": b.get("full"), "atr0": b.get("atr"), "e0": price, "steps": 0}
                     if cfg["entry"].get("full_first"):
                         pos["tranches"] = 2   # la primera compra ya lleva el tamaño completo
                     log(day, "compra", f"Compra 1 {nombre} a {_num(price)} {cur}. Stop en {_num(b['stop'])} {cur}", price)
-                elif b["kind"] == "ampliación":
+                elif b["kind"] in ("ampliación", "escalón"):
                     pos["avg"] = (pos["avg"] * pos["qty"] + price * b["qty"]) / (pos["qty"] + b["qty"])
                     pos["qty"] += b["qty"]
-                    pos["adds"] += 1
+                    pos["adds" if b["kind"] == "ampliación" else "steps"] += 1
                     pos["zone"] = b["zone"]
                     pos["buys"].append((b["qty"], price))
                     pos["flows"].append([_d(day), b["qty"], round(price, 4)])
