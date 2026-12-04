@@ -39,13 +39,44 @@ def _rank_key(rank: str, rng: random.Random):
     raise ValueError(rank)
 
 
+def _victim(open_pos: list[dict], cand: dict, rule: dict) -> dict | None:
+    """Posición que se vende para hacer hueco a `cand`, o None si ninguna cumple la regla de rotación.
+
+    rule["by"]: "mrs" (menor fuerza relativa actual), "perf" (peor resultado desde la compra),
+    "sma" (la más cerca o por debajo de su MM30). Filtros: min_weeks, only_flagged (ya tuvo venta parcial),
+    max_mrs (su fuerza actual por debajo de ese valor), max_perf (resultado por debajo de ese %),
+    margin (la fuerza de la señal nueva supera a la suya en al menos ese margen), min_cand (fuerza mínima de la nueva).
+    """
+    cm = cand.get("mrs") or 0.0
+    if cm < rule.get("min_cand", -1e9):
+        return None
+    pool = []
+    for p in open_pos:
+        if p["sh"] <= 0 or p.get("leave") or p["weeks"] < rule.get("min_weeks", 1):
+            continue
+        m = p["mark"]
+        mrs = m[2] if len(m) > 2 and m[2] is not None else 0.0
+        perf = (m[0] / p["avg"] - 1) * 100
+        sma = m[4] if len(m) > 4 and m[4] is not None else 0.0
+        if rule.get("only_flagged") and p["got"] <= 0:
+            continue
+        if "max_mrs" in rule and mrs >= rule["max_mrs"]:
+            continue
+        if "max_perf" in rule and perf >= rule["max_perf"]:
+            continue
+        if "margin" in rule and cm - mrs < rule["margin"]:
+            continue
+        pool.append(({"mrs": mrs, "perf": perf, "sma": sma}[rule.get("by", "mrs")], id(p), p))
+    return min(pool)[2] if pool else None
+
+
 def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk_mult: float = 1.0,
              max_heat: float | None = None, rank: str = "mrs", pause_stops: int | None = None,
              pause_weeks: int = 2, max_weight: float = 0.10, cost: float = 0.0005,
              start: str | None = None, seed: int = 0, equity0: float = UNIT,
              weight: float | None = None, max_risk: float | None = None,
              idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None,
-             skipped: list | None = None) -> dict:
+             skipped: list | None = None, rotate: dict | None = None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -77,6 +108,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
     curve, invested, counts = [], [], []
     min_cash = 1.0   # liquidez mínima sobre el patrimonio: negativa = apalancamiento
     cut_n, cut_value, equity_prev = 0, 0.0, equity0
+    rotations = 0
     taken = skipped_slots = skipped_heat = skipped_cash = 0
     closed, pause_until = [], -1
     for wi, f in enumerate(fridays):
@@ -112,8 +144,15 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                     p["got"] += -amount
             marks = t["marks"]
             while p["mi"] < len(marks) and marks[p["mi"]][0] <= f:
-                p["mark"] = (marks[p["mi"]][1], marks[p["mi"]][2])
+                p["mark"] = tuple(marks[p["mi"]][1:])   # cierre, stop y, si se volcaron, fuerza relativa, fase y % sobre la MM30
+                p["weeks"] += 1
                 p["mi"] += 1
+            if p.get("leave") and p["sh"] > 0:   # rotación: venta del resto al cierre de la semana siguiente
+                proceeds = p["sh"] * p["mark"][0] * (1 - cost - rotate.get("slip", 0.0025))
+                cash += proceeds
+                p["got"] += proceeds
+                p["sh"], p["qty"], p["fi"] = 0.0, 0, len(t["flows"])
+                p["rotated"] = True
             if p["qty"] <= 0 and p["fi"] >= len(t["flows"]):
                 open_pos.remove(p)
                 pnl = p["got"] - p["cost"]
@@ -139,12 +178,31 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         # 3. decisiones del fin de semana
         cands = sorted(by_week.get(f, []), key=key)
         heat = sum(p["sh"] * max(0.0, p["avg"] - p["mark"][1]) for p in open_pos) / equity
-        slots = positions - len(open_pos)
+        slots = positions - sum(1 for p in open_pos if not p.get("leave"))
         reserved = 0.0
+        rotated = 0
         for t in cands:
             if wi <= pause_until:
                 skipped_slots += 1
                 continue
+            if slots <= 0 and rotate and rotated < rotate.get("max_week", 99):
+                # rotación: se vende la posición más débil para hacer hueco a la señal nueva
+                victim = _victim(open_pos, t, rotate)
+                if victim is not None and rotate.get("delay"):
+                    victim["leave"] = True   # se vende durante la semana siguiente: el dinero aún no está disponible
+                    slots += 1
+                    rotated += 1
+                    rotations += 1
+                elif victim is not None:
+                    proceeds = victim["sh"] * victim["mark"][0] * (1 - cost - rotate.get("slip", 0.0025))
+                    cash += proceeds
+                    pnl = victim["got"] + proceeds - victim["cost"]
+                    closed.append({"symbol": victim["t"]["symbol"], "entry": victim["t"]["flows"][0][0], "exit": f,
+                                   "pnl": pnl, "pct_equity": pnl / victim["eq_at_entry"] * 100, "rotated": True})
+                    open_pos.remove(victim)
+                    slots += 1
+                    rotated += 1
+                    rotations += 1
             if slots <= 0:
                 skipped_slots += 1
                 if skipped is not None:   # señal que no cabe: cartera llena
@@ -172,7 +230,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                     continue
             reserved += q * px * k
             open_pos.append({"t": t, "k": k, "qty": 0, "sh": 0.0, "fi": 0, "mark": (px, t["init_stop"]), "avg": px,
-                             "cost": 0.0, "got": 0.0, "eq_at_entry": equity, "bq": 0, "bamt": 0.0, "mi": 0})
+                             "cost": 0.0, "got": 0.0, "eq_at_entry": equity, "bq": 0, "bamt": 0.0, "mi": 0, "weeks": 0})
             slots -= 1
             heat += new_heat
             taken += 1
@@ -210,7 +268,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         "bench_cagr": round(bcagr * 100, 2), "bench_drawdown": round(bmdd * 100, 1),
         "alpha": round((cagr - bcagr) * 100, 2),
         "invested_avg": round(sum(invested) / len(invested) * 100), "positions_avg": round(sum(counts) / len(counts), 1),
-        "cut_buys": cut_n, "cut_value_pct": round(cut_value * 100, 1),
+        "rotations": rotations, "cut_buys": cut_n, "cut_value_pct": round(cut_value * 100, 1),
         "min_cash_pct": round(min_cash * 100, 1), "invested_max": round(max(invested) * 100, 1),
         "taken": taken, "skipped_slots": skipped_slots, "skipped_heat": skipped_heat, "skipped_cash": skipped_cash,
         "win_rate": round(len(wins) / len(closed) * 100, 1) if closed else None,
