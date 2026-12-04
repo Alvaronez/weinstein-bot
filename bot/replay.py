@@ -173,7 +173,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                         setup, reason = None, "S&P 500 en Fase 4: no se abren posiciones"
                     else:
                         full = strategy.position_size(equity, max(o["limit"] for o in setup["orders"]),
-                                                      setup["stop"], cfg, mstage)
+                                                      setup["stop"], cfg, mstage, setup.get("mrs"))
                         half = full if cfg["entry"].get("full_first") else full // 2   # full_first: solo pruebas
                         # entry.scale (solo pruebas): promediar al alza empezando con parte de la posición
                         half = max(1, int(half * {"oneil": 0.5, "tercios": 1 / 3, "zonas": 1 / 3}.get(cfg["entry"].get("scale"), 1.0)))

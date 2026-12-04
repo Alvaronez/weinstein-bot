@@ -282,9 +282,22 @@ def confirmation(w: pd.DataFrame, cfg: dict, level: float, full: bool) -> tuple[
     return True, ""
 
 
-def position_size(equity: float, entry: float, stop: float, cfg: dict, market_stage: int) -> int:
+def risk_multiplier(mrs: float | None, cfg: dict) -> float:
+    """R-E5b: más riesgo a las señales con más fuerza relativa y menos a las más débiles."""
+    s = cfg["risk"].get("strength")
+    if not s or mrs is None:
+        return 1.0
+    if mrs >= s["strong_mrs"]:
+        return s["strong_mult"]
+    if mrs < s["weak_mrs"]:
+        return s["weak_mult"]
+    return 1.0
+
+
+def position_size(equity: float, entry: float, stop: float, cfg: dict, market_stage: int,
+                  mrs: float | None = None) -> int:
     """R-E5 y R-E4: tamaño por riesgo, limitado por peso máximo."""
-    risk_pct = cfg["risk"]["risk_per_trade"] * (0.5 if market_stage == 3 else 1.0)
+    risk_pct = cfg["risk"]["risk_per_trade"] * (0.5 if market_stage == 3 else 1.0) * risk_multiplier(mrs, cfg)
     by_risk = equity * risk_pct / (entry - stop)
     by_weight = equity * cfg["risk"]["max_position_pct"] / entry
     return max(0, math.floor(min(by_risk, by_weight)))

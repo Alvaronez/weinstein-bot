@@ -76,6 +76,8 @@ def buckets(trades: list[dict], field: str, ranges: list[tuple], none_label: str
 
 
 # Experimentos con nombre: cada variante cambia claves "sección.clave" de la configuración
+FUERZA = {"weak_mrs": 10, "weak_mult": 0.6, "strong_mrs": 25, "strong_mult": 1.5}
+
 EXPERIMENTS = {
     "entrada": [
         ("cierre", {}),
@@ -99,6 +101,15 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
+        ("v3", {}),
+        ("r15", {"risk.risk_per_trade": 0.015}),
+        ("fuerza13", {"risk.strength": FUERZA, "risk.risk_per_trade": 0.013}),
+        ("tortuga", {"entry.scale": "tortuga"}),
+        ("tortuga_r125", {"entry.scale": "tortuga", "risk.risk_per_trade": 0.0125}),
+        ("tortuga_fuerza", {"entry.scale": "tortuga", "risk.strength": FUERZA}),
+        ("tortuga_fuerza11", {"entry.scale": "tortuga", "risk.strength": FUERZA, "risk.risk_per_trade": 0.011}),
+    ],
     "tendencia": [   # otros sistemas tendenciales: contracción previa (Minervini) y máximos de 52 semanas
         ("v3", {}),
         ("vcp10", {"entry.max_tight5": 10}),
