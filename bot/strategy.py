@@ -97,6 +97,7 @@ def find_breakout(w: pd.DataFrame, cfg: dict) -> dict | None:
     e, rc = cfg["entry"], cfg["resistance"]
     closes = w["close"].values
     n = len(w)
+    first = None
     for back in range(e["breakout_window_weeks"]):
         b = n - 1 - back
         prior = w.iloc[:b]
@@ -107,11 +108,18 @@ def find_breakout(w: pd.DataFrame, cfg: dict) -> dict | None:
                   and closes[b] > z["level"] * (1 + e["trigger_buffer"])]
         if broken:
             z = max(broken, key=lambda z: z["level"])
-            return {"index": b, "weeks_ago": back, "level": z["level"], "touches": z["touches"],
-                    "base_weeks": max(z["age"], rc["min_base_weeks"]),
-                    "vol_ratio": float(w["vol_ratio"].iloc[b]),
-                    "mrs": float(w["mrs"].iloc[b])}
-    return None
+            bo = {"index": b, "weeks_ago": back, "level": z["level"], "touches": z["touches"],
+                  "base_weeks": max(z["age"], rc["min_base_weeks"]),
+                  "vol_ratio": float(w["vol_ratio"].iloc[b]),
+                  "mrs": float(w["mrs"].iloc[b])}
+            if not e.get("skip_weak_breakouts"):
+                return bo
+            # una ruptura posterior sin volumen no tapa a una anterior que sí lo tuvo y sigue vigente
+            if first is None:
+                first = bo
+            if not pd.isna(bo["vol_ratio"]) and bo["vol_ratio"] >= e["breakout_volume_mult"]:
+                return bo
+    return first
 
 
 def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:

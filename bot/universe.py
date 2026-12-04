@@ -16,6 +16,9 @@ WIKI = {
 }
 # listas propias (R-U5): valores cotizados en EE. UU. que no están en los índices; un ticker por línea
 LISTS = ("materias_primas", "adr_china", "adr_europa", "bitcoin")
+# listas solo para pruebas: el S&P 500 tal como estaba en diciembre de 2016 y todos sus miembros desde 2000
+# (fuente: github.com/fja05680/sp500, licencia MIT)
+TEST_LISTS = ("sp500_2016", "sp500_hist")
 SP500_ALT = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
 
@@ -35,7 +38,7 @@ def _from_wikipedia(url: str) -> list[str]:
 def _index(name: str) -> list[str]:
     """Descarga los componentes; si falla, usa la última lista guardada."""
     cache: Path = ROOT / "universe" / f"{name}.txt"
-    if name in LISTS:
+    if name in LISTS + TEST_LISTS:
         return cache.read_text(encoding="utf-8").split()
     try:
         try:

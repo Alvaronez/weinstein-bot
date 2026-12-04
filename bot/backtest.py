@@ -102,6 +102,8 @@ EXPERIMENTS = {
     ],
     "v3solo": [("v3", {})],
     "v4solo": [("v4", {})],
+    "largo": [("v3", {"entry.scale": "", "risk.strength": None}), ("v4", {})],
+    "v4fix": [("v4", {}), ("v4_fix", {"entry.skip_weak_breakouts": True})],
     "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
         ("v3", {}),
         ("r15", {"risk.risk_per_trade": 0.015}),
