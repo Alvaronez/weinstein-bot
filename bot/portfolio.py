@@ -238,14 +238,24 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             if slots <= 0 and rotate and rotated < rotate.get("max_week", 99):
                 # rotación: se vende la posición más débil para hacer hueco a la señal nueva
                 victim = _victim(open_pos, t, rotate)
-                if victim is not None and rotate.get("when") == "open":
+                mode = rotate.get("when") or ("delay" if rotate.get("delay") else "now")
+                if mode == "auto":   # con liquidez libre se compra primero y se vende al ejecutarse; si no, venta el lunes
+                    need = (0.042 * equity if t.get("ghost")
+                            else t["flows"][0][1] * t["flows"][0][2] * equity / UNIT * risk_mult * dmult)
+                    if cash + bench_units * bpx[f] - reserved >= need:
+                        mode = "delay"
+                    else:
+                        mode = "open" if t.get("kind") == "confirmación" else None
+                if mode is None or (mode == "delay" and t.get("ghost")):
+                    victim = None   # la compra no se ejecuta: no se vende nada
+                if victim is not None and mode == "open":
                     victim["leave"] = "open"   # orden a mercado para la apertura del lunes
                     slots += 1
                     rotated += 1
                     rotations += 1
                     if t.get("ghost"):
                         wasted += 1
-                elif victim is not None and rotate.get("delay"):
+                elif victim is not None and mode == "delay":
                     victim["leave"] = True   # se vende durante la semana siguiente: el dinero aún no está disponible
                     if rotate.get("log") is not None:
                         rotate["log"].append({"week": f, "out": victim["t"], "into": t,

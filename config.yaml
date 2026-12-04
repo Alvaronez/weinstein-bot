@@ -50,8 +50,9 @@ risk:                       # R-E5
     strong_mult: 1.5
 
 rotation:                   # R-E8 · rotación: con la cartera llena, una señal fuerte desplaza a la posición que más pierde
-  enabled: true             # el fin de semana se ordena vender a mercado (apertura del lunes) y comprar la señal nueva
-  min_signal_mrs: 25        # fuerza relativa mínima de la señal nueva, que además debe ser una compra en confirmación
+  enabled: true             # con liquidez libre se compra primero y la débil se vende al ejecutarse la compra;
+                            # sin liquidez, el fin de semana se ordena vender a mercado (lunes) y comprar (solo en confirmación)
+  min_signal_mrs: 25        # fuerza relativa mínima de la señal nueva
   min_weeks: 4              # antigüedad mínima de la posición que sale, que además debe ir en pérdidas
   max_per_week: 2
 

@@ -183,9 +183,23 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
 
     # Posiciones abiertas
     exiting = set()
+    now_held = {p["symbol"] for p in positions}
+    forced_out = {pr["out"]: pr["in"] for pr in state.get("rotation", {}).get("pairs", [])
+                  if pr["in"] in now_held and pr["out"] in now_held}   # rotación pendiente: la compra ya se ejecutó
+    state["rotation"] = {}
     for p in positions:
         sym, st = p["symbol"], state["positions"][p["symbol"]]
         try:
+            if sym in forced_out:
+                why = f"Rotación: se ejecutó la compra de {forced_out[sym]} y esta posición le cede el hueco"
+                _cancel_sells(broker, sym, orders)
+                _sell_market(broker, sym, p["qty"], "rot")
+                exiting.add(sym)
+                st["last_sale"] = {"pct": 100, "reason": why}
+                week_orders.append({"symbol": sym, "kind": "Venta por rotación (a mercado, en la apertura)",
+                                    "reason": why})
+                decisions.append({"symbol": sym, "action": "Rotación", "detail": why})
+                continue
             w = analyzed.get(to_yahoo(sym))
             if w is None:
                 stop = st["stop"] or strategy.round_price(
@@ -267,8 +281,9 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
     # el guardián diario cancela las sobrantes en cuanto la cartera se llena
     slots = free + cfg["risk"].get("overbook", 0) if free > 0 else 0
 
-    # R-E8 · rotación: con la cartera llena, una señal fuerte con compra en confirmación desplaza a la posición
-    # que más pierde. Las dos órdenes se dan el fin de semana: venta a mercado (apertura del lunes) y compra limitada.
+    # R-E8 · rotación: con la cartera llena, una señal fuerte desplaza a la posición que más pierde.
+    # Si hay liquidez libre se compra primero y la débil se vende al ejecutarse la compra; si no la hay y la
+    # compra es en confirmación, el mismo fin de semana se ordena vender a mercado (apertura del lunes) y comprar.
     rot = cfg.get("rotation") or {}
     victims = []
     if rot.get("enabled") and free <= 0:
@@ -283,6 +298,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                                 "value": p["qty"] * p["current_price"]})
         victims = sorted(victims, key=lambda v: v["perf"])[:rot.get("max_per_week", 2)]
     rot_used = 0
+    pairs = []
     budget = acct["cash"] + (idle_pos["qty"] * idle_pos["current_price"] if idle_pos else 0.0)
     funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
@@ -384,15 +400,18 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                                       s["stop"], cfg, market_stage, s.get("mrs"))
         half = full if single else full // 2
         cost = sum(half * o["limit"] for o in todo)
-        # compra por rotación: cartera llena, señal fuerte y orden en confirmación (se ejecuta el 99 % de las veces)
-        rotating = (sym not in held and slots <= 0 and rot_used < len(victims)
-                    and s["mrs"] >= rot["min_signal_mrs"] and todo[0]["kind"] == "confirmación")
+        # compra por rotación: cartera llena y señal fuerte. Con liquidez libre, la débil se vende cuando la compra
+        # se ejecute; sin ella, se vende ya, y solo si la compra es en confirmación (se ejecuta el 99 % de las veces)
+        rotating = False
+        if sym not in held and slots <= 0 and rot_used < len(victims) and s["mrs"] >= rot["min_signal_mrs"]:
+            rot_mode = "compra" if cost <= budget else ("lunes" if todo[0]["kind"] == "confirmación" else None)
+            rotating = rot_mode is not None
         if half < 1:
             rejected.append({"symbol": sym, "market": "US", "reason": "tamaño inferior a 1 título por compra"})
         elif sym not in held and slots <= 0 and not rotating:
             rejected.append({"symbol": sym, "market": "US",
                              "reason": "cartera completa: candidatos con más MRS por delante"})
-        elif cost > budget + (victims[rot_used]["value"] * 0.97 if rotating else 0.0):
+        elif cost > budget + (victims[rot_used]["value"] * 0.97 if rotating and rot_mode == "lunes" else 0.0):
             rejected.append({"symbol": sym, "market": "US", "reason": "liquidez insuficiente"})
         else:
             placed = []
@@ -409,7 +428,22 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                                      "reason": f"orden rechazada por Alpaca: {str(exc)[:120]}"})
             if not placed:
                 continue
-            if rotating:   # la posición más débil se vende a mercado en la apertura
+            if rotating and rot_mode == "compra":   # hay liquidez: la débil solo se vende si esta compra se ejecuta
+                out = victims[rot_used]
+                rot_used += 1
+                pairs.append({"in": sym, "out": out["symbol"]})
+                why_out = (f"Rotación pendiente: se venderá a mercado si se ejecuta la compra de {sym} "
+                           f"(fuerza relativa {s['mrs']:+.1f}); lleva {out['weeks']:.0f} semanas en cartera "
+                           f"y pierde un {abs(out['perf']):.1%}")
+                why_in = (f"Rotación: se compra con la liquidez libre; si se ejecuta, "
+                          f"se vende {out['symbol']} al día siguiente")
+                week_orders.append({"symbol": out["symbol"], "reason": why_out,
+                                    "kind": f"Venta por rotación, solo si se ejecuta la compra de {sym}"})
+                decisions.append({"symbol": out["symbol"], "action": "Candidata a rotación", "detail": why_out})
+                for wo in week_orders:
+                    if wo["symbol"] == sym and wo.get("reason") == s["reason"]:
+                        wo["reason"] = f"{why_in}. {s['reason']}"
+            elif rotating:   # sin liquidez: la posición más débil se vende a mercado en la apertura
                 out = victims[rot_used]
                 rot_used += 1
                 why_out = (f"Rotación: hace hueco a {sym} (fuerza relativa {s['mrs']:+.1f}); llevaba "
@@ -442,6 +476,9 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})
+
+    if pairs:
+        state["rotation"] = {"pairs": pairs}
 
     index_ok = bench is not None and float(bench["close"].iloc[-1]) > float(bench["sma"].iloc[-1])
     idle_price = (idle_pos["current_price"] if idle_pos
@@ -479,6 +516,32 @@ def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
     log = []
     # cartera llena: se cancelan las órdenes de compra sobrantes, empezando por las de menor prioridad
     held = {p["symbol"] for p in positions}
+    # R-E8 · rotación pendiente: si la compra nueva ya se ha ejecutado, se vende la posición que le cede el hueco
+    rot = cfg.get("rotation") or {}
+    keep = []
+    for pr in (state.get("rotation", {}).get("pairs", []) if rot.get("enabled") else []):
+        if pr["out"] not in held:          # la débil ya salió por su cuenta
+            continue
+        if pr["in"] not in held:           # la compra sigue pendiente
+            keep.append(pr)
+            continue
+        if any(o["symbol"] == pr["out"] and o["type"] == "market" for o in orders):
+            continue
+        p = next(x for x in positions if x["symbol"] == pr["out"])
+        try:
+            _cancel_sells(broker, pr["out"], orders)
+            _sell_market(broker, pr["out"], p["qty"], "rot")
+            state["positions"][pr["out"]]["last_sale"] = {
+                "pct": 100, "reason": f"Rotación: se ejecutó la compra de {pr['in']} y esta posición le cede el hueco"}
+            log.append(f"{pr['out']}: venta por rotación, se ha ejecutado la compra de {pr['in']}")
+        except BrokerError as exc:
+            keep.append(pr)
+            log.append(f"{pr['out']}: error en la venta por rotación: {exc}")
+    if rot.get("enabled"):
+        state["rotation"] = {"pairs": keep} if keep else {}
+        every = broker.open_orders()
+        orders = [o for o in every if o["side"] == "sell" and o["status"] != "held"]
+    reserved = {pr["in"] for pr in keep}   # compras por rotación: siguen vivas aunque la cartera esté llena
     entries = [o for o in every if o["side"] == "buy" and o["client_order_id"].startswith(f"{PREFIX}-ent")
                and o["symbol"] not in held]
     # las posiciones con una venta a mercado pendiente (salida o rotación) ya no ocupan hueco
@@ -486,7 +549,7 @@ def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
     free = max(0, cfg["risk"]["max_positions"] - (len(positions) - len(leaving)))
     waiting = sorted({o["symbol"] for o in entries},
                      key=lambda s: state["pending"].get(s, {}).get("rank", 10 ** 6))
-    for sym in waiting[free:]:
+    for sym in [x for x in waiting if x not in reserved][free:]:
         for o in entries:
             if o["symbol"] == sym:
                 broker.cancel(o["id"])
