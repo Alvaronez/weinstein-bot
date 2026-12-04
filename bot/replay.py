@@ -58,6 +58,9 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
     today = today or dt.date.today()
     cur = currency(symbol)
     days = daily.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]].dropna(subset=["close"])
+    if symbol.endswith("-USD"):   # criptomonedas: solo sesiones de lunes a viernes, como el fondo cotizado que se operaría
+        daily = daily[daily.index.dayofweek < 5]
+        days = days[days.index.dayofweek < 5]
     if getattr(days.index, "tz", None) is not None:
         days.index = days.index.tz_localize(None)
     bw = data.to_weekly(bench_daily, today)
