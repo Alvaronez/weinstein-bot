@@ -86,7 +86,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
              start: str | None = None, seed: int = 0, equity0: float = UNIT,
              weight: float | None = None, max_risk: float | None = None,
              idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None,
-             skipped: list | None = None, rotate: dict | None = None) -> dict:
+             skipped: list | None = None, rotate: dict | None = None, dyn: dict | None = None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -119,6 +119,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
     min_cash = 1.0   # liquidez mínima sobre el patrimonio: negativa = apalancamiento
     cut_n, cut_value, equity_prev = 0, 0.0, equity0
     rotations = 0
+    peak, loss_weeks = equity0, []
     taken = skipped_slots = skipped_heat = skipped_cash = 0
     closed, pause_until = [], -1
     for wi, f in enumerate(fridays):
@@ -132,6 +133,8 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 if q > 0:   # sin apalancamiento: se compra hasta donde llega la liquidez (y el índice aparcado)
                     funds = max(0.0, cash + bench_units * bpx[min(f, bdates[-1])])
                     sh = min(q * p["k"], funds / (px * (1 + cost)))
+                    if p["sh"] > 0:   # ampliaciones: nunca por encima del peso máximo por valor
+                        sh = max(0.0, min(sh, max_weight * equity_prev / px - p["sh"]))
                     if sh < q * p["k"] * 0.99:   # compra recortada por falta de liquidez
                         cut_n += 1
                         cut_value += (q * p["k"] - sh) * px / max(equity_prev, 1.0)
@@ -170,6 +173,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                                "pnl": pnl, "pct_equity": pnl / p["eq_at_entry"] * 100})
                 if pnl < 0:
                     stops_this_week += 1
+                    loss_weeks.append(wi)
         # 2. valoración
         value = sum(p["sh"] * p["mark"][0] for p in open_pos)
         parked = bench_units * bpx[f]
@@ -191,6 +195,24 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         slots = positions - sum(1 for p in open_pos if not p.get("leave"))
         reserved = 0.0
         rotated = 0
+        # riesgo dinámico (solo pruebas): según la caída de la cuenta, lo invertido o las pérdidas recientes
+        peak = max(peak, equity)
+        dmult = 1.0
+        if dyn:
+            dd = (equity / peak - 1) * 100
+            for thr, mult in dyn.get("dd", []):          # [(−10, 0.5)]: con la cuenta un 10 % bajo máximos, la mitad
+                if dd <= thr:
+                    dmult = mult
+            inv_now = value / equity if equity > 0 else 0
+            for thr, mult in dyn.get("cash", []):        # [(0.5, 2.0)]: con menos de la mitad invertida, el doble
+                if inv_now < thr:
+                    dmult *= mult
+                    break
+            if "streak" in dyn:                          # (n, semanas, multiplicador): n pérdidas cerradas en esas semanas
+                n, weeks, mult = dyn["streak"]
+                recent = sum(1 for wk in loss_weeks if wi - wk < weeks)
+                if recent >= n:
+                    dmult *= mult
         for t in cands:
             if wi <= pause_until:
                 skipped_slots += 1
@@ -227,7 +249,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 if max_risk and px > t["init_stop"]:
                     k = min(k, max_risk * equity / (q * (px - t["init_stop"])))
             else:
-                k = equity / UNIT * risk_mult
+                k = equity / UNIT * risk_mult * dmult
                 if trade_mult:
                     k *= trade_mult(t)
                 k = min(k, max_weight * equity / (q * px))
