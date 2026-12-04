@@ -90,7 +90,9 @@ def _order_row(o: dict, state: dict) -> dict:
             reason = "Protege la posición abierta"
     else:
         sale = st.get("last_sale")
-        if "-red-" in cid:
+        if "-rot-" in cid:
+            kind = "Venta por rotación"
+        elif "-red-" in cid:
             kind = f"Venta parcial ({sale['pct']} % de la posición)" if sale else "Venta parcial"
         else:
             kind = "Salida total"

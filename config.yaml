@@ -49,6 +49,12 @@ risk:                       # R-E5
     strong_mrs: 25          # desde aquí: riesgo × strong_mult
     strong_mult: 1.5
 
+rotation:                   # R-E8 · rotación: con la cartera llena, una señal fuerte desplaza a la posición más débil
+  enabled: false            # probada (4 dic 2026): +0,5 puntos anuales en el S&P 500, +2,3 con 900 valores
+  min_signal_mrs: 25        # fuerza relativa mínima de la señal nueva
+  min_weeks: 4              # antigüedad mínima de la posición que sale, que además debe ir en pérdidas
+  max_per_week: 2
+
 stops:                      # R-S
   buffer: 0.01
   swing_window: 2

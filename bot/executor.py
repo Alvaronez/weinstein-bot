@@ -1,4 +1,5 @@
 """Convierte las decisiones de la estrategia en órdenes (ciclo semanal y guardián diario)."""
+import datetime as dt
 import json
 import math
 import uuid
@@ -265,6 +266,24 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
     # se colocan algunas órdenes más que huecos libres, porque no todas se ejecutan;
     # el guardián diario cancela las sobrantes en cuanto la cartera se llena
     slots = free + cfg["risk"].get("overbook", 0) if free > 0 else 0
+
+    # R-E8 · rotación: posiciones que saldrían para hacer hueco a una señal fuerte si la cartera está llena.
+    # Solo se vende cuando la compra nueva ya se ha ejecutado (lo hace el guardián diario).
+    rot = cfg.get("rotation") or {}
+    victims = []
+    if rot.get("enabled"):
+        for p in positions:
+            st = state["positions"][p["symbol"]]
+            if p["symbol"] in exiting or not st.get("entry_date"):
+                continue
+            weeks = (dt.date.fromisoformat(today) - dt.date.fromisoformat(st["entry_date"])).days / 7
+            perf = p["current_price"] / p["avg_entry_price"] - 1
+            if weeks >= rot["min_weeks"] and perf < 0:
+                victims.append((perf, p["symbol"]))
+        victims = sorted(victims)[:rot.get("max_per_week", 2)]
+    state["rotation"] = {"out": [s for _, s in victims]} if victims else {}
+    rot_slots = len(victims) if free <= 0 else 0
+    rot_used = 0
     budget = acct["cash"] + (idle_pos["qty"] * idle_pos["current_price"] if idle_pos else 0.0)
     funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
@@ -368,7 +387,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
         cost = sum(half * o["limit"] for o in todo)
         if half < 1:
             rejected.append({"symbol": sym, "market": "US", "reason": "tamaño inferior a 1 título por compra"})
-        elif sym not in held and slots <= 0:
+        elif sym not in held and slots <= 0 and not (rot_used < rot_slots and s["mrs"] >= rot["min_signal_mrs"]):
             rejected.append({"symbol": sym, "market": "US",
                              "reason": "cartera completa: candidatos con más MRS por delante"})
         elif cost > budget:
@@ -388,14 +407,26 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                                      "reason": f"orden rechazada por Alpaca: {str(exc)[:120]}"})
             if not placed:
                 continue
-            if sym not in held:
+            rotating = sym not in held and slots <= 0
+            if rotating:   # compra por rotación: al ejecutarse, el guardián vende la posición más débil
+                out_sym, out_perf = victims[rot_used][1], victims[rot_used][0]
+                rot_used += 1
+                why = (f"Rotación: si esta compra se ejecuta, se vende {out_sym} "
+                       f"({out_perf:+.1%} desde su compra) para hacerle hueco")
+                for wo in week_orders:
+                    if wo["symbol"] == sym and wo.get("reason") == s["reason"]:
+                        wo["reason"] = f"{why}. {s['reason']}"
+                decisions.append({"symbol": out_sym, "action": "Candidata a rotación",
+                                  "detail": f"saldría si se ejecuta la compra de {sym}; {out_perf:+.1%} desde su compra"})
+            elif sym not in held:
                 slots -= 1
             budget -= cost
             if len(funded) < free:
                 funded.append(cost)
             state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
                                      "zone": s["zone"], "rank": len(state["pending"]),
-                                     "atr": s.get("atr"), "full": full}
+                                     "atr": s.get("atr"), "full": full, "mrs": s.get("mrs"),
+                                     "rotation": rotating}
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})
@@ -441,7 +472,29 @@ def guard_cycle(broker, cfg: dict, state: dict, today: str) -> list[str]:
     free = max(0, cfg["risk"]["max_positions"] - len(positions))
     waiting = sorted({o["symbol"] for o in entries},
                      key=lambda s: state["pending"].get(s, {}).get("rank", 10 ** 6))
-    for sym in waiting[free:]:
+    # R-E8 · rotación: con la cartera llena siguen vivas las compras de señales fuertes, una por cada
+    # posición que puede salir; y si una de ellas se ha ejecutado, se vende la posición más débil
+    rot = cfg.get("rotation") or {}
+    outs = [s for s in state.get("rotation", {}).get("out", []) if s in held] if rot.get("enabled") else []
+    selling = {o["symbol"] for o in every if o["side"] == "sell" and o["type"] == "market"}
+    over = len(positions) - cfg["risk"]["max_positions"] - len(selling & held)
+    while over > 0 and outs:
+        sym = outs.pop(0)
+        p = next(x for x in positions if x["symbol"] == sym)
+        try:
+            _cancel_sells(broker, sym, orders)
+            _sell_market(broker, sym, p["qty"], "rot")
+            state["positions"][sym]["last_sale"] = {"pct": 100, "reason": "rotación: hace hueco a una señal más fuerte"}
+            log.append(f"{sym}: venta por rotación, hace hueco a una compra ya ejecutada")
+        except BrokerError as exc:
+            log.append(f"{sym}: error en la venta por rotación: {exc}")
+        over -= 1
+    if rot.get("enabled"):
+        state["rotation"] = {"out": outs} if outs else {}
+        orders = [o for o in broker.open_orders() if o["side"] == "sell" and o["status"] != "held"]
+    strong = [s for s in waiting[free:]
+              if (state["pending"].get(s, {}).get("mrs") or 0) >= rot.get("min_signal_mrs", 10 ** 9)][:len(outs)]
+    for sym in [s for s in waiting[free:] if s not in strong]:
         for o in entries:
             if o["symbol"] == sym:
                 broker.cancel(o["id"])

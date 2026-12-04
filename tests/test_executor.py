@@ -299,3 +299,55 @@ def test_v4_mas_riesgo_a_las_senales_con_mas_fuerza_relativa():
     assert executor.strategy.position_size(100_000, 100.0, 95.0, cfg, 2, 30) == 100   # nunca más del 10 % en un valor
     del cfg["risk"]["strength"]
     assert size(30) == 50
+
+
+def _rotacion(enabled=True, price=95.0, entry="2026-10-01", min_mrs=0):
+    cfg = copy.deepcopy(LIVE)
+    cfg["risk"]["max_positions"], cfg["risk"]["overbook"] = 1, 0
+    cfg["rotation"] = {"enabled": enabled, "min_signal_mrs": min_mrs, "min_weeks": 4, "max_per_week": 2}
+    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT))}
+    broker = SimBroker(positions=[{"symbol": "BBB", "qty": 10.0, "avg_entry_price": 100.0, "current_price": price}])
+    state = {"positions": {"BBB": {"entry_date": entry, "flags": [], "tranches": 2, "qty": 10.0, "qty0": 10.0,
+                                   "adds": 0, "zone": None, "stop": 80.0}}, "pending": {}}
+    out = executor.weekly_cycle(broker, data, {"AAA": "US"}, cfg, state, TODAY)
+    buys = [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"]
+    return cfg, broker, state, out, buys
+
+
+def test_r_e8_rotacion_con_la_cartera_llena_una_senal_fuerte_desplaza_a_la_que_mas_pierde():
+    cfg, broker, state, out, buys = _rotacion()
+    assert [o["symbol"] for o in buys] == ["AAA"]                       # cartera llena y aun así se coloca la compra
+    assert state["rotation"] == {"out": ["BBB"]} and state["pending"]["AAA"]["rotation"]
+    assert any(o["symbol"] == "AAA" and o["reason"].startswith("Rotación") for o in out["week_orders"])
+    assert any(d["symbol"] == "BBB" and d["action"] == "Candidata a rotación" for d in out["decisions"])
+    assert not [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]   # todavía no se vende nada
+
+    assert not _rotacion(enabled=False)[4]                              # desactivada: cartera completa
+    assert any("cartera completa" in r["reason"] for r in _rotacion(enabled=False)[3]["rejected"])
+    assert not _rotacion(price=105.0)[4]                                # la posición va ganando: no sale
+    assert not _rotacion(entry="2026-11-10")[4]                         # lleva menos de 4 semanas: no sale
+    assert not _rotacion(min_mrs=999)[4]                                # la señal nueva no es lo bastante fuerte
+
+
+def test_r_e8_el_guardian_vende_la_posicion_debil_solo_cuando_la_compra_nueva_se_ha_ejecutado():
+    cfg, broker, state, out, buys = _rotacion()
+    log = executor.guard_cycle(broker, cfg, state, "2026-11-24")        # la compra sigue pendiente
+    assert [o["symbol"] for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"] == ["AAA"]
+    assert not [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]
+    assert not any("cancelada" in x for x in log)
+
+    broker.orders[:] = [o for o in broker.orders if o["symbol"] != "AAA"]     # la compra de AAA se ejecuta
+    broker._positions.append(position("AAA", 10, 105.0))
+    log = executor.guard_cycle(broker, cfg, state, "2026-11-25")
+    sells = [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]
+    assert [o["symbol"] for o in sells] == ["BBB"] and "-rot-" in sells[0]["client_order_id"]
+    assert state["rotation"] == {} and any("rotación" in x for x in log)
+    assert not [o for o in broker.orders if o["symbol"] == "BBB" and o["type"] == "stop"]   # su stop se retira
+    executor.guard_cycle(broker, cfg, state, "2026-11-26")              # no se vende dos veces
+    assert len([o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]) == 1
+
+    # sin rotación, la compra pendiente se cancela con la cartera llena
+    cfg2, broker2, state2, _, _ = _rotacion()
+    cfg2["rotation"]["enabled"] = False
+    log = executor.guard_cycle(broker2, cfg2, state2, "2026-11-24")
+    assert not [o for o in broker2.orders if o["side"] == "buy" and o["type"] == "limit"]
