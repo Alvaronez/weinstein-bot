@@ -74,7 +74,8 @@ def _order_row(o: dict, state: dict) -> dict:
         kind = "Aparcar liquidez en el índice" if o["side"] == "buy" else "Vender índice para liberar liquidez"
         reason = "La liquidez que no está en acciones se mantiene en el S&P 500"
     elif o["side"] == "buy":
-        name = "Compra en retroceso" if "-entp-" in cid else "Compra tras ruptura confirmada"
+        name = ("Ampliar la posición" if st.get("pending_add")
+                else "Compra en retroceso" if "-entp-" in cid else "Compra tras ruptura confirmada")
         kind = f"{name} a {money(o['limit_price'])}"
         reason = (state["pending"].get(sym, {}).get("reason")
                   or st.get("pending_add", {}).get("reason", ""))

@@ -75,6 +75,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         return idle_rule == "siempre" or (i >= 30 and bvals[i] > sum(bvals[i - 29:i + 1]) / 30)
     open_pos: list[dict] = []   # {"t": operación, "k": escala, "qty": títulos vivos, "fi": flujos procesados, "mark": (cierre, stop)}
     curve, invested, counts = [], [], []
+    min_cash = 1.0   # liquidez mínima sobre el patrimonio: negativa = apalancamiento
     taken = skipped_slots = skipped_heat = skipped_cash = 0
     closed, pause_until = [], -1
     for wi, f in enumerate(fridays):
@@ -85,13 +86,19 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             while p["fi"] < len(t["flows"]) and t["flows"][p["fi"]][0] <= f:
                 d, q, px = t["flows"][p["fi"]]
                 p["fi"] += 1
-                amount = q * px * p["k"]
+                if q > 0:   # sin apalancamiento: se compra hasta donde llega la liquidez (y el índice aparcado)
+                    funds = max(0.0, cash + bench_units * bpx[min(f, bdates[-1])])
+                    sh = min(q * p["k"], funds / (px * (1 + cost)))
+                else:       # las ventas reparten los títulos realmente comprados
+                    sh = -p["sh"] * min(1.0, -q / p["qty"]) if p["qty"] > 0 else 0.0
+                amount = sh * px
                 cash -= amount + abs(amount) * cost
                 if cash < 0 and bench_units > 0:   # se vende índice aparcado para pagar la compra
                     sell = min(bench_units, -cash / bpx[min(f, bdates[-1])])
                     bench_units -= sell
                     cash += sell * bpx[f]
                 p["qty"] += q
+                p["sh"] += sh
                 if q > 0:
                     p["cost"] += amount
                     p["bq"] += q
@@ -111,7 +118,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 if pnl < 0:
                     stops_this_week += 1
         # 2. valoración
-        value = sum(p["qty"] * p["k"] * p["mark"][0] for p in open_pos)
+        value = sum(p["sh"] * p["mark"][0] for p in open_pos)
         parked = bench_units * bpx[f]
         equity = cash + value + parked
         if idle_in_bench:   # se recoloca la liquidez libre cada semana
@@ -120,13 +127,15 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             bench_units = target / bpx[f]
         curve.append((f, equity))
         invested.append(value / equity if equity > 0 else 0)
+        min_cash = min(min_cash, cash / equity if equity > 0 else 0)
         counts.append(len(open_pos))
         if pause_stops and stops_this_week >= pause_stops:
             pause_until = wi + pause_weeks
         # 3. decisiones del fin de semana
         cands = sorted(by_week.get(f, []), key=key)
-        heat = sum(p["qty"] * p["k"] * max(0.0, p["avg"] - p["mark"][1]) for p in open_pos) / equity
+        heat = sum(p["sh"] * max(0.0, p["avg"] - p["mark"][1]) for p in open_pos) / equity
         slots = positions - len(open_pos)
+        reserved = 0.0
         for t in cands:
             if wi <= pause_until:
                 skipped_slots += 1
@@ -150,13 +159,14 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             if max_heat is not None and heat + new_heat > max_heat:
                 skipped_heat += 1
                 continue
-            avail = cash + bench_units * bpx[f]
+            avail = cash + bench_units * bpx[f] - reserved   # lo ya comprometido esta semana no se gasta dos veces
             if q * px * k > avail:
                 k = avail / (q * px) * 0.98
                 if q * px * k < 0.01 * equity:
                     skipped_cash += 1
                     continue
-            open_pos.append({"t": t, "k": k, "qty": 0, "fi": 0, "mark": (px, t["init_stop"]), "avg": px,
+            reserved += q * px * k
+            open_pos.append({"t": t, "k": k, "qty": 0, "sh": 0.0, "fi": 0, "mark": (px, t["init_stop"]), "avg": px,
                              "cost": 0.0, "got": 0.0, "eq_at_entry": equity, "bq": 0, "bamt": 0.0, "mi": 0})
             slots -= 1
             heat += new_heat
@@ -195,6 +205,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         "bench_cagr": round(bcagr * 100, 2), "bench_drawdown": round(bmdd * 100, 1),
         "alpha": round((cagr - bcagr) * 100, 2),
         "invested_avg": round(sum(invested) / len(invested) * 100), "positions_avg": round(sum(counts) / len(counts), 1),
+        "min_cash_pct": round(min_cash * 100, 1), "invested_max": round(max(invested) * 100, 1),
         "taken": taken, "skipped_slots": skipped_slots, "skipped_heat": skipped_heat, "skipped_cash": skipped_cash,
         "win_rate": round(len(wins) / len(closed) * 100, 1) if closed else None,
         "avg_trade_pct_equity": round(sum(c["pct_equity"] for c in closed) / len(closed), 3) if closed else None,

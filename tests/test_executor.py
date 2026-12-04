@@ -257,3 +257,45 @@ def test_v3_ampliacion_solo_con_nueva_ruptura_y_stop_sobre_el_precio_de_compra()
     executor.sync_fills([{"symbol": "AAA", "qty": 30.0, "avg_entry_price": 91.0, "current_price": 104.0}],
                         {"positions": {"AAA": st}, "pending": {}}, TODAY)
     assert st["adds"] == 1 and st["zone"] == 100.0 and "pending_add" not in st
+
+
+def test_v4_ampliacion_por_avance_segun_el_rango_medio_semanal():
+    cfg = copy.deepcopy(LIVE)
+    cfg["entry"]["scale"] = "tortuga"
+    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT))}
+    base = {"entry_date": "2026-06-05", "flags": [], "tranches": 2, "qty": 20.0, "qty0": 20.0, "adds": 0,
+            "zone": 101.0, "stop": 78.0, "e0": 85.0, "atr0": 5.0, "full": 20, "steps": 0}
+
+    def ciclo(conf=cfg, **extra):
+        broker = SimBroker(positions=[{"symbol": "AAA", "qty": 20.0, "avg_entry_price": 85.0,
+                                        "current_price": 104.0}])
+        state = {"positions": {"AAA": {**base, **extra}}, "pending": {}}
+        out = executor.weekly_cycle(broker, data, {"AAA": "US"}, conf, state, TODAY)
+        return [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"], state, out
+
+    buys, state, out = ciclo()                 # cierre 104 ≥ 85 + 5: media posición más
+    assert len(buys) == 1 and float(buys[0]["qty"]) == 10 and buys[0]["limit_price"] == 105.04
+    assert state["positions"]["AAA"]["pending_add"]["step"]
+    assert any("Ampliar" in o["kind"] for o in out["week_orders"])
+    assert len(ciclo(steps=1)[0]) == 1         # segundo escalón: 104 ≥ 85 + 2 × 5
+    assert not ciclo(steps=2)[0]               # ya se amplió dos veces
+    assert not ciclo(atr0=25.0)[0]             # el precio aún no ha avanzado un rango medio
+    off = copy.deepcopy(cfg)
+    off["entry"]["scale"] = ""
+    assert not ciclo(off)[0]                   # regla desactivada: no se amplía
+    # al ejecutarse cuenta como escalón, no como ampliación por nueva ruptura
+    st = {**base, "pending_add": {"step": True, "zone": 101.0, "qty": 10}}
+    executor.sync_fills([{"symbol": "AAA", "qty": 30.0, "avg_entry_price": 91.0, "current_price": 104.0}],
+                        {"positions": {"AAA": st}, "pending": {}}, TODAY)
+    assert st["steps"] == 1 and st["adds"] == 0 and "pending_add" not in st
+
+
+def test_v4_mas_riesgo_a_las_senales_con_mas_fuerza_relativa():
+    cfg = copy.deepcopy(LIVE)
+    cfg["risk"]["risk_per_trade"] = 0.01
+    cfg["risk"]["strength"] = {"weak_mrs": 10, "weak_mult": 0.6, "strong_mrs": 25, "strong_mult": 1.5}
+    size = lambda mrs: executor.strategy.position_size(100_000, 100.0, 80.0, cfg, 2, mrs)
+    assert (size(None), size(5), size(15), size(30)) == (50, 30, 50, 75)
+    assert executor.strategy.position_size(100_000, 100.0, 95.0, cfg, 2, 30) == 100   # nunca más del 10 % en un valor
+    del cfg["risk"]["strength"]
+    assert size(30) == 50

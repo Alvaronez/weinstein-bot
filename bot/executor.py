@@ -42,11 +42,16 @@ def sync_fills(positions: list[dict], state: dict, today: str) -> None:
                 "zone": pend.get("zone") if pend else None,
                 "reason": pend["reason"] if pend else "posición ya existente en la cuenta",
                 "qty0": p["qty"], "adds": 0,
+                # referencia de las ampliaciones por avance (R-E5c)
+                "e0": p["avg_entry_price"], "atr0": pend.get("atr") if pend else None,
+                "full": (pend.get("full") if pend else None) or p["qty"], "steps": 0,
             }
         elif p["qty"] > st.get("qty", p["qty"]):     # se ejecutó la compra en retroceso o una ampliación
             st["tranches"] = 2
             add = st.pop("pending_add", None)
-            if add:
+            if add and add.get("step"):
+                st["steps"] = st.get("steps", 0) + 1
+            elif add:
                 st["adds"] = st.get("adds", 0) + 1
                 st["zone"] = add["zone"]
             state["pending"].pop(sym, None)
@@ -263,6 +268,43 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
     budget = acct["cash"] + (idle_pos["qty"] * idle_pos["current_price"] if idle_pos else 0.0)
     funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
+
+    # R-E5c · ampliación por avance (regla de las tortugas): media posición más cada vez que el cierre semanal
+    # supera el precio de compra en una y en dos veces el rango medio semanal (ATR) que había al comprar
+    if cfg["entry"].get("scale") == "tortuga" and market_stage != 4:
+        for p in positions:
+            sym, st = p["symbol"], state["positions"][p["symbol"]]
+            w = analyzed.get(to_yahoo(sym))
+            k = st.get("steps", 0)
+            if (w is None or sym in exiting or st.get("flags") or st.get("last_sale") or k >= 2
+                    or not st.get("e0") or not st.get("atr0") or not st.get("full") or not st.get("stop")):
+                continue
+            close = float(w["close"].iloc[-1])
+            level = st["e0"] + (k + 1) * st["atr0"]
+            if close < level:
+                continue
+            limit = strategy.round_price(close * (1 + cfg["entry"]["confirm_buffer"]))
+            qty = min(int(st["full"] * 0.5),
+                      int((cfg["risk"]["max_position_pct"] * acct["equity"] - p["qty"] * limit) // limit))
+            if qty < 1 or qty * limit > budget or limit <= st["stop"]:
+                continue
+            try:
+                _submit_entry(broker, sym, qty, limit, st["stop"], "confirmación")
+            except BrokerError as exc:
+                rejected.append({"symbol": sym, "market": "US",
+                                 "reason": f"orden rechazada por Alpaca: {str(exc)[:120]}"})
+                continue
+            budget -= qty * limit
+            funded.append(qty * limit)
+            why = (f"Ampliación {k + 1} de 2: el cierre semanal ({close:.2f}) supera el precio de compra "
+                   f"({st['e0']:.2f}) en {k + 1} {'vez' if k == 0 else 'veces'} su rango medio semanal "
+                   f"({st['atr0']:.2f})")
+            st["pending_add"] = {"step": True, "zone": st.get("zone"), "qty": qty, "reason": why}
+            week_orders.append({"symbol": sym, "reason": why,
+                                "kind": f"Ampliar la posición a {money(limit)} · stop en {money(st['stop'])}"})
+            decisions.append({"symbol": sym, "action": "Ampliación",
+                              "detail": f"{qty} títulos a {limit:.2f}; stop {st['stop']:.2f}. {why}"})
+
     for s in setups:
         sym = s["symbol"]
         if s["market"] != "US":
@@ -277,6 +319,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             p = next(x for x in positions if x["symbol"] == sym)
             pyr = cfg["entry"].get("pyramid", 0)
             if (not pyr or sym in exiting or st.get("flags") or st.get("adds", 0) >= pyr or s["weeks_ago"] != 0
+                    or st.get("pending_add")   # ya lleva una ampliación por avance esta semana
                     or not st.get("zone") or s["zone"] <= st["zone"] * 1.005 or not st.get("stop")
                     or st["stop"] < p["avg_entry_price"] or market_stage == 4):
                 continue
@@ -320,7 +363,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
                              "reason": "S&P 500 en Fase 4: no se abren posiciones"})
             continue
         full = strategy.position_size(acct["equity"], max(o["limit"] for o in s["orders"]),
-                                      s["stop"], cfg, market_stage)
+                                      s["stop"], cfg, market_stage, s.get("mrs"))
         half = full if single else full // 2
         cost = sum(half * o["limit"] for o in todo)
         if half < 1:
@@ -351,7 +394,8 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             if len(funded) < free:
                 funded.append(cost)
             state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
-                                     "zone": s["zone"], "rank": len(state["pending"])}
+                                     "zone": s["zone"], "rank": len(state["pending"]),
+                                     "atr": s.get("atr"), "full": full}
             decisions.append({"symbol": sym, "action": "Orden de compra",
                               "detail": f"{half} títulos por compra: {' y '.join(placed)}; "
                                         f"stop de pérdidas {s['stop']:.2f} ({note}). {s['reason']}"})
