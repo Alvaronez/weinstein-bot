@@ -9,7 +9,7 @@ identificador que se referencia desde `design.md`, `tasks.md` y los tests.
 | Decisión | Valor |
 |---|---|
 | Bróker | Alpaca, cuenta **paper** (API REST v2) |
-| Universo | S&P 500 + Nasdaq 100 (operables) y STOXX 600 (solo señal, ver R-U3) |
+| Universo | S&P 500 + Nasdaq 100 + ADR europeos y chinos (operables, R-U5) y STOXX 600 (solo señal, ver R-U3) |
 | Marco temporal | Velas semanales; media de 30 semanas |
 | Momento de decisión | Fin de semana, mercado cerrado |
 | Ejecución y web | GitHub Actions + GitHub Pages |
@@ -21,6 +21,7 @@ identificador que se referencia desde `design.md`, `tasks.md` y los tests.
 - **R-U2** El sistema DEBE trabajar con velas semanales (cierre de viernes) obtenidas agregando datos diarios, y DEBE descartar la vela de la semana en curso si no está cerrada.
 - **R-U3** Alpaca solo opera acciones de EE. UU. Para los valores del STOXX 600 el sistema DEBE calcular fase y señales y mostrarlas en la web como «señal sin ejecución», y NO DEBE enviar órdenes.
 - **R-U4** El sistema DEBE poder comprar un valor a partir de 30 semanas de histórico (la media de 30 semanas; su pendiente necesita 4 más). Con menos de 52 semanas, la fuerza relativa se calcula con las semanas disponibles.
+- **R-U5** El universo operable PUEDE ampliarse con listas propias de valores cotizados en EE. UU. (`universe/*.txt`): ADR europeos y ADR chinos, activos; fondos de materias primas, desactivados tras la prueba. Se analizan y operan como cualquier otro valor, con la fuerza relativa medida contra el S&P 500. El sistema NO DEBE tener abiertas a la vez más posiciones de un grupo que las indicadas en `universe.max_open` (ADR chinos: 2); las compras ya colocadas esa semana cuentan para el tope.
 
 ## R-F · Clasificación de fases
 

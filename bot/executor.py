@@ -5,7 +5,7 @@ import math
 import uuid
 from pathlib import Path
 
-from . import strategy
+from . import strategy, universe
 from .broker import BrokerError, currency, to_alpaca, to_yahoo
 
 PREFIX = "wb"
@@ -299,6 +299,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
         victims = sorted(victims, key=lambda v: v["perf"])[:rot.get("max_per_week", 2)]
     rot_used = 0
     pairs = []
+    group_orders: dict[str, int] = {}   # compras colocadas esta semana por grupo (R-U5)
     budget = acct["cash"] + (idle_pos["qty"] * idle_pos["current_price"] if idle_pos else 0.0)
     funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
@@ -396,6 +397,16 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             rejected.append({"symbol": sym, "market": "US",
                              "reason": "S&P 500 en Fase 4: no se abren posiciones"})
             continue
+        # R-U5 · tope de posiciones abiertas a la vez de un mismo grupo (p. ej. ADR chinos)
+        grp = universe.group_of(to_yahoo(sym))
+        cap = (cfg["universe"].get("max_open") or {}).get(grp)
+        if cap is not None and sym not in held:
+            same = sum(1 for p in positions if p["symbol"] not in exiting
+                       and universe.group_of(to_yahoo(p["symbol"])) == grp) + group_orders.get(grp, 0)
+            if same >= cap:
+                rejected.append({"symbol": sym, "market": "US",
+                                 "reason": f"tope de {cap} posiciones a la vez en {grp.replace('_', ' ')}"})
+                continue
         full = strategy.position_size(acct["equity"], max(o["limit"] for o in s["orders"]),
                                       s["stop"], cfg, market_stage, s.get("mrs"))
         half = full if single else full // 2
@@ -469,6 +480,8 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
             budget -= cost
             if len(funded) < free:
                 funded.append(cost)
+            if grp and sym not in held:
+                group_orders[grp] = group_orders.get(grp, 0) + 1
             state["pending"][sym] = {"stop": s["stop"], "qtys": [half] * len(placed), "reason": s["reason"],
                                      "zone": s["zone"], "rank": len(state["pending"]),
                                      "atr": s.get("atr"), "full": full, "mrs": s.get("mrs"),

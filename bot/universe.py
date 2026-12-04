@@ -1,4 +1,5 @@
 """Universo de valores (R-U1, R-U3). Tickers en formato Yahoo."""
+import functools
 import io
 from pathlib import Path
 
@@ -52,6 +53,22 @@ def _index(name: str) -> list[str]:
             return cache.read_text(encoding="utf-8").split()
         print(f"  aviso: {name} no disponible ({exc})")
         return []
+
+
+@functools.lru_cache(maxsize=1)
+def _groups() -> dict[str, str]:
+    out: dict[str, str] = {}
+    for name in LISTS:
+        path = ROOT / "universe" / f"{name}.txt"
+        if path.exists():
+            for t in path.read_text(encoding="utf-8").split():
+                out.setdefault(t, name)
+    return out
+
+
+def group_of(ticker: str) -> str | None:
+    """Lista propia a la que pertenece un valor (materias_primas, adr_china, adr_europa), o None."""
+    return _groups().get(ticker)
 
 
 def build(cfg: dict) -> dict[str, str]:

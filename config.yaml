@@ -4,6 +4,11 @@ universe:
   sp500: true
   nasdaq100: true
   stoxx600: true            # solo señal, Alpaca no opera Europa (R-U3)
+  adr_europa: true          # R-U5 · ADR europeos cotizados en EE. UU. (universe/adr_europa.txt)
+  adr_china: true           # R-U5 · ADR chinos cotizados en EE. UU. (universe/adr_china.txt)
+  materias_primas: false    # R-U5 · fondos de materias primas: probados y descartados (resultado medio 0 % por operación)
+  max_open:                 # tope de posiciones abiertas a la vez por grupo
+    adr_china: 2
   extra: []                 # tickers de Yahoo adicionales, p. ej. ["PLTR"]
   min_weeks: 30             # R-U4: con 30 semanas de histórico ya se puede comprar
 

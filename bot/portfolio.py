@@ -88,7 +88,8 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
              start: str | None = None, seed: int = 0, equity0: float = UNIT,
              weight: float | None = None, max_risk: float | None = None,
              idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None,
-             skipped: list | None = None, rotate: dict | None = None, dyn: dict | None = None) -> dict:
+             skipped: list | None = None, rotate: dict | None = None, dyn: dict | None = None,
+             group_cap: dict | None = None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -235,6 +236,11 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 skipped_slots += 1
                 continue
             s0 = slots
+            if group_cap and t.get("universe") in group_cap:   # tope de posiciones abiertas de un mismo grupo
+                same = sum(1 for p in open_pos if p["t"].get("universe") == t["universe"] and not p.get("leave"))
+                if same >= group_cap[t["universe"]]:
+                    skipped_slots += 1
+                    continue
             if slots <= 0 and rotate and rotated < rotate.get("max_week", 99):
                 # rotación: se vende la posición más débil para hacer hueco a la señal nueva
                 victim = _victim(open_pos, t, rotate)

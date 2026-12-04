@@ -378,3 +378,22 @@ def test_r_e8_si_la_compra_se_ejecuto_y_la_venta_quedo_pendiente_se_ordena_el_fi
     sells = [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]
     assert [o["symbol"] for o in sells] == ["BBB"] and state["rotation"] == {}
     assert any(o["symbol"] == "BBB" and o["kind"].startswith("Venta por rotación") for o in out["week_orders"])
+
+
+def test_r_u5_tope_de_posiciones_a_la_vez_de_un_mismo_grupo():
+    def ciclo(cap):
+        cfg = copy.deepcopy(LIVE)
+        cfg["universe"]["max_open"] = {"adr_china": cap}
+        data = {"SPY": analyzed(STAGE2_SETUP), "JD": analyzed(BREAKOUT, spike(BREAKOUT)),
+                "NIO": analyzed(BREAKOUT, spike(BREAKOUT))}
+        broker = SimBroker(positions=[position("BABA", 10, 95.0)])
+        state = {"positions": {"BABA": {"entry_date": "2026-11-10", "flags": [], "tranches": 2, "qty": 10.0,
+                                        "qty0": 10.0, "adds": 0, "zone": None, "stop": 80.0}}, "pending": {}}
+        out = executor.weekly_cycle(broker, data, {"JD": "US", "NIO": "US"}, cfg, state, TODAY)
+        return [o["symbol"] for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"], out
+
+    buys, out = ciclo(1)                       # ya hay una china en cartera: ninguna más
+    assert not buys and sum("tope de 1 posiciones" in r["reason"] for r in out["rejected"]) == 2
+    buys, out = ciclo(2)                       # cabe una más: la segunda orden de la semana ya no
+    assert len(buys) == 1 and any("tope de 2 posiciones" in r["reason"] for r in out["rejected"])
+    assert len(ciclo(3)[0]) == 2
