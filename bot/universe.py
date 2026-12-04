@@ -15,7 +15,7 @@ WIKI = {
     "sp400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",   # solo para validar pruebas
 }
 # listas propias (R-U5): valores cotizados en EE. UU. que no están en los índices; un ticker por línea
-LISTS = ("materias_primas", "adr_china", "adr_europa")
+LISTS = ("materias_primas", "adr_china", "adr_europa", "bitcoin")
 SP500_ALT = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
 
