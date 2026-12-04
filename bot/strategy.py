@@ -5,6 +5,7 @@ No conocen el bróker.
 """
 import math
 
+import numpy as np
 import pandas as pd
 
 from .indicators import add_indicators
@@ -182,6 +183,26 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     if not kept:
         return None, why, True
 
+    # atributos de la semana de la ruptura (para informes y pruebas)
+    base = w.iloc[:len(w) - ago]
+    tight5 = (round((float(base["high"].iloc[-6:-1].max()) / float(base["low"].iloc[-6:-1].min()) - 1) * 100, 1)
+              if len(base) > 6 else None)
+    high52 = (round((float(base["close"].iloc[-1]) / float(base["high"].iloc[-53:-1].max()) - 1) * 100, 1)
+              if len(base) > 30 else None)
+    mom = None
+    if len(base) >= 26:   # momentum tipo Clenow: pendiente anualizada de la regresión exponencial × R²
+        y = np.log(base["close"].iloc[-26:].to_numpy(dtype=float))
+        x = np.arange(len(y))
+        slope, icpt = np.polyfit(x, y, 1)
+        ss = float(((y - y.mean()) ** 2).sum())
+        r2 = 1 - float(((y - (slope * x + icpt)) ** 2).sum()) / ss if ss > 0 else 0.0
+        mom = round((math.exp(slope * 52) - 1) * 100 * r2, 1)
+    # filtros SOLO PARA PRUEBAS: contracción previa y cercanía al máximo de 52 semanas
+    if e.get("max_tight5") and (tight5 is None or tight5 > e["max_tight5"]):
+        return None, f"base poco estrecha antes de la ruptura ({tight5} % en 5 semanas)", True
+    if e.get("min_high52") is not None and (high52 is None or high52 < e["min_high52"]):
+        return None, f"ruptura lejos del máximo de 52 semanas ({high52} %)", True
+
     room_pct = None if next_res is None else round((next_res / kept[0]["limit"] - 1) * 100, 1)
     libre = ("subida libre" if next_res is None
              else f"siguiente resistencia {next_res:.2f} (a un {room_pct:.0f} %)")
@@ -202,8 +223,7 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
                   "base_weeks": bo["base_weeks"], "over_level_pct": round((close / level - 1) * 100, 1),
                   "over_sma_pct": round((close / sma - 1) * 100, 1), "slope_pct": round(float(r["slope"]) * 100, 2),
                   "atr_pct": None if pd.isna(r.get("atr")) else round(float(r["atr"]) / close * 100, 1),
-                  "tight5_pct": round((float(w["high"].iloc[-6:-1].max()) / float(w["low"].iloc[-6:-1].min()) - 1) * 100, 1)
-                  if len(w) > 6 else None,
+                  "tight5_pct": tight5, "high52_pct": high52, "mom_pct": mom,
                   "kind": kept[0]["kind"]},
         "reason": reason,
     }, reason, True

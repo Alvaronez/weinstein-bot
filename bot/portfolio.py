@@ -28,6 +28,12 @@ def _rank_key(rank: str, rng: random.Random):
         return lambda t: -(t.get("slope_pct") or 0)
     if rank == "sobre_media":
         return lambda t: -(t.get("over_sma_pct") or 0)
+    if rank == "clenow":   # momentum: pendiente anualizada de 26 semanas × R²
+        return lambda t: -(t.get("mom_pct") or 0)
+    if rank == "vcp":   # primero las rupturas que salen de la base más estrecha
+        return lambda t: (t.get("tight5_pct") if t.get("tight5_pct") is not None else 999)
+    if rank == "max52":   # primero las que rompen más arriba respecto al máximo de 52 semanas
+        return lambda t: -(t.get("high52_pct") if t.get("high52_pct") is not None else -999)
     if rank == "mixto":   # fuerza relativa y distancia al stop, cada una normalizada de forma simple
         return lambda t: -((t.get("mrs") or 0) / 40 + (t.get("risk_pct") or 0) / 35)
     raise ValueError(rank)

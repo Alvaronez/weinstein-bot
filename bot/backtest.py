@@ -99,6 +99,16 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "tendencia": [   # otros sistemas tendenciales: contracción previa (Minervini) y máximos de 52 semanas
+        ("v3", {}),
+        ("vcp10", {"entry.max_tight5": 10}),
+        ("vcp14", {"entry.max_tight5": 14}),
+        ("max52_5", {"entry.min_high52": -5}),
+        ("max52_0", {"entry.min_high52": 0}),
+        ("tortuga", {"entry.scale": "tortuga"}),
+        ("tortuga_vcp14", {"entry.scale": "tortuga", "entry.max_tight5": 14}),
+        ("tortuga_max52", {"entry.scale": "tortuga", "entry.min_high52": -5}),
+    ],
     "zonas": [   # promediar por zonas, a la baja y con cierre de lo añadido al volver al precio medio
         ("v3", {}),
         ("zonas", {"entry.scale": "zonas"}),
