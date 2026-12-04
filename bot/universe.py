@@ -13,6 +13,8 @@ WIKI = {
     "nasdaq100": "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",
     "sp400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",   # solo para validar pruebas
 }
+# listas propias (R-U5): valores cotizados en EE. UU. que no están en los índices; un ticker por línea
+LISTS = ("materias_primas", "adr_china", "adr_europa")
 SP500_ALT = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
 
@@ -32,6 +34,8 @@ def _from_wikipedia(url: str) -> list[str]:
 def _index(name: str) -> list[str]:
     """Descarga los componentes; si falla, usa la última lista guardada."""
     cache: Path = ROOT / "universe" / f"{name}.txt"
+    if name in LISTS:
+        return cache.read_text(encoding="utf-8").split()
     try:
         try:
             tickers = _from_wikipedia(WIKI[name])
@@ -57,7 +61,7 @@ def build(cfg: dict) -> dict[str, str]:
     if u.get("stoxx600"):
         for t in pd.read_csv(ROOT / "universe" / "stoxx600.csv")["ticker"]:
             markets[t] = "EU"
-    for name in ("sp500", "nasdaq100"):
+    for name in ("sp500", "nasdaq100") + LISTS:
         if u.get(name):
             for t in _index(name):
                 markets[t] = "US"
