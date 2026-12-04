@@ -11,6 +11,8 @@ CFG["entry"]["min_mrs"] = 0
 CFG["idle"]["fraction"] = 0              # sin aparcar la liquidez en el índice
 CFG["risk"]["overbook"] = 0
 CFG["entry"]["pyramid"] = 0
+CFG["entry"]["scale"] = ""               # sin ampliaciones por avance (v4)
+CFG["risk"].pop("strength", None)        # sin riesgo según fuerza (v4)
 
 
 def series(closes, volume=1_000_000.0, end="2026-11-20"):

@@ -219,7 +219,7 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
         "vol_ratio": round(bo["vol_ratio"], 1), "mrs": round(float(r["mrs"]), 1),
         "next_resistance": None if next_res is None else round_price(next_res),
         "room_pct": room_pct,   # margen hasta la siguiente resistencia; None = subida libre
-        "atr": None if pd.isna(r.get("atr")) else round(float(r["atr"]), 4),   # rango medio semanal (R-E5c)
+        "atr": None if pd.isna(r.get("atr")) else round(float(r["atr"]), 4),   # rango medio semanal (R-E5f)
         "extra": {"stage": stage, "trend_age": int(r["trend_age"]), "touches": bo["touches"],
                   "base_weeks": bo["base_weeks"], "over_level_pct": round((close / level - 1) * 100, 1),
                   "over_sma_pct": round((close / sma - 1) * 100, 1), "slope_pct": round(float(r["slope"]) * 100, 2),
@@ -284,7 +284,7 @@ def confirmation(w: pd.DataFrame, cfg: dict, level: float, full: bool) -> tuple[
 
 
 def risk_multiplier(mrs: float | None, cfg: dict) -> float:
-    """R-E5b: más riesgo a las señales con más fuerza relativa y menos a las más débiles."""
+    """R-E5e: más riesgo a las señales con más fuerza relativa y menos a las más débiles."""
     s = cfg["risk"].get("strength")
     if not s or mrs is None:
         return 1.0

@@ -42,7 +42,7 @@ def sync_fills(positions: list[dict], state: dict, today: str) -> None:
                 "zone": pend.get("zone") if pend else None,
                 "reason": pend["reason"] if pend else "posición ya existente en la cuenta",
                 "qty0": p["qty"], "adds": 0,
-                # referencia de las ampliaciones por avance (R-E5c)
+                # referencia de las ampliaciones por avance (R-E5f)
                 "e0": p["avg_entry_price"], "atr0": pend.get("atr") if pend else None,
                 "full": (pend.get("full") if pend else None) or p["qty"], "steps": 0,
             }
@@ -269,7 +269,7 @@ def weekly_cycle(broker, analyzed: dict, markets: dict, cfg: dict, state: dict, 
     funded = []   # coste de las compras que caben en los huecos libres: se pagan vendiendo índice si hace falta
     held = {p["symbol"] for p in positions}
 
-    # R-E5c · ampliación por avance (regla de las tortugas): media posición más cada vez que el cierre semanal
+    # R-E5f · ampliación por avance (regla de las tortugas): media posición más cada vez que el cierre semanal
     # supera el precio de compra en una y en dos veces el rango medio semanal (ATR) que había al comprar
     if cfg["entry"].get("scale") == "tortuga" and market_stage != 4:
         for p in positions:

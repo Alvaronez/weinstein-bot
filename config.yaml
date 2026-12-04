@@ -36,12 +36,18 @@ entry:                      # R-E
   min_mrs: 0                  # fuerza relativa de Mansfield mínima para comprar (v1 probó 10; en cartera no aporta)
   full_first: true            # una sola compra con el tamaño completo: tras la ruptura o, si ya pasó, en el retroceso (v1)
   pyramid: 2                  # v3 · ampliaciones por posición: nueva ruptura confirmada con el stop ya sobre el precio de compra
+  scale: tortuga              # v4 · ampliación por avance: media posición más cuando el cierre semanal supera la compra en 1 y en 2 rangos medios semanales (ATR)
 
 risk:                       # R-E5
   risk_per_trade: 0.01
   max_position_pct: 0.10
   max_positions: 15
   overbook: 5               # órdenes de compra de más: no todas se ejecutan; el guardián cancela las sobrantes
+  strength:                 # v4 · riesgo por operación según la fuerza relativa de Mansfield de la señal
+    weak_mrs: 10            # por debajo: riesgo × weak_mult
+    weak_mult: 0.6
+    strong_mrs: 25          # desde aquí: riesgo × strong_mult
+    strong_mult: 1.5
 
 stops:                      # R-S
   buffer: 0.01
