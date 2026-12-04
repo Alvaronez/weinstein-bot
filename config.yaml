@@ -6,7 +6,7 @@ universe:
   stoxx600: true            # solo señal, Alpaca no opera Europa (R-U3)
   adr_europa: true          # R-U5 · ADR europeos cotizados en EE. UU. (universe/adr_europa.txt)
   adr_china: true           # R-U5 · ADR chinos cotizados en EE. UU. (universe/adr_china.txt)
-  bitcoin: true             # R-U5 · bitcoin mediante un fondo al contado cotizado en EE. UU. (IBIT); mismas reglas
+  bitcoin: false            # R-U6 · sin criptomonedas: cotizan también en fin de semana y el sistema decide con el mercado cerrado
   materias_primas: false    # R-U5 · fondos de materias primas: probados y descartados (resultado medio 0 % por operación)
   max_open:                 # tope de posiciones abiertas a la vez por grupo
     adr_china: 2
