@@ -50,6 +50,8 @@ def _victim(open_pos: list[dict], cand: dict, rule: dict) -> dict | None:
     cm = cand.get("mrs") or 0.0
     if cm < rule.get("min_cand", -1e9):
         return None
+    if "kinds" in rule and cand.get("kind") not in rule["kinds"]:
+        return None
     pool = []
     for p in open_pos:
         if p["sh"] <= 0 or p.get("leave") or p["weeks"] < rule.get("min_weeks", 1):
@@ -102,7 +104,10 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
     # semana de decisión de cada operación: el último viernes anterior a su primera compra
     by_week: dict[str, list[dict]] = {}
     for t in trades:
-        j = bisect.bisect_left(fridays, t["flows"][0][0]) - 1
+        if t.get("ghost"):   # orden colocada que no llegó a ejecutarse: ocupa hueco esa semana y puede provocar una rotación
+            j = bisect.bisect_right(fridays, t["week"]) - 1
+        else:
+            j = bisect.bisect_left(fridays, t["flows"][0][0]) - 1
         if j >= 0:
             by_week.setdefault(fridays[j], []).append(t)
 
@@ -118,12 +123,24 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
     curve, invested, counts = [], [], []
     min_cash = 1.0   # liquidez mínima sobre el patrimonio: negativa = apalancamiento
     cut_n, cut_value, equity_prev = 0, 0.0, equity0
-    rotations = 0
+    rotations = wasted = 0
     peak, loss_weeks = equity0, []
     taken = skipped_slots = skipped_heat = skipped_cash = 0
     closed, pause_until = [], -1
     for wi, f in enumerate(fridays):
         stops_this_week = 0
+        # 0. rotación con venta el lunes: se vende en la apertura, antes de cualquier compra de la semana
+        for p in list(open_pos):
+            if p.get("leave") == "open" and p["sh"] > 0:
+                marks = p["t"]["marks"]
+                nxt = marks[p["mi"]] if p["mi"] < len(marks) else None
+                px = nxt[6] if nxt is not None and len(nxt) > 6 else p["mark"][0]
+                proceeds = p["sh"] * px * (1 - cost - rotate.get("slip", 0.0025))
+                cash += proceeds
+                pnl = p["got"] + proceeds - p["cost"]
+                closed.append({"symbol": p["t"]["symbol"], "entry": p["t"]["flows"][0][0], "exit": f,
+                               "pnl": pnl, "pct_equity": pnl / p["eq_at_entry"] * 100, "rotated": True})
+                open_pos.remove(p)
         # 1. flujos de la semana (prev, f]
         for p in list(open_pos):
             t = p["t"]
@@ -217,10 +234,18 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             if wi <= pause_until:
                 skipped_slots += 1
                 continue
+            s0 = slots
             if slots <= 0 and rotate and rotated < rotate.get("max_week", 99):
                 # rotación: se vende la posición más débil para hacer hueco a la señal nueva
                 victim = _victim(open_pos, t, rotate)
-                if victim is not None and rotate.get("delay"):
+                if victim is not None and rotate.get("when") == "open":
+                    victim["leave"] = "open"   # orden a mercado para la apertura del lunes
+                    slots += 1
+                    rotated += 1
+                    rotations += 1
+                    if t.get("ghost"):
+                        wasted += 1
+                elif victim is not None and rotate.get("delay"):
                     victim["leave"] = True   # se vende durante la semana siguiente: el dinero aún no está disponible
                     if rotate.get("log") is not None:
                         rotate["log"].append({"week": f, "out": victim["t"], "into": t,
@@ -238,6 +263,10 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                     slots += 1
                     rotated += 1
                     rotations += 1
+            if t.get("ghost"):   # la orden se colocó y no se ejecutó: el hueco vuelve a estar libre la semana siguiente
+                if s0 <= 0:
+                    slots = s0   # el hueco abierto por la rotación queda reservado para esta orden toda la semana
+                continue
             if slots <= 0:
                 skipped_slots += 1
                 if skipped is not None:   # señal que no cabe: cartera llena
@@ -303,7 +332,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         "bench_cagr": round(bcagr * 100, 2), "bench_drawdown": round(bmdd * 100, 1),
         "alpha": round((cagr - bcagr) * 100, 2),
         "invested_avg": round(sum(invested) / len(invested) * 100), "positions_avg": round(sum(counts) / len(counts), 1),
-        "rotations": rotations, "cut_buys": cut_n, "cut_value_pct": round(cut_value * 100, 1),
+        "rotations": rotations, "wasted_rotations": wasted, "cut_buys": cut_n, "cut_value_pct": round(cut_value * 100, 1),
         "min_cash_pct": round(min_cash * 100, 1), "invested_max": round(max(invested) * 100, 1),
         "taken": taken, "skipped_slots": skipped_slots, "skipped_heat": skipped_heat, "skipped_cash": skipped_cash,
         "win_rate": round(len(wins) / len(closed) * 100, 1) if closed else None,

@@ -49,9 +49,9 @@ risk:                       # R-E5
     strong_mrs: 25          # desde aquí: riesgo × strong_mult
     strong_mult: 1.5
 
-rotation:                   # R-E8 · rotación: con la cartera llena, una señal fuerte desplaza a la posición más débil
-  enabled: false            # probada (4 dic 2026): +0,5 puntos anuales en el S&P 500, +2,3 con 900 valores
-  min_signal_mrs: 25        # fuerza relativa mínima de la señal nueva
+rotation:                   # R-E8 · rotación: con la cartera llena, una señal fuerte desplaza a la posición que más pierde
+  enabled: true             # el fin de semana se ordena vender a mercado (apertura del lunes) y comprar la señal nueva
+  min_signal_mrs: 25        # fuerza relativa mínima de la señal nueva, que además debe ser una compra en confirmación
   min_weeks: 4              # antigüedad mínima de la posición que sale, que además debe ir en pérdidas
   max_per_week: 2
 

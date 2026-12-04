@@ -301,53 +301,45 @@ def test_v4_mas_riesgo_a_las_senales_con_mas_fuerza_relativa():
     assert size(30) == 50
 
 
-def _rotacion(enabled=True, price=95.0, entry="2026-10-01", min_mrs=0):
+def _rotacion(enabled=True, price=95.0, entry="2026-10-01", min_mrs=0, closes=None, ago=0, positions=1):
     cfg = copy.deepcopy(LIVE)
-    cfg["risk"]["max_positions"], cfg["risk"]["overbook"] = 1, 0
+    cfg["risk"]["max_positions"], cfg["risk"]["overbook"] = positions, 0
     cfg["rotation"] = {"enabled": enabled, "min_signal_mrs": min_mrs, "min_weeks": 4, "max_per_week": 2}
-    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT))}
+    closes = closes or BREAKOUT
+    data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(closes, spike(closes, ago))}
     broker = SimBroker(positions=[{"symbol": "BBB", "qty": 10.0, "avg_entry_price": 100.0, "current_price": price}])
     state = {"positions": {"BBB": {"entry_date": entry, "flags": [], "tranches": 2, "qty": 10.0, "qty0": 10.0,
                                    "adds": 0, "zone": None, "stop": 80.0}}, "pending": {}}
     out = executor.weekly_cycle(broker, data, {"AAA": "US"}, cfg, state, TODAY)
     buys = [o for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"]
-    return cfg, broker, state, out, buys
-
-
-def test_r_e8_rotacion_con_la_cartera_llena_una_senal_fuerte_desplaza_a_la_que_mas_pierde():
-    cfg, broker, state, out, buys = _rotacion()
-    assert [o["symbol"] for o in buys] == ["AAA"]                       # cartera llena y aun así se coloca la compra
-    assert state["rotation"] == {"out": ["BBB"]} and state["pending"]["AAA"]["rotation"]
-    assert any(o["symbol"] == "AAA" and o["reason"].startswith("Rotación") for o in out["week_orders"])
-    assert any(d["symbol"] == "BBB" and d["action"] == "Candidata a rotación" for d in out["decisions"])
-    assert not [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]   # todavía no se vende nada
-
-    assert not _rotacion(enabled=False)[4]                              # desactivada: cartera completa
-    assert any("cartera completa" in r["reason"] for r in _rotacion(enabled=False)[3]["rejected"])
-    assert not _rotacion(price=105.0)[4]                                # la posición va ganando: no sale
-    assert not _rotacion(entry="2026-11-10")[4]                         # lleva menos de 4 semanas: no sale
-    assert not _rotacion(min_mrs=999)[4]                                # la señal nueva no es lo bastante fuerte
-
-
-def test_r_e8_el_guardian_vende_la_posicion_debil_solo_cuando_la_compra_nueva_se_ha_ejecutado():
-    cfg, broker, state, out, buys = _rotacion()
-    log = executor.guard_cycle(broker, cfg, state, "2026-11-24")        # la compra sigue pendiente
-    assert [o["symbol"] for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"] == ["AAA"]
-    assert not [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]
-    assert not any("cancelada" in x for x in log)
-
-    broker.orders[:] = [o for o in broker.orders if o["symbol"] != "AAA"]     # la compra de AAA se ejecuta
-    broker._positions.append(position("AAA", 10, 105.0))
-    log = executor.guard_cycle(broker, cfg, state, "2026-11-25")
     sells = [o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]
-    assert [o["symbol"] for o in sells] == ["BBB"] and "-rot-" in sells[0]["client_order_id"]
-    assert state["rotation"] == {} and any("rotación" in x for x in log)
-    assert not [o for o in broker.orders if o["symbol"] == "BBB" and o["type"] == "stop"]   # su stop se retira
-    executor.guard_cycle(broker, cfg, state, "2026-11-26")              # no se vende dos veces
-    assert len([o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]) == 1
+    return cfg, broker, state, out, buys, sells
 
-    # sin rotación, la compra pendiente se cancela con la cartera llena
-    cfg2, broker2, state2, _, _ = _rotacion()
-    cfg2["rotation"]["enabled"] = False
-    log = executor.guard_cycle(broker2, cfg2, state2, "2026-11-24")
-    assert not [o for o in broker2.orders if o["side"] == "buy" and o["type"] == "limit"]
+
+def test_r_e8_rotacion_el_fin_de_semana_se_ordena_vender_la_que_mas_pierde_y_comprar_la_senal_fuerte():
+    cfg, broker, state, out, buys, sells = _rotacion()
+    assert [o["symbol"] for o in buys] == ["AAA"]                       # compra limitada de la señal nueva
+    assert [o["symbol"] for o in sells] == ["BBB"] and "-rot-" in sells[0]["client_order_id"]   # venta a mercado
+    assert sells[0]["qty"] == 10.0
+    assert not [o for o in broker.orders if o["symbol"] == "BBB" and o["type"] == "stop"]        # su stop se retira
+    kinds = {o["symbol"]: o for o in out["week_orders"]}
+    assert kinds["BBB"]["kind"].startswith("Venta por rotación") and "hace hueco a AAA" in kinds["BBB"]["reason"]
+    assert kinds["AAA"]["reason"].startswith("Rotación: ocupa el hueco de BBB")
+    assert state["pending"]["AAA"]["rotation"]
+
+    for kw in ({"enabled": False}, {"price": 105.0}, {"entry": "2026-11-10"}, {"min_mrs": 999}):
+        _, _, _, out2, buys2, sells2 = _rotacion(**kw)                  # desactivada · va ganando · reciente · señal débil
+        assert not buys2 and not sells2
+        assert any("cartera completa" in r["reason"] for r in out2["rejected"])
+    # una compra en retroceso no desplaza a nadie: se ejecuta pocas veces y la venta ya estaría hecha
+    _, _, _, _, buys3, sells3 = _rotacion(closes=PULLBACK, ago=2)
+    assert not buys3 and not sells3
+    assert len(_rotacion(closes=PULLBACK, ago=2, positions=2)[4]) == 1  # con un hueco libre esa orden sí se coloca
+
+
+def test_r_e8_el_guardian_no_cancela_la_compra_por_rotacion_mientras_la_venta_esta_pendiente():
+    cfg, broker, state, out, buys, sells = _rotacion()
+    log = executor.guard_cycle(broker, cfg, state, "2026-11-22")        # domingo: nada se ha ejecutado aún
+    assert [o["symbol"] for o in broker.orders if o["side"] == "buy" and o["type"] == "limit"] == ["AAA"]
+    assert len([o for o in broker.orders if o["side"] == "sell" and o["type"] == "market"]) == 1
+    assert any("venta pendiente" in x for x in log) and not any("cancelada" in x for x in log)
