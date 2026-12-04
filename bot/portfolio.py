@@ -66,7 +66,17 @@ def _victim(open_pos: list[dict], cand: dict, rule: dict) -> dict | None:
             continue
         if "margin" in rule and cm - mrs < rule["margin"]:
             continue
-        pool.append(({"mrs": mrs, "perf": perf, "sma": sma}[rule.get("by", "mrs")], id(p), p))
+        if "max_sma" in rule and sma >= rule["max_sma"]:
+            continue
+        if "max_stage" in rule and not (len(m) > 3 and m[3] in rule["max_stage"]):
+            continue
+        risk0 = p["avg"] - p["t"]["init_stop"]
+        keys = {"mrs": mrs, "perf": perf, "sma": sma,
+                "r": (m[0] - p["avg"]) / risk0 if risk0 > 0 else 0.0,     # resultado en unidades de riesgo inicial
+                "stop": m[0] / m[1] - 1 if m[1] else 0.0,                 # la más cerca de su stop
+                "score": perf + mrs / 2,                                  # resultado y fuerza a la vez
+                "pace": perf / max(p["weeks"], 1)}                        # resultado por semana en cartera
+        pool.append((keys[rule.get("by", "mrs")], id(p), p))
     return min(pool)[2] if pool else None
 
 
@@ -190,6 +200,9 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 victim = _victim(open_pos, t, rotate)
                 if victim is not None and rotate.get("delay"):
                     victim["leave"] = True   # se vende durante la semana siguiente: el dinero aún no está disponible
+                    if rotate.get("log") is not None:
+                        rotate["log"].append({"week": f, "out": victim["t"], "into": t,
+                                              "perf": (victim["mark"][0] / victim["avg"] - 1) * 100})
                     slots += 1
                     rotated += 1
                     rotations += 1
