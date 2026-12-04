@@ -70,6 +70,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
     t0 = max(WARMUP, int(w.index.searchsorted(pd.Timestamp(today) - pd.DateOffset(years=years))))
 
     events, trades, stops = [], [], {}
+    misses: list[dict] = []   # órdenes de compra nuevas no ejecutadas (solo en el volcado de pruebas)
     pos, seen, pending = None, {}, []
     armed = None   # señal con órdenes vivas que aún no se han ejecutado
 
@@ -126,7 +127,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             last = wt.iloc[-1]   # marca semanal: cierre, stop, fuerza relativa, fase y distancia a la MM30
             pos["marks"].append([_d(date), round(float(last["close"]), 2), pos["stop"],
                                  None if pd.isna(last["mrs"]) else round(float(last["mrs"]), 1), int(last["stage"]),
-                                 None if pd.isna(last["sma"]) else round((float(last["close"]) / float(last["sma"]) - 1) * 100, 1)])
+                                 None if pd.isna(last["sma"]) else round((float(last["close"]) / float(last["sma"]) - 1) * 100, 1),
+                                 round(float(last["open"]), 2)])   # apertura de la semana: precio de una venta el lunes
 
         # ---------- solo pruebas: el stop se ejecuta con el cierre semanal, no dentro de la semana
         if pos and cfg["stops"].get("on_close") and float(wt["close"].iloc[-1]) < pos["stop"] \
@@ -197,7 +199,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 if setup and (pos is None or abs(bo["level"] / zone - 1) < 0.005):
                     for o in setup["orders"]:
                         if pos is None or o["kind"] == "retroceso":
-                            buys.append({"kind": o["kind"], "limit": o["limit"], "qty": half,
+                            buys.append({"new": pos is None, "kind": o["kind"], "limit": o["limit"], "qty": half,
                                          "stop": setup["stop"], "zone": bo["level"],
                                          "full": full, "atr": float(wt["atr"].iloc[-1]),
                                          "tp": setup.get("next_resistance"),
@@ -350,6 +352,11 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                 log(day, "stop", f"Salta el stop a {_num(price)} {cur} ({pct:+.1f} %)", price)
                 close_trade(day, "Stop")
                 break
+        if cfg.get("dump_paths"):   # órdenes de compra nuevas que no llegaron a ejecutarse esa semana
+            for b_ in buys:
+                if b_.get("new") and not b_.get("done"):
+                    misses.append({"week": _d(date), "kind": b_["kind"], "mrs": b_["sig"].get("mrs"),
+                                   "limit": b_["limit"]})
 
     last = w.iloc[-1]
     open_pos = None
@@ -386,7 +393,7 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
     return {
         "symbol": symbol, "currency": cur, "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "from": _d(w.index[t0]), "to": _d(w.index[-1]), "years": years,
-        "now": strategy.snapshot(w), "summary": summary, "trades": trades, "events": events,
+        "now": strategy.snapshot(w), "summary": summary, "trades": trades, "events": events, "misses": misses,
         "open_position": open_pos, "pending": pending, "stops": stops, "chart": chart,
     }
 

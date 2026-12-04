@@ -211,7 +211,7 @@ def _one(args):
             res = replay.simulate(symbol, daily, bench, cfg, years)
             if res.get("error"):
                 return symbol, {"error": res["error"]}
-            out[key] = {"trades": res["trades"], "open": res["open_position"]}
+            out[key] = {"trades": res["trades"], "open": res["open_position"], "misses": res.get("misses", [])}
     except Exception as exc:   # un valor con datos raros no debe parar la prueba
         return symbol, {"error": str(exc)}
     return symbol, out
@@ -318,6 +318,7 @@ def main(argv=None):
 
     trades = {k: [] for k in keys}
     opened = {k: [] for k in keys}
+    misses = {k: [] for k in keys}
     errors = []
     with ProcessPoolExecutor() as pool:
         for i, (symbol, res) in enumerate(pool.map(_one, jobs, chunksize=4), 1):
@@ -328,6 +329,7 @@ def main(argv=None):
                 trades[k] += [{"symbol": symbol, "universe": where[symbol], **t} for t in res[k]["trades"]]
                 if res[k]["open"]:
                     opened[k].append({"symbol": symbol, "universe": where[symbol], **res[k]["open"]})
+                misses[k] += [{"symbol": symbol, "universe": where[symbol], **m} for m in res[k].get("misses", [])]
             if i % 100 == 0:
                 print(f"  {i}/{len(jobs)} valores", flush=True)
 
@@ -377,7 +379,8 @@ def main(argv=None):
             b.index = b.index.tz_localize(None)
         bw = b.resample("W-FRI").last().dropna()
         dump = {"bench": [[d.strftime("%Y-%m-%d"), round(float(v), 2)] for d, v in bw.items()],
-                "trades": {k: trades[k] + opened[k] for k in keys}}
+                "trades": {k: trades[k] + opened[k] for k in keys},
+                "misses": {k: misses[k] for k in keys}}
         dump_dir = config.ROOT / "backtest"
         dump_dir.mkdir(exist_ok=True)
         (dump_dir / f"{args.name}.json").write_text(json.dumps(dump, ensure_ascii=False, separators=(",", ":")),
