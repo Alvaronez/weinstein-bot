@@ -39,6 +39,11 @@
   "trades": 0,
   "compound_pct": 0.0
  },
+ "BTC-USD": {
+  "generated": "2026-12-04 19:31 UTC",
+  "trades": 1,
+  "compound_pct": 63.5
+ },
  "CAT": {
   "generated": "2026-12-03 20:11 UTC",
   "trades": 3,
@@ -88,6 +93,11 @@
   "generated": "2026-12-03 20:11 UTC",
   "trades": 1,
   "compound_pct": -0.9
+ },
+ "IBIT": {
+  "generated": "2026-12-04 19:31 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
  },
  "INTC": {
   "generated": "2026-12-03 20:11 UTC",
