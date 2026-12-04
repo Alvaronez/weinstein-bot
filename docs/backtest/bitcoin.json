@@ -1,0 +1,54 @@
+{
+ "years": 10,
+ "universe": 4,
+ "errors": [],
+ "variants": {
+  "manual:v4": {
+   "trades": 2,
+   "win_rate": 100.0,
+   "avg_win_pct": 85.3,
+   "avg_loss_pct": null,
+   "avg_result_pct": 85.35,
+   "median_result_pct": 85.3,
+   "avg_r": 2.1,
+   "account_per_trade": 15.015,
+   "account_sum": 30.0,
+   "quick_fail_pct": 0.0,
+   "big_winners": 2,
+   "avg_weeks": 45.0,
+   "per_position_week": 0.3333,
+   "est_15_positions": 260.0,
+   "concurrency": {
+    "avg": 1.7,
+    "max": 2,
+    "weeks_over_15": 0.0
+   },
+   "by_year": {
+    "2023": {
+     "trades": 2,
+     "win_rate": 100.0,
+     "avg_win_pct": 85.3,
+     "avg_loss_pct": null,
+     "avg_result_pct": 85.35,
+     "median_result_pct": 85.3,
+     "avg_r": 2.1,
+     "account_per_trade": 15.015,
+     "account_sum": 30.0,
+     "quick_fail_pct": 0.0,
+     "big_winners": 2,
+     "avg_weeks": 45.0
+    }
+   },
+   "by_exit": {
+    "Stop": {
+     "trades": 2,
+     "win_rate": 100.0,
+     "avg_result_pct": 85.35,
+     "account_per_trade": 15.015,
+     "account_sum": 30.0,
+     "avg_weeks": 45.0
+    }
+   }
+  }
+ }
+}
