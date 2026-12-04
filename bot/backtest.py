@@ -101,6 +101,7 @@ EXPERIMENTS = {
         ("v3", {"entry.min_mrs": 0, "entry.full_first": True, "entry.pyramid": 2}),
     ],
     "v3solo": [("v3", {})],
+    "v4solo": [("v4", {})],
     "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
         ("v3", {}),
         ("r15", {"risk.risk_per_trade": 0.015}),

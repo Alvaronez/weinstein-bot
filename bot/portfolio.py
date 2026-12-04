@@ -76,6 +76,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
     open_pos: list[dict] = []   # {"t": operación, "k": escala, "qty": títulos vivos, "fi": flujos procesados, "mark": (cierre, stop)}
     curve, invested, counts = [], [], []
     min_cash = 1.0   # liquidez mínima sobre el patrimonio: negativa = apalancamiento
+    cut_n, cut_value, equity_prev = 0, 0.0, equity0
     taken = skipped_slots = skipped_heat = skipped_cash = 0
     closed, pause_until = [], -1
     for wi, f in enumerate(fridays):
@@ -89,6 +90,9 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 if q > 0:   # sin apalancamiento: se compra hasta donde llega la liquidez (y el índice aparcado)
                     funds = max(0.0, cash + bench_units * bpx[min(f, bdates[-1])])
                     sh = min(q * p["k"], funds / (px * (1 + cost)))
+                    if sh < q * p["k"] * 0.99:   # compra recortada por falta de liquidez
+                        cut_n += 1
+                        cut_value += (q * p["k"] - sh) * px / max(equity_prev, 1.0)
                 else:       # las ventas reparten los títulos realmente comprados
                     sh = -p["sh"] * min(1.0, -q / p["qty"]) if p["qty"] > 0 else 0.0
                 amount = sh * px
@@ -126,6 +130,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
             cash += parked - target
             bench_units = target / bpx[f]
         curve.append((f, equity))
+        equity_prev = equity
         invested.append(value / equity if equity > 0 else 0)
         min_cash = min(min_cash, cash / equity if equity > 0 else 0)
         counts.append(len(open_pos))
@@ -205,6 +210,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
         "bench_cagr": round(bcagr * 100, 2), "bench_drawdown": round(bmdd * 100, 1),
         "alpha": round((cagr - bcagr) * 100, 2),
         "invested_avg": round(sum(invested) / len(invested) * 100), "positions_avg": round(sum(counts) / len(counts), 1),
+        "cut_buys": cut_n, "cut_value_pct": round(cut_value * 100, 1),
         "min_cash_pct": round(min_cash * 100, 1), "invested_max": round(max(invested) * 100, 1),
         "taken": taken, "skipped_slots": skipped_slots, "skipped_heat": skipped_heat, "skipped_cash": skipped_cash,
         "win_rate": round(len(wins) / len(closed) * 100, 1) if closed else None,

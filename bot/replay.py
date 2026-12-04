@@ -123,7 +123,10 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     if cfg.get("dump_paths") and "red" not in pos and "Fase 3" in why:
                         pos["red"] = _snapshot(wt, pos, mstage)   # cómo estaba el valor al detectar la Fase 3
             stops[_d(date)] = pos["stop"]
-            pos["marks"].append([_d(date), round(float(wt["close"].iloc[-1]), 2), pos["stop"]])
+            last = wt.iloc[-1]   # marca semanal: cierre, stop, fuerza relativa, fase y distancia a la MM30
+            pos["marks"].append([_d(date), round(float(last["close"]), 2), pos["stop"],
+                                 None if pd.isna(last["mrs"]) else round(float(last["mrs"]), 1), int(last["stage"]),
+                                 None if pd.isna(last["sma"]) else round((float(last["close"]) / float(last["sma"]) - 1) * 100, 1)])
 
         # ---------- solo pruebas: el stop se ejecuta con el cierre semanal, no dentro de la semana
         if pos and cfg["stops"].get("on_close") and float(wt["close"].iloc[-1]) < pos["stop"] \
