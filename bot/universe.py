@@ -18,7 +18,7 @@ WIKI = {
 LISTS = ("materias_primas", "adr_china", "adr_europa", "bitcoin")
 # listas solo para pruebas: el S&P 500 tal como estaba en diciembre de 2016 y todos sus miembros desde 2000
 # (fuente: github.com/fja05680/sp500, licencia MIT)
-TEST_LISTS = ("sp500_2016", "sp500_hist")
+TEST_LISTS = ("sp500_2016", "sp500_hist", "sp400_hist", "sp600_hist")
 SP500_ALT = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 
 
