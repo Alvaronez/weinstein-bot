@@ -1,0 +1,33 @@
+[
+ {
+  "date": "2026-12-05",
+  "stage": 3,
+  "text": [
+   "El S&P 500 está en Fase 3 (techo): las compras nuevas arriesgan la mitad.",
+   "Hay 4 órdenes nuevas: compra de CLX, EW, GEN y SWK.",
+   "La cartera tiene 0 posiciones y el 0 % del capital invertido. Se analizaron 701 valores y se descartaron 481 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": [
+   {
+    "symbol": "CLX",
+    "kind": "Compra en retroceso a 102,10 $ · stop en 78,33 $",
+    "reason": "Fase 2; rompió 101.09 (2 toques) hace 3 sem. con 2.1× de volumen; MRS +10.6; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 95.76)"
+   },
+   {
+    "symbol": "EW",
+    "kind": "Compra en retroceso a 97,25 $ · stop en 81,61 $",
+    "reason": "Fase 2; rompió 96.29 (3 toques) hace 4 sem. con 2.2× de volumen; MRS +22.8; subida libre; stop a un 16 % (pivote 82.43, MM30 90.56)"
+   },
+   {
+    "symbol": "GEN",
+    "kind": "Compra tras ruptura confirmada a 32,59 $ · stop en 20,14 $",
+    "reason": "Fase 2; rompió 31.20 (2 toques) esta semana con 2.6× de volumen; MRS +26.9; subida libre; stop a un 38 % (pivote 20.34, MM30 27.02)"
+   },
+   {
+    "symbol": "SWK",
+    "kind": "Compra en retroceso a 106,22 $ · stop en 84,85 $",
+    "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)"
+   }
+  ]
+ }
+]
