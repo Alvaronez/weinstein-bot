@@ -64,23 +64,27 @@ def holdings(ticker: str, pid: int, day: dt.date) -> tuple[set[str], str]:
 
 
 def probe():
-    """Busca en la página del fondo la dirección de descarga y prueba si admite fechas pasadas."""
+    """Enseña qué direcciones de descarga menciona la página del fondo y prueba unas cuantas con fecha."""
+    import html as H
     import re
-    page = requests.get("https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf", headers=UA, timeout=60).text
-    links = sorted(set(re.findall(r'["\']([^"\']*\.ajax\?[^"\']*)["\']', page)))
-    print(len(page), "enlaces ajax:", len(links))
-    for ln in links[:40]:
-        print("  ", ln[:220])
-    print("asOfDate en la página:", sorted(set(re.findall(r'asOfDate[^"\'<> ]{0,40}', page)))[:20])
-    cands = [ln for ln in links if "fileType=csv" in ln and "oldings" in ln] or [ln for ln in links if "fileType=csv" in ln]
-    for ln in cands[:3]:
-        base = ("https://www.ishares.com" + ln.replace("&amp;", "&")) if ln.startswith("/") else ln.replace("&amp;", "&")
-        for extra in ("", "&asOfDate=20191231", "&asOfDate=20100630", "&asOfDate=20061229"):
-            r = requests.get(base + extra, headers=UA, timeout=60)
-            lines = r.text.lstrip("\ufeff").splitlines()
-            head = next((i for i, x in enumerate(lines) if x.startswith("Ticker,")), None)
-            print(r.status_code, len(r.text), "cabecera", head, "|", repr(r.text[:110]), "| filas", len(lines) - (head or 0), flush=True)
-            print("     ", base + extra)
+    page = H.unescape(requests.get("https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf", headers=UA, timeout=60).text)
+    for pat in (r'[\w/\-.:]*latest-holdings[\w/\-.?=&%]*', r'[\w/\-.:]{0,80}\.(?:csv|ajax|json)[\w\-.?=&%]{0,120}',
+                r'"[\w]*(?:[Dd]ownload|[Ee]xport|[Hh]oldingsUrl|ajaxU[rR][iIlL])[\w]*":"[^"]{0,160}"', r'"asOfDate[^,}]{0,60}'):
+        found = sorted(set(re.findall(pat, page)))
+        print(pat[:40], "->", len(found))
+        for f in found[:25]:
+            print("    ", f[:230])
+    i = page.find("latest-holdings")
+    print("contexto:", repr(page[max(0, i - 500):i + 300]) if i >= 0 else "no aparece latest-holdings")
+    base = "https://www.ishares.com/us/products/239774/x/"
+    for tail in ("latest-holdings.csv?asOfDate=2019-12-31", "latest-holdings.csv?date=20191231", "holdings.csv?asOfDate=20191231",
+                 "historical-holdings.csv?asOfDate=20191231", "latest-holdings.csv?siteEntryPassthrough=true&asOfDate=20191231",
+                 "1467271812596.ajax?tab=all&fileType=json&asOfDate=20191231", "holdings?asOfDate=20191231&fileType=csv"):
+        try:
+            r = requests.get(base + tail, headers=UA, timeout=60)
+            print(r.status_code, len(r.text), repr(r.text[:90]), "|", tail, flush=True)
+        except Exception as exc:
+            print("ERROR", exc, tail)
 
 
 def main():
