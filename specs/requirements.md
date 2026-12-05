@@ -91,6 +91,7 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
 - **R-X2** El sistema DEBE ofrecer un modo `--dry-run` que calcule y registre las decisiones sin enviar órdenes.
 - **R-X3** Las claves de Alpaca DEBEN leerse de variables de entorno y nunca guardarse en el repositorio.
 - **R-X4** Un error con un valor NO DEBE detener el ciclo del resto.
+- **R-X5** La ejecución programada NO DEBE depender de que GitHub lance cada tarea a su hora: sus tareas programadas llegan con horas de retraso y a veces no llegan. El ciclo semanal se programa varias veces durante el fin de semana y solo el primer intento que llega lo ejecuta (`--once`, con la marca `state/last_weekly.txt`). El guardián diario se programa varias veces al día; repetirlo no tiene efecto.
 
 ## R-W · Web
 

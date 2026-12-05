@@ -2,7 +2,13 @@ name: Ciclo semanal Weinstein
 
 on:
   schedule:
-    - cron: "17 8 * * 6"      # sábados 08:17 UTC, mercado cerrado
+    # GitHub lanza las tareas programadas con horas de retraso y a veces se las salta: se programan varios
+    # intentos durante el fin de semana y solo el primero que llega hace el ciclo (--once, R-X5)
+    - cron: "17 8 * * 6"      # sábado 08:17 UTC, mercado cerrado
+    - cron: "17 13 * * 6"
+    - cron: "17 19 * * 6"
+    - cron: "17 7 * * 0"      # domingo
+    - cron: "17 15 * * 0"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -11,6 +17,10 @@ on:
         default: false
       forzar:
         description: "Con 'Solo simular': ensayar aunque el mercado esté abierto"
+        type: boolean
+        default: false
+      una_vez:
+        description: "No hacer nada si el ciclo de esta semana ya se ejecutó (para disparadores externos)"
         type: boolean
         default: false
 
@@ -34,7 +44,7 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python -m bot.run_weekly ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.dry_run && inputs.forzar && '--force' || '' }}
+        run: python -m bot.run_weekly ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.dry_run && inputs.forzar && '--force' || '' }} ${{ (github.event_name == 'schedule' || inputs.una_vez) && '--once' || '' }}
       - name: Guardar estado y web
         run: |
           git config user.name "weinstein-bot"

@@ -2,7 +2,12 @@ name: Guardián diario de stops
 
 on:
   schedule:
+    # GitHub lanza las tareas programadas con horas de retraso: se programan varias pasadas. El guardián no
+    # decide nada nuevo y repetirlo no tiene efecto (R-S5), así que da igual cuántas lleguen
     - cron: "40 21 * * 1-5"   # tras el cierre de Wall Street (verano e invierno)
+    - cron: "40 23 * * 1-5"
+    - cron: "40 2 * * 2-6"
+    - cron: "40 12 * * 1-5"   # antes de la apertura
   workflow_dispatch:
 
 permissions:

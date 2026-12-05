@@ -13,16 +13,32 @@ from . import config, data, executor, report, strategy, universe
 from .broker import AlpacaBroker, DryRun, SimBroker, to_yahoo
 
 
+def week_id(today: dt.date) -> str:
+    """Viernes de la vela semanal que analiza un ciclo lanzado ese día (R-X5)."""
+    return (today - dt.timedelta(days=(today.weekday() - 4) % 7)).isoformat()
+
+
+def already_done(state_dir, today: dt.date) -> bool:
+    """¿Ya se ejecutó el ciclo de esta semana? Permite programar varios intentos sin repetir órdenes."""
+    mark = state_dir / "last_weekly.txt"
+    return mark.exists() and mark.read_text(encoding="utf-8").strip() == week_id(today)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="ejecutar aunque el mercado esté abierto")
     ap.add_argument("--limit", type=int, help="analizar solo los N primeros valores (pruebas)")
+    ap.add_argument("--once", action="store_true",
+                    help="no hacer nada si el ciclo de esta semana ya se ejecutó (intentos programados de reserva)")
     args = ap.parse_args(argv)
 
     cfg = config.load()
     today = dt.date.today()
     state_dir = config.ROOT / "state"
+    if args.once and not args.dry_run and already_done(state_dir, today):
+        print(f"El ciclo de la semana del {week_id(today)} ya se ejecutó: no se hace nada")
+        return
     state = executor.load_state(state_dir)
 
     if (os.environ.get("ALPACA_API_KEY") or "").strip():
@@ -75,6 +91,7 @@ def main(argv=None):
 
     print("4/4 Estado e informe")
     executor.save_state(state_dir, state)
+    (state_dir / "last_weekly.txt").write_text(week_id(today) + "\n", encoding="utf-8")
     (state_dir / "analysis.json").write_text(
         json.dumps(analysis, ensure_ascii=False, indent=1), encoding="utf-8")
     equity = report.record_equity(state_dir, today.isoformat(), broker.account())
