@@ -55,7 +55,7 @@ def tickers(revid: int, lo: int, hi: int) -> set[str]:
             name = " ".join(map(str, col)) if isinstance(col, tuple) else str(col)
             if "symbol" in name.lower() or "ticker" in name.lower():
                 syms = set()
-                for raw in t[col].astype(str):
+                for raw in t[col].dropna().map(str):
                     s = raw.split(":")[-1].strip().upper().replace(".", "-")
                     s = re.sub(r"\[.*?\]", "", s).strip()
                     if re.fullmatch(r"[A-Z]{1,5}(-[A-Z]{1,2})?", s):
