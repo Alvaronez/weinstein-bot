@@ -9,7 +9,7 @@ import json
 import os
 import sys
 
-from . import config, data, executor, report, strategy, universe
+from . import config, data, executor, report, strategy, universe, web
 from .broker import AlpacaBroker, DryRun, SimBroker, to_yahoo
 
 
@@ -98,6 +98,10 @@ def main(argv=None):
     spy = data.adj_close(benches["US"], equity["date"].iloc[0])
     report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json",
                  idle_symbol=executor.idle_symbol(cfg))
+    try:   # datos adicionales de la web: un fallo aquí no debe estropear el ciclo (R-X4)
+        web.write_weekly(config.ROOT / "docs", analysis, analyzed, markets, state, broker, cfg)
+    except Exception as exc:
+        print(f"  aviso: no se pudieron generar los datos adicionales de la web ({exc})")
 
 
 if __name__ == "__main__":

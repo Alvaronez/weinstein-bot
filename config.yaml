@@ -93,3 +93,6 @@ weakness:                   # R-D
 
 alpaca:
   base_url: https://paper-api.alpaca.markets   # cuenta paper
+
+web:
+  url: https://alvaronez.github.io/weinstein-bot/   # dirección pública, para los enlaces de la fuente RSS

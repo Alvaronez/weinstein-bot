@@ -5,7 +5,7 @@
 import datetime as dt
 import json
 
-from . import config, data, executor, report
+from . import config, data, executor, report, web
 from .broker import AlpacaBroker
 
 
@@ -26,6 +26,10 @@ def main():
     spy = data.adj_close(cfg["benchmark"]["us"], equity["date"].iloc[0])
     report.build(broker, state, analysis, equity, spy, config.ROOT / "docs" / "data.json",
                  idle_symbol=executor.idle_symbol(cfg))
+    try:
+        web.write_trades(config.ROOT / "docs", broker)
+    except Exception as exc:
+        print(f"  aviso: no se pudo actualizar el historial de operaciones ({exc})")
 
 
 if __name__ == "__main__":
