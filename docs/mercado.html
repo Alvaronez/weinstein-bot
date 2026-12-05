@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: estado del mercado y fase de cada valor</title>
+<meta name="description" content="En qué fase está el S&P 500 y cada uno de los valores que analiza el sistema, según el método de las cuatro fases.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+  <h1>Estado del mercado</h1>
+  <p class="lead" id="lead">En qué fase está el índice y cada valor que analiza el sistema, con el último cierre semanal.</p>
+  <div id="banner"></div>
+
+  <div class="cols" style="margin-bottom:16px">
+    <section class="card">
+      <h2>S&amp;P 500</h2>
+      <div id="index-phase" class="empty">Sin datos todavía.</div>
+      <div class="scroll" id="index-table"></div>
+    </section>
+    <section class="card">
+      <h2>Valores por fase</h2>
+      <div class="sub">Solo los que la cuenta puede comprar: S&amp;P 500, Nasdaq 100 y ADR europeos y chinos.</div>
+      <div id="bars"><div class="empty">El recuento aparecerá tras el próximo ciclo semanal.</div></div>
+      <p class="sub" style="margin:8px 0 0">Cuando la mayoría de los valores está en Fase 2 hay más señales; cuando predomina la Fase 4 el sistema casi no compra.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Buscar un valor</h2>
+    <div class="sub">Escribe el símbolo con el que cotiza (por ejemplo, MSFT). Pulsa una fila para ver qué dicen las reglas sobre ese valor.</div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Símbolo" aria-label="Símbolo del valor" autocomplete="off" spellcheck="false">
+      <select id="f" aria-label="Fase"><option value="">Todas las fases</option><option value="1">Fase 1</option><option value="2">Fase 2</option><option value="3">Fase 3</option><option value="4">Fase 4</option></select>
+      <select id="g" aria-label="Grupo"><option value="">Todos los grupos</option><option value="US">Estados Unidos</option><option value="adr_europa">ADR europeos</option><option value="adr_china">ADR chinos</option><option value="EU">Europa (solo aviso)</option></select>
+    </div>
+    <div id="detail"></div>
+    <div class="scroll" id="list"><div class="empty">La lista aparecerá tras el próximo ciclo semanal.</div></div>
+    <button class="more" id="more" hidden>Ver más valores</button>
+    <p class="sub" style="margin:12px 0 0">Estar en Fase 2 no es una señal de compra: el sistema exige además una ruptura de resistencia con volumen y fuerza frente al índice. <a href="como-funciona.html">Cómo funciona</a></p>
+  </section>
+</main>
+
+<script src="site.js"></script>
+<script>
+const GRUPO = { adr_europa: "ADR europeo", adr_china: "ADR chino" };
+const COLS = [
+  { k: "s", h: "Valor", f: r => `<b>${esc(r.s)}</b>` },
+  { k: "f", h: "Fase", f: r => fase(r.f) },
+  { k: "a", h: "Semanas en la fase", n: 1, f: r => r.a },
+  { k: "r", h: "Fuerza relativa", n: 1, f: r => `<span class="${sign(r.r)}">${pct(r.r, 1).replace(" %", "")}</span>` },
+  { k: "d", h: "Distancia a la media", n: 1, f: r => pct(r.d, 1) },
+  { k: "c", h: "Último cierre", n: 1, f: r => num(r.c) },
+  { k: "g", h: "Mercado", f: r => r.m === "EU" ? "Europa, solo aviso" : GRUPO[r.g] || "Estados Unidos" },
+];
+let items = [], shown = 40, sort = { k: "s", dir: 1 }, why = {}, replays = new Set(), picked = null;
+
+function rows() {
+  const q = $("q").value.trim().toUpperCase(), f = $("f").value, g = $("g").value;
+  return items.filter(r => (!q || r.s.toUpperCase().includes(q)) && (!f || r.f === +f) &&
+      (!g || (g === "US" ? r.m === "US" && !r.g : g === "EU" ? r.m === "EU" : r.g === g)))
+    .sort((a, b) => (a[sort.k] > b[sort.k] ? 1 : a[sort.k] < b[sort.k] ? -1 : 0) * sort.dir);
+}
+
+function draw() {
+  const all = rows(), part = all.slice(0, shown);
+  if (!all.length) { $("list").innerHTML = '<div class="empty">Ningún valor coincide. El sistema analiza el S&P 500, el Nasdaq 100, el STOXX 600 y una lista de ADR.</div>'; $("more").hidden = true; return; }
+  $("list").innerHTML = "<table><thead><tr>" + COLS.map(c =>
+      `<th class="sort ${c.n ? "n" : ""}" data-k="${c.k}" ${sort.k === c.k ? `aria-sort="${sort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("") +
+    "</tr></thead><tbody>" + part.map(r => `<tr data-s="${esc(r.s)}" style="cursor:pointer">` +
+      COLS.map(c => `<td class="${c.n ? "n" : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+  $("more").hidden = all.length <= shown;
+  $("more").textContent = `Ver más valores (${all.length - shown} restantes)`;
+}
+
+function detail(r) {
+  picked = r.s;
+  const nota = {
+    1: "El precio ronda una media de 30 semanas plana. El sistema lo vigila por si rompe una resistencia con volumen.",
+    2: "El precio está por encima de una media de 30 semanas que sube. Es la fase en la que el sistema compra, y solo si además hay una ruptura de resistencia con volumen.",
+    3: "La media de 30 semanas se ha aplanado tras una subida. El sistema no compra y, si lo tiene en cartera, vende la mitad.",
+    4: "El precio está por debajo de una media que baja. El sistema no compra y, si lo tiene en cartera, lo vende entero.",
+  }[r.f];
+  const motivo = why[r.s] ? `<p><b>Por qué no hay orden esta semana:</b> ${esc(why[r.s])}.</p>` : "";
+  const rs = r.r > 0 ? "sube más que el S&P 500 en el último año" : "sube menos que el S&P 500 en el último año, y el sistema no compra valores así";
+  $("detail").innerHTML = `<div class="note"><b>${esc(r.s)}</b> ${fase(r.f)} desde hace ${r.a} ${r.a === 1 ? "semana" : "semanas"}.
+    ${nota} Cotiza un ${pct(r.d, 1).replace(/^[+−]/, "")} ${r.d >= 0 ? "por encima" : "por debajo"} de su media, y ${rs} (fuerza relativa ${pct(r.r, 1).replace(" %", "")}).
+    ${motivo}<p class="sub" style="margin:6px 0 0">Esto describe lo que hacen las reglas con el cierre del ${fecha(window.fechaDatos)}. No es una recomendación de comprar ni de vender.` +
+    (replays.has(r.s) ? ` <a href="replay.html?t=${encodeURIComponent(r.s)}">Ver cómo habría operado el sistema este valor en 10 años</a>` : "") + `</p></div>`;
+}
+
+$("list").addEventListener("click", e => {
+  const th = e.target.closest("th.sort"), tr = e.target.closest("tr[data-s]");
+  if (th) { const k = th.dataset.k; sort = { k, dir: sort.k === k ? -sort.dir : (k === "s" || k === "g" ? 1 : -1) }; draw(); }
+  else if (tr) { detail(items.find(r => r.s === tr.dataset.s)); $("detail").scrollIntoView({ block: "nearest" }); }
+});
+["q", "f", "g"].forEach(id => $(id).addEventListener("input", () => { shown = 40; draw(); const r = rows(); if ($("q").value.trim() && r.length === 1) detail(r[0]); }));
+$("more").addEventListener("click", () => { shown += 80; draw(); });
+
+Promise.all([load("data.json"), load("fases.json"), fetch("replay/index.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, fases, idx]) => {
+  const a = (d && d.analysis) || {}, mk = a.market || {};
+  demoBanner("banner", !!fases);
+  if (mk.stage) {
+    $("index-phase").className = "";
+    $("index-phase").innerHTML = `<p style="margin:6px 0 10px">${fase(mk.stage)} ${PHASE_NOTE[mk.stage].replace(/^Fase \d \([^)]*\)\. /, "")}</p>`;
+    table("index-table", [{ h: "Dato", f: r => r[0] }, { h: "Valor", n: 1, f: r => r[1] }], [
+      ["Semanas en esta fase", mk.trend_age], ["Último cierre semanal (SPY)", num(mk.close) + " $"],
+      ["Media de 30 semanas", num(mk.sma) + " $"], ["Distancia a la media", pct((mk.close / mk.sma - 1) * 100, 1)],
+      ["Pendiente de la media en 4 semanas", pct(mk.slope_pct, 1)]], "");
+    $("lead").textContent = `En qué fase está el índice y cada valor que analiza el sistema, con el cierre semanal del ${fecha(a.date)}.`;
+  }
+  (a.rejected || []).forEach(r => why[r.symbol] = r.reason);
+  if (idx) Object.keys(idx).forEach(s => replays.add(s));
+  if (!fases) return;
+  window.fechaDatos = fases.date;
+  items = fases.items;
+  phaseBars("bars", fases.counts);
+  draw();
+  const s = new URLSearchParams(location.search).get("s");
+  if (s) { $("q").value = s; draw(); const r = items.find(i => i.s === s.toUpperCase()); if (r) detail(r); }
+});
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ ANALYSIS = {"date": "2026-12-05", "market": {"stage": 3}, "universe_size": 703,
                 {"symbol": "EEE", "kind": "Subir el stop de pérdidas a 120,00 $", "reason": "..."}]}
 
 
-def test_r_w6_resumen_semanal_en_tres_frases():
+def test_r_w7_resumen_semanal_en_tres_frases():
     s = web.weekly_summary(ANALYSIS, 7, 41.6)
     assert s["text"][0] == "El S&P 500 está en Fase 3 (techo): las compras nuevas arriesgan la mitad."
     assert s["text"][1] == ("Hay 4 órdenes nuevas: compra de AAA y BBB; venta parcial de CCC; stop más alto en EEE.")
@@ -24,7 +24,7 @@ def test_r_w6_resumen_semanal_en_tres_frases():
     assert vacio["text"][1].startswith("No hay órdenes nuevas") and vacio["text"][2].endswith("703 valores.")
 
 
-def test_r_w6_archivo_de_semanas_y_fuente_rss(tmp_path):
+def test_r_w7_archivo_de_semanas_y_fuente_rss(tmp_path):
     p = tmp_path / "semanas.json"
     web.add_week(p, {**web.weekly_summary(ANALYSIS, 7, 41.6), "date": "2026-11-28"})
     web.add_week(p, web.weekly_summary(ANALYSIS, 7, 41.6))
@@ -37,7 +37,7 @@ def test_r_w6_archivo_de_semanas_y_fuente_rss(tmp_path):
     assert "AAA: Compra a 105,04 $" in items[0].find("description").text
 
 
-def test_r_w7_fases_de_cada_valor():
+def test_r_w8_fases_de_cada_valor():
     data = {"SPY": analyzed(STAGE2_SETUP), "AAA": analyzed(BREAKOUT, spike(BREAKOUT)), "SAP": analyzed(STAGE2_SETUP)}
     out = web.stages(data, {"AAA": "US", "SAP": "US", "ZZZ": "US", "ASML.AS": "EU"}, "2026-12-05")
     assert [i["s"] for i in out["items"]] == ["AAA", "SAP"] and sum(out["counts"].values()) == 2
@@ -46,7 +46,7 @@ def test_r_w7_fases_de_cada_valor():
     assert len(c["candles"]) == 10 == len(c["sma"]) and len(c["candles"][0]) == 5
 
 
-def test_r_w8_operaciones_cerradas_a_partir_de_las_ejecuciones():
+def test_r_w9_operaciones_cerradas_a_partir_de_las_ejecuciones():
     def o(sym, side, qty, px, when, typ="limit", cid="wb-entc-x"):
         return {"symbol": sym, "side": side, "filled_qty": qty, "filled_avg_price": px, "filled_at": when,
                 "type": typ, "client_order_id": cid}

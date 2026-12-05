@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: resultados y límites</title>
+<meta name="description" content="Lo que dio el sistema en una prueba histórica de 2000 a 2026: menos rentabilidad que el S&P 500 y la mitad de caída. Cómo se midió y qué no sabemos.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="read">
+  <h1>Resultados y límites</h1>
+  <p class="lead">En una prueba histórica de 2000 a 2026, el sistema ganó menos que el S&amp;P 500 y cayó la mitad. Aquí está cómo se midió, el error que cometimos por el camino y lo que todavía no sabemos.</p>
+
+  <h2>El resultado</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>De 2000 a 2026</th><th class="n">BrAInstein</th><th class="n">S&amp;P 500</th></tr></thead>
+    <tbody>
+      <tr><td>Rentabilidad media por año</td><td class="n">+4,5 %</td><td class="n">+8,0 %</td></tr>
+      <tr><td>Mayor caída desde un máximo</td><td class="n">−26 %</td><td class="n">−55 %</td></tr>
+      <tr><td>Año 2002</td><td class="n">−6,7 %</td><td class="n">−24,5 %</td></tr>
+      <tr><td>Año 2008</td><td class="n">−6,2 %</td><td class="n">−36,8 %</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dicho en dinero: en ese tiempo el sistema habría multiplicado el capital por algo más de tres, y el índice por siete u ocho. A cambio, quien siguiera el sistema nunca habría visto su cuenta caer más de una cuarta parte, y quien tuviera el índice la vio caer a menos de la mitad.</p>
+  <p>Es una simulación con datos del pasado. No es lo que ha ganado nadie y no dice lo que pasará.</p>
+
+  <h2>Cuándo gana y cuándo pierde</h2>
+  <figure>
+    <div class="legend"><span><i style="background:var(--bot)"></i>BrAInstein</span><span><i style="background:var(--spy)"></i>S&amp;P 500</span></div>
+    <div class="chart" id="fig-periods"></div>
+    <figcaption>Rentabilidad media por año en cada periodo. El sistema fue mejor en la década de las dos grandes caídas y mucho peor en los años de subida continua.</figcaption>
+    <details><summary>Ver los datos en tabla</summary><div class="scroll" id="tab-periods"></div></details>
+  </figure>
+  <p>El patrón es claro. Cuando el mercado cae o no va a ninguna parte, el sistema se queda en liquidez y pierde poco. Cuando el mercado sube sin pausa, el sistema entra tarde, sale con cada susto y se queda muy atrás.</p>
+  <div class="note"><b>Lo que esto significa.</b> La prueba no respalda que este sistema gane más que un fondo que replique el índice. Lo que muestra es un perfil defensivo: menos rentabilidad a cambio de caídas mucho menores.</div>
+
+  <h2>Cómo se hizo la prueba</h2>
+  <ul>
+    <li><b>Con las empresas que estaban en el índice en cada momento</b>, no con las de hoy. Se usó la lista histórica de componentes del S&amp;P 500: 1.097 empresas desde el año 2000.</li>
+    <li><b>Sin mirar el futuro.</b> Cada viernes simulado, el programa solo ve los datos conocidos hasta ese día.</li>
+    <li><b>Como una cartera real:</b> 15 posiciones como máximo, sin dinero prestado y con un coste del 0,05 % en cada compra y cada venta.</li>
+    <li><b>Sin escoger el mejor camino.</b> Cuando hay más señales que huecos, la simulación elige al azar, y el resultado es la media de decenas de repeticiones.</li>
+    <li><b>Con las reglas de compra, tamaño y venta que usa hoy el bot.</b> La rotación no está incluida: probada aparte en el mismo índice, suma entre 0,2 y 0,5 puntos al año. Los precios son de Yahoo Finance.</li>
+  </ul>
+
+  <h2>El error que cometimos al medirlo</h2>
+  <p>Las primeras pruebas daban un resultado espectacular: un 18 % al año durante diez años. Era falso, y conviene contar por qué, porque es el error más común en este tipo de pruebas.</p>
+  <figure>
+    <div class="chart" id="fig-bias"></div>
+    <figcaption>La misma prueba de diez años, con las mismas reglas. Lo único que cambia es la lista de empresas.</figcaption>
+  </figure>
+  <p>Probamos con las empresas que están hoy en el índice. Pero las que están hoy son, por definición, las que han ido bien: las que quebraron o se hundieron ya no están. Al usar esa lista, el programa «sabía» sin querer qué empresas iban a sobrevivir y crecer.</p>
+  <p>Al repetir la prueba con las empresas que estaban en el índice en cada momento, el 18 % se quedó en un 3,4 %. En los datos se ve de dónde venía la diferencia: las compras hechas mientras la empresa pertenecía al índice ganaron de media un 0,9 %, y las hechas antes de que entrara o después de que saliera, un 6,9 %.</p>
+  <p>Casi todo el resultado inicial era ese espejismo. Publicamos el resultado corregido.</p>
+
+  <h2>Lo que no sabemos</h2>
+  <ul>
+    <li><b>Faltan empresas.</b> De las 1.097 que han pasado por el índice, 378 no tienen precios disponibles, sobre todo las que desaparecieron. No sabemos cuánto cambiaría el resultado con ellas.</li>
+    <li><b>Las reglas se ajustaron mirando estos mismos datos.</b> Eso hace que cualquier prueba salga mejor de lo que saldrá el futuro.</li>
+    <li><b>Los costes reales pueden ser mayores.</b> Con un 0,5 % por operación en vez de un 0,05 %, la rentabilidad baja 1,4 puntos al año.</li>
+    <li><b>La cuenta en vivo es de prueba.</b> El bróker simula las ejecuciones; con dinero real los precios pueden ser peores.</li>
+    <li><b>Lleva muy poco tiempo en marcha.</b> Empezó el 27 de noviembre de 2026. Harán falta años para que el resultado en vivo diga algo.</li>
+    <li><b>No se cuentan impuestos ni el cambio de divisa.</b> Todo está en dólares.</li>
+  </ul>
+
+  <h2>Lo que se probó y no funcionó</h2>
+  <p>También se publican las ideas descartadas. Entre otras: comprar por tramos, exigir más fuerza relativa, ajustar el riesgo según las pérdidas recientes, filtrar por cercanía a máximos, añadir materias primas y vender el índice en corto en las caídas. Ninguna mejoró el resultado de forma fiable. El detalle está en el <a href="versiones.html">registro de cambios</a>.</p>
+
+  <h2>Los datos, para quien quiera comprobarlo</h2>
+  <ul>
+    <li><a id="l-ops" href="#">Todas las operaciones de la prueba de 2000 a 2026</a> (archivo de datos).</li>
+    <li><a id="l-src" href="#">De dónde sale la lista histórica del índice</a>.</li>
+    <li><a href="replay.html">Qué habría hecho el sistema, semana a semana, en 46 valores conocidos</a>.</li>
+    <li><a href="index.html">El resultado en vivo de la cuenta de prueba</a>, desde el primer día.</li>
+  </ul>
+</main>
+
+<script src="site.js"></script>
+<script>
+$("l-ops").href = "backtest/largo_operaciones.csv";
+$("l-src").href = REPO + "/blob/main/universe/FUENTES.md";
+
+/* Barras horizontales emparejadas: el sistema y el índice. */
+function pairBars(el, rows, o = {}) {
+  const vals = rows.flatMap(r => [r.a, r.b]), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const W = fitW($(el), 720), rowH = 82, m = { t: 2, l: lo < 0 ? 62 : 0, r: 70, b: 6 }, H = m.t + m.b + rows.length * rowH;
+  const x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  const bar = (v, yy, col) => {
+    const x0 = x(Math.min(0, v)), w = Math.max(2, Math.abs(x(v) - x(0)));
+    return `<rect x="${x0}" y="${yy}" width="${w}" height="20" rx="3" fill="${col}"/>` +
+      `<text x="${v >= 0 ? x0 + w + 6 : x0 - 6}" y="${yy + 15}" text-anchor="${v >= 0 ? "start" : "end"}" font-size="13.5" fill="var(--ink)" style="font-variant-numeric:tabular-nums">${pct(v, 1)}</text>`;
+  };
+  $(el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || ""}">` + rows.map((r, i) => {
+    const y0 = m.t + i * rowH + 24;
+    return `<text x="0" y="${y0 - 8}" font-size="13.5" fill="var(--ink2)">${r.label}</text>` +
+      bar(r.a, y0, "var(--bot)") + bar(r.b, y0 + 22, "var(--spy)");
+  }).join("") + "</svg>";
+}
+
+const periods = [
+  { label: "2000 a 2010", a: 4.0, b: -0.9 },
+  { label: "2010 a 2016", a: 6.6, b: 12.5 },
+  { label: "2016 a 2026", a: 3.7, b: 14.5 },
+  { label: "Todo el periodo", a: 4.5, b: 8.0 },
+];
+pairBars("fig-periods", periods, { label: "Rentabilidad anual del sistema y del S&P 500 por periodos" });
+table("tab-periods", [{ h: "Periodo", f: r => r.label }, { h: "BrAInstein", n: 1, f: r => pct(r.a, 1) }, { h: "S&P 500", n: 1, f: r => pct(r.b, 1) }], periods, "");
+
+(function bias() {
+  const W = fitW($("fig-bias"), 720), rows = [["Con las empresas que hoy están en el índice", 18.2, "var(--mute)"], ["Con las que estaban en cada momento", 3.4, "var(--bot)"]];
+  const x = v => v / 20 * (W - 110);
+  $("fig-bias").innerHTML = `<svg viewBox="0 0 ${W} 130" role="img" aria-label="Rentabilidad anual de la misma prueba con dos listas de empresas">` +
+    rows.map(([l, v, c], i) => `<text x="0" y="${18 + i * 64}" font-size="13.5" fill="var(--ink)">${l}</text>
+      <rect x="0" y="${26 + i * 64}" width="${x(v)}" height="22" rx="3" fill="${c}"/>
+      <text x="${x(v) + 8}" y="${42 + i * 64}" font-size="14" font-weight="600" fill="var(--ink)">${pct(v, 1)} al año</text>`).join("") + "</svg>";
+})();
+</script>
+</body>
+</html>

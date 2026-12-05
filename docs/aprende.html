@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: aprende el método de las cuatro fases</title>
+<meta name="description" content="Las ideas básicas del método de las cuatro fases de Stan Weinstein, explicadas con gráficos de velas y ejemplos históricos.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="read">
+  <h1>Aprende el método</h1>
+  <p class="lead">Seis ideas bastan para entender todo lo que hace el sistema. No hace falta saber de bolsa para seguirlas.</p>
+  <p>Los ejemplos son gráficos reales de hace años, elegidos para que se vea cada idea con claridad. No son recomendaciones, y la mayoría de los casos reales son menos limpios.</p>
+
+  <h2>1. Cómo leer una vela</h2>
+  <p>Cada vela resume una semana. El cuerpo va del precio de apertura al de cierre, y las líneas finas marcan el máximo y el mínimo. Aquí, una vela hueca y verde es una semana que cerró más arriba de donde abrió; una vela llena y roja, una que cerró más abajo.</p>
+  <p>El sistema usa velas semanales y no diarias porque filtran el ruido: lo que importa es dónde termina la semana, no los sustos de un martes.</p>
+
+  <h2>2. Las cuatro fases</h2>
+  <p>La idea central de Stan Weinstein es que toda acción pasa, una y otra vez, por cuatro fases. Para saber en cuál está basta una línea: la media de los cierres de las últimas 30 semanas.</p>
+  <figure>
+    <div class="chart" id="fig-stages"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span></div>
+    <figcaption>Ejemplo histórico: Motorola Solutions, de 2020 a 2022. Las franjas de color marcan la fase que el programa asigna a cada semana.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Fase 1, suelo.</b> Tras una caída, el precio se mueve de lado y la media se aplana. Nadie gana ni pierde mucho.</li>
+    <li><b>Fase 2, subida.</b> El precio se coloca por encima de la media y la media empieza a subir. Es la única fase en la que interesa estar dentro.</li>
+    <li><b>Fase 3, techo.</b> La subida se agota. El precio vuelve a moverse de lado y la media se aplana, pero ahora arriba.</li>
+    <li><b>Fase 4, caída.</b> El precio cae por debajo de la media y la media baja. Es la fase en la que más dinero se pierde por esperar a que «se recupere».</li>
+  </ul>
+  <p>El método entero se resume en comprar al principio de la Fase 2 y no tener nada en la Fase 4.</p>
+
+  <h2>3. Fuerza relativa</h2>
+  <p>Que una acción suba no basta: si el mercado entero sube un 20 % y ella un 5 %, es de las flojas. La fuerza relativa compara lo que ha hecho la acción con lo que ha hecho el índice durante el último año. Si es positiva, la acción lo hace mejor que el mercado.</p>
+  <p>El sistema solo compra acciones con fuerza relativa positiva, y arriesga más en las más fuertes.</p>
+
+  <h2>4. La ruptura, y por qué importa el volumen</h2>
+  <p>Una resistencia es una zona de precio en la que la acción se ha frenado varias veces. Cuando por fin cierra una semana por encima, se dice que la ha roto.</p>
+  <p>Muchas rupturas son falsas: el precio asoma y vuelve a caer. La pista para distinguirlas es el volumen. Si esa semana se negocia el doble de lo habitual, hay compradores de verdad detrás. El sistema no compra ninguna ruptura sin ese volumen.</p>
+  <figure>
+    <div class="chart" id="fig-break"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span><span><i class="dash"></i>Stop de pérdidas</span><span>▲ compra</span><span>▼ venta</span></div>
+    <figcaption>Ejemplo histórico: Boeing rompe en enero de 2017 una zona en la que se había frenado, con 2,3 veces el volumen habitual. La línea discontinua es el stop, que sube por escalones y nunca baja.</figcaption>
+  </figure>
+
+  <h2>5. El stop: decidir la salida antes de entrar</h2>
+  <p>Un stop es una orden de venta que se deja puesta en el bróker y se ejecuta sola si el precio cae hasta un nivel. Sirve para que una equivocación cueste poco.</p>
+  <p>La regla más importante es ponerlo en el momento de comprar, cuando todavía se piensa con frialdad, y no bajarlo nunca. Si la acción sube, el stop sube detrás; si la acción cae, vende.</p>
+
+  <h2>6. Cuánto comprar</h2>
+  <p>La mayoría de quienes pierden mucho dinero no se equivocan al elegir la acción, sino en el tamaño. El sistema calcula cuánto comprar para que, si salta el stop, la pérdida sea de alrededor del 1 % de la cuenta.</p>
+  <div class="note">Con ese tamaño, diez pérdidas seguidas dejan la cuenta un 9,6 % más abajo. Duele, pero se puede seguir. Arriesgando un 10 % en cada operación, diez pérdidas seguidas se llevarían el 65 %.</div>
+  <p>Esto es lo que permite aguantar un método en el que casi dos de cada tres operaciones salen mal: las pérdidas son pequeñas y las pocas ganancias grandes pagan el resto.</p>
+
+  <h2>Lo que el método no puede hacer</h2>
+  <ul>
+    <li><b>No acierta la mayoría de las veces.</b> Gana poco a menudo y, cuando gana, gana más de lo que pierde.</li>
+    <li><b>Llega tarde.</b> Compra cuando la subida ya ha empezado y vende cuando la caída ya ha empezado.</li>
+    <li><b>Sufre cuando el mercado se mueve de lado</b> o sube con sustos continuos: entra, salta el stop, vuelve a entrar.</li>
+    <li><b>No gana más que el índice</b> en la prueba que hemos hecho. Lo que consigue es caer bastante menos. <a href="resultados.html">Resultados y límites</a></li>
+  </ul>
+
+  <h2>Para seguir</h2>
+  <ul>
+    <li><a href="como-funciona.html">Cómo aplica el sistema estas ideas</a>, con todos sus números.</li>
+    <li><a href="mercado.html">En qué fase está hoy cada valor</a>.</li>
+    <li><a href="replay.html">Qué habría hecho el sistema en 46 valores conocidos durante diez años</a>.</li>
+    <li>El método viene del libro de Stan Weinstein <i>Secrets for Profiting in Bull and Bear Markets</i> (1988). Esta web no tiene ninguna relación con él ni con su editorial.</li>
+  </ul>
+</main>
+
+<script src="site.js"></script>
+<script>
+fetch("ejemplos.json").then(r => r.json()).then(e => {
+  candleChart("fig-stages", e.fases, { h: 380, w: 760, label: "Velas semanales de Motorola Solutions entre 2020 y 2022 con las cuatro fases marcadas" });
+  const b = e.ganadora, n = b.candles.findIndex(c => c[0] >= "2017-12-29");
+  const cut = { ...b, candles: b.candles.slice(0, n), sma: b.sma.slice(0, n), stages: b.stages.slice(0, n), stops: b.stops.slice(0, n),
+    events: b.events.slice(0, 1) };
+  candleChart("fig-break", cut, { h: 360, w: 760, label: "Velas semanales de Boeing entre 2016 y 2017 con la ruptura y la compra",
+    notes: [{ date: "2017-01-27", text: "Ruptura con el doble de volumen" }] });
+});
+</script>
+</body>
+</html>

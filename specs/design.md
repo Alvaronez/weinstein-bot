@@ -25,7 +25,8 @@
 | `bot/broker.py` | Cliente REST de Alpaca y bróker simulado para tests | R-X3 |
 | `bot/executor.py` | Traduce decisiones en órdenes; ciclo semanal y guardián | R-E7, R-S2, R-S5, R-D6, R-X |
 | `bot/report.py` | Rentabilidad, alfa, `docs/data.json` | R-W |
-| `docs/index.html` | Panel estático | R-W |
+| `bot/web.py` | Resumen semanal, RSS, fases, velas y operaciones cerradas (`docs/*.json`, `docs/feed.xml`) | R-W7…R-W9 |
+| `docs/*.html`, `site.css`, `site.js` | Web estática por secciones | R-W |
 
 La estrategia es pura (entra un DataFrame, sale una decisión) y no conoce el bróker:
 por eso se puede probar con series sintéticas y cambiar de bróker sin tocarla.

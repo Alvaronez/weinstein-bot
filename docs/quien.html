@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: quién está detrás y avisos</title>
+<meta name="description" content="Quién hace BrAInstein, qué intereses tiene, de dónde salen los datos, qué riesgos hay y cómo recibir el resumen semanal.">
+<link rel="alternate" type="application/rss+xml" title="BrAInstein: resumen semanal" href="feed.xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="read">
+  <h1>Quién está detrás y avisos</h1>
+  <p class="lead">Antes de hacer caso a nadie que hable de inversión conviene saber quién es, qué gana con ello y de dónde saca lo que dice. Esto es lo que hay en este caso.</p>
+
+  <h2>Quién lo hace</h2>
+  <p>BrAInstein lo hace Álvaro, a título personal. El programa se escribió y se probó con ayuda de una inteligencia artificial. No hay ninguna empresa detrás.</p>
+  <p>No es una empresa de servicios de inversión ni un asesor financiero, y no está autorizado ni supervisado por la CNMV ni por ningún otro organismo para dar asesoramiento.</p>
+  <p>El código, los datos y el historial de cambios están en <a id="l-repo" href="#">el repositorio público del proyecto</a>.</p>
+
+  <h2>Qué es exactamente lo que se publica</h2>
+  <ul>
+    <li><b>Lo que hace un programa en una cuenta de prueba.</b> La cuenta está en el bróker Alpaca y funciona con dinero ficticio. Ninguna compra ni venta de esta web se ha hecho con dinero real.</li>
+    <li><b>Información general.</b> Las órdenes que aparecen son las que el programa da para su propia cuenta siguiendo reglas fijas. No tienen en cuenta tu dinero, tus objetivos ni tu situación.</li>
+    <li><b>Con fecha.</b> Cada orden lleva la fecha en que se decidió, siempre en fin de semana y con el mercado cerrado. La portada indica cuándo se actualizó por última vez.</li>
+  </ul>
+
+  <h2>Cada cuánto se actualiza</h2>
+  <p>Una vez por semana, entre el sábado y el domingo, se publican las decisiones de la semana siguiente. Cada día de mercado se actualizan además el valor de la cuenta y las órdenes ejecutadas. Entre semana no se toma ninguna decisión nueva.</p>
+
+  <h2>Intereses del autor</h2>
+  <ul>
+    <li>Esta web no recibe dinero de ningún bróker, de ninguna empresa cotizada ni de terceros.</li>
+    <li>No tiene publicidad ni enlaces por los que el autor cobre una comisión. Si eso cambia, se dirá aquí y junto a cada enlace.</li>
+    <li>El autor invierte su propio dinero por separado y puede tener en su cartera personal valores que aparezcan aquí.</li>
+  </ul>
+
+  <h2>De dónde salen los datos y las decisiones</h2>
+  <ul>
+    <li><b>Precios:</b> Yahoo Finance, en velas diarias que el programa agrupa por semanas.</li>
+    <li><b>Listas de valores:</b> los componentes del S&amp;P 500 y del Nasdaq 100 publicados en Wikipedia, y listas propias de ADR.</li>
+    <li><b>Órdenes y ejecuciones:</b> la cuenta de prueba de Alpaca.</li>
+    <li><b>Método:</b> las cuatro fases de Stan Weinstein, con las reglas concretas descritas en <a href="como-funciona.html">Cómo funciona</a>.</li>
+  </ul>
+  <p>Las fases, las órdenes y las cifras de la cuenta son cálculos del programa. Las explicaciones de <a href="como-funciona.html">Cómo funciona</a>, <a href="aprende.html">Aprende</a> y <a href="resultados.html">Resultados y límites</a> son la interpretación del autor.</p>
+
+  <h2>Riesgos</h2>
+  <ul>
+    <li>Invertir en bolsa puede hacerte perder parte o todo el dinero invertido.</li>
+    <li>Los resultados pasados, y más aún los simulados, no anticipan los futuros.</li>
+    <li>En la prueba histórica el sistema ganó menos que el S&amp;P 500, y casi dos de cada tres operaciones cerraron en pérdida.</li>
+    <li>El programa puede fallar: datos erróneos, una ejecución que no llega a tiempo, un error en el código. Los fallos conocidos se apuntan en el <a href="versiones.html">registro de cambios</a>.</li>
+    <li>Los valores cotizan en dólares. Quien invierte desde el euro asume además el riesgo del cambio de divisa.</li>
+  </ul>
+
+  <h2>Lo que esta web no hace</h2>
+  <ul>
+    <li>No da consejo personal. No hay ningún canal para preguntar qué comprar o qué vender, y no se responde a esas preguntas.</li>
+    <li>No gestiona dinero de nadie.</li>
+    <li>No promete ninguna rentabilidad.</li>
+  </ul>
+  <p>Si necesitas consejo sobre tu dinero, acude a un asesor autorizado. En España, la CNMV publica el registro de entidades autorizadas.</p>
+
+  <h2 id="avisos">Recibir el resumen cada semana</h2>
+  <p>El resumen semanal se publica también como fuente RSS. Copia esta dirección en cualquier lector de RSS y te llegará cada fin de semana:</p>
+  <p><a id="l-feed" href="feed.xml">feed.xml</a></p>
+  <p>No se pide correo ni ningún otro dato, y no hay lista de suscriptores.</p>
+
+  <h2>Avisar de un error</h2>
+  <p>Si ves un dato equivocado o algo que no cuadra, puedes <a id="l-issue" href="#">abrir un aviso en el repositorio</a>. Las correcciones se apuntan en el registro de cambios.</p>
+
+  <h2>Nombres y marcas</h2>
+  <p>Esta web no tiene relación con Stan Weinstein ni con ninguno de los brókeres, índices o empresas que menciona.</p>
+</main>
+
+<script src="site.js"></script>
+<script>
+$("l-repo").href = REPO;
+$("l-issue").href = REPO + "/issues";
+$("l-feed").textContent = new URL("feed.xml", location.href).href;
+</script>
+</body>
+</html>

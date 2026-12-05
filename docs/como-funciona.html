@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: cómo funciona</title>
+<meta name="description" content="Todas las reglas del sistema, en lenguaje llano: qué compra, cuánto, dónde pone el stop y cuándo vende.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="read">
+  <h1>Cómo funciona</h1>
+  <p class="lead">BrAInstein es un programa que aplica siempre las mismas reglas, basadas en el método de las cuatro fases de Stan Weinstein. Aquí están todas.</p>
+
+  <h2>La idea, en tres frases</h2>
+  <p>Compra acciones que acaban de empezar a subir con fuerza. Arriesga poco en cada una y decide de antemano dónde se equivoca. Vende cuando la subida se agota, no cuando alguien opina que ya ha subido bastante.</p>
+  <p>No predice nada. No lee noticias ni resultados de empresas. Solo mira precio y volumen en velas semanales, y hace lo mismo todas las semanas.</p>
+  <div class="note">Las decisiones no las toma una inteligencia artificial. Las toman reglas fijas que cualquiera puede leer y comprobar. La inteligencia artificial se usó para escribir el programa y para probarlo.</div>
+
+  <h2>Qué pasa cada semana</h2>
+  <ol>
+    <li><b>El viernes cierra el mercado</b> y queda formada la vela de la semana.</li>
+    <li><b>El fin de semana el programa analiza unos 700 valores.</b> Clasifica cada uno en una de las cuatro fases, busca rupturas, revisa todas las posiciones abiertas y decide las órdenes.</li>
+    <li><b>Publica aquí las órdenes y su motivo</b> antes de que abra el mercado.</li>
+    <li><b>Deja las órdenes puestas en el bróker.</b> Durante la semana se ejecutan solas si el precio llega al nivel fijado. Nadie decide nada con el mercado abierto.</li>
+    <li><b>Cada día de mercado, un control automático</b> comprueba que toda posición tenga su stop de pérdidas. No toma ninguna otra decisión.</li>
+  </ol>
+
+  <h2>Qué compra</h2>
+  <p>Un valor recibe una orden de compra solo si cumple todo esto a la vez:</p>
+  <ul>
+    <li><b>Está en Fase 2</b>, o saliendo de la Fase 1: cotiza por encima de su media de 30 semanas y la media ya no baja.</li>
+    <li><b>Sube más que el índice.</b> Su fuerza relativa frente al S&amp;P 500 en el último año es positiva.</li>
+    <li><b>Ha roto una resistencia con volumen.</b> En las últimas 6 semanas, un cierre semanal superó en al menos un 0,5 % una zona donde el precio se había frenado antes, y esa semana se negoció al menos el doble que la media de las cuatro anteriores.</li>
+    <li><b>Tiene recorrido.</b> La siguiente resistencia queda al menos un 12 % más arriba.</li>
+    <li>Cotiza por encima de 5 $ y tiene al menos 30 semanas de historia.</li>
+  </ul>
+  <p>La orden es siempre una sola, con precio límite. Si la ruptura es de esta misma semana, el límite se pone un 1 % por encima del último cierre. Si la ruptura fue en semanas anteriores, el sistema espera un retroceso y pone el límite un 1 % por encima del nivel roto. La orden que no se ejecuta en la semana se cancela y se vuelve a calcular.</p>
+
+  <figure>
+    <div class="chart" id="fig-buy"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span><span><i class="dash"></i>Stop de pérdidas</span><span>▲ compra</span><span>▼ venta</span></div>
+    <figcaption>Ejemplo histórico: Boeing, de 2016 a 2019, tal como lo habría operado el sistema. Compra tras la ruptura de enero de 2017, con 2,3 veces el volumen habitual. El stop va subiendo por detrás del precio y no baja nunca. Vende la mitad al entrar en Fase 3 y el resto cuando salta el stop, 91 semanas después. Es un ejemplo escogido para que se vea el mecanismo: la mayoría de las operaciones no salen así.</figcaption>
+  </figure>
+
+  <h2>Cuánto compra</h2>
+  <p>El tamaño se calcula por riesgo, no por intuición: si salta el stop, la pérdida debe ser más o menos el 1 % de la cuenta.</p>
+  <div class="note">Con una cuenta de 100.000 $, una compra a 50 $ y el stop en 44 $, cada título arriesga 6 $. El 1 % de la cuenta son 1.000 $, así que compra 166 títulos: 8.300 $, el 8,3 % de la cuenta. Si el stop quedara más lejos, compraría menos.</div>
+  <ul>
+    <li>Si el valor es muy fuerte (fuerza relativa de 25 o más), arriesga una vez y media. Si es flojo (menos de 10), arriesga seis décimas partes.</li>
+    <li>Si el S&amp;P 500 está en Fase 3, arriesga la mitad. Si está en Fase 4, no compra.</li>
+    <li>Ninguna posición pasa del 10 % de la cuenta. Como máximo hay 15 posiciones. No usa dinero prestado.</li>
+  </ul>
+  <h3>Ampliar lo que funciona</h3>
+  <p>Si una posición avanza, el sistema añade media posición más cuando el cierre semanal supera el precio de compra en una vez el movimiento semanal habitual del valor, y otra media cuando lo supera en dos veces. Nunca amplía una posición que ha dado señales de debilidad, ni con el mercado en Fase 4.</p>
+
+  <h2>Dónde pone el stop</h2>
+  <p>Toda posición tiene, desde el primer día, una orden de venta automática en el bróker.</p>
+  <ul>
+    <li><b>Al comprar:</b> un 1 % por debajo de la media de 30 semanas o del mínimo desde el que arrancó la subida, lo que quede más abajo.</li>
+    <li><b>Después:</b> cada vez que el precio corrige y vuelve a subir, el stop sube hasta un 1 % por debajo de ese último mínimo o de la media.</li>
+    <li><b>Nunca baja.</b></li>
+  </ul>
+
+  <h2>Cuándo vende</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Qué ocurre</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>El precio toca el stop</td><td>Vende toda la posición, en el momento</td></tr>
+      <tr><td>El valor pasa a Fase 3</td><td>Vende la mitad</td></tr>
+      <tr><td>La fuerza relativa es negativa dos semanas seguidas</td><td>Vende una cuarta parte</td></tr>
+      <tr><td>El valor pasa a Fase 4</td><td>Vende todo en la siguiente apertura</td></tr>
+      <tr><td>La cartera está llena y aparece una señal muy fuerte</td><td>Vende la posición que más pierde para hacerle sitio</td></tr>
+    </tbody>
+  </table></div>
+  <p>La última fila es la rotación. Solo se aplica con las 15 posiciones ocupadas, cuando la señal nueva tiene una fuerza relativa de 25 o más y la posición que sale lleva al menos cuatro semanas en cartera y está en pérdidas. Como mucho, dos por semana.</p>
+
+  <figure>
+    <div class="chart" id="fig-loss"></div>
+    <figcaption>Ejemplo histórico de una operación perdedora: Amazon, febrero de 2020. La ruptura cumplía todas las condiciones y cinco semanas después saltó el stop, con una pérdida del 14,6 % en la posición y de menos del 1 % en la cuenta. Esto es lo normal: en la prueba de 2000 a 2026, casi dos de cada tres operaciones cerraron en pérdida, de un 10 % de media. Después la acción subió con fuerza, ya sin el sistema dentro: eso también forma parte del método.</figcaption>
+  </figure>
+
+  <h2>Qué valores mira</h2>
+  <ul>
+    <li>Las acciones del S&amp;P 500 y del Nasdaq 100.</li>
+    <li>54 empresas europeas y 46 chinas que cotizan en Estados Unidos (ADR). De las chinas, como mucho dos a la vez.</li>
+    <li>Las acciones del STOXX 600 europeo, solo como aviso: la cuenta no puede operarlas.</li>
+  </ul>
+  <p>No opera criptomonedas, porque cotizan también en fin de semana y el sistema decide con el mercado cerrado. Tampoco materias primas: se probaron y no aportaban nada. No vende en corto.</p>
+
+  <h2>Las reglas completas</h2>
+  <p>Esta página las resume. La versión exacta, con cada número, está publicada y cualquiera puede revisarla:</p>
+  <ul>
+    <li><a id="l-spec" href="#">La especificación</a>, con todas las reglas numeradas.</li>
+    <li><a id="l-cfg" href="#">Los parámetros vigentes</a>.</li>
+    <li><a id="l-code" href="#">El código del programa</a>.</li>
+    <li><a href="versiones.html">El registro de cambios</a>: qué regla cambió, cuándo y por qué.</li>
+  </ul>
+  <p>Antes de fiarte de nada de esto, lee <a href="resultados.html">Resultados y límites</a>.</p>
+</main>
+
+<script src="site.js"></script>
+<script>
+$("l-spec").href = REPO + "/blob/main/specs/requirements.md";
+$("l-cfg").href = REPO + "/blob/main/config.yaml";
+$("l-code").href = REPO + "/tree/main/bot";
+fetch("ejemplos.json").then(r => r.json()).then(e => {
+  candleChart("fig-buy", e.ganadora, { h: 380, w: 760, label: "Velas semanales de Boeing entre 2016 y 2019 con la compra, el stop y las ventas" });
+  candleChart("fig-loss", e.perdedora, { h: 340, w: 760, label: "Velas semanales de Amazon entre 2019 y 2020 con la compra y la venta por stop" });
+});
+</script>
+</body>
+</html>

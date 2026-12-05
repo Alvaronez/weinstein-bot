@@ -1,0 +1,59 @@
+[
+ {
+  "date": "2026-11-21",
+  "stage": 2,
+  "text": [
+   "El S&P 500 está en Fase 2 (subida): se compra con el riesgo normal.",
+   "Hay 4 órdenes nuevas: compra de EJEMPLO4 y EJEMPLO5; venta parcial de EJEMPLO3; stop más alto en EJEMPLO1.",
+   "La cartera tiene 3 posiciones y el 23 % del capital invertido. Se analizaron 703 valores y se descartaron 647 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": [
+   {
+    "symbol": "EJEMPLO4",
+    "kind": "Compra a 41,61 $ · stop en 36,90 $",
+    "reason": "Fase 2; rompió 39,80 (3 toques) esta semana con 2,4× de volumen; fuerza relativa +18,2; siguiente resistencia un 21 % más arriba"
+   },
+   {
+    "symbol": "EJEMPLO5",
+    "kind": "Compra en retroceso a 84,34 $ · stop en 79,80 $",
+    "reason": "Fase 2; rompió 83,50 (4 toques) hace 3 semanas con 2,1× de volumen; fuerza relativa +27,5; subida libre"
+   },
+   {
+    "symbol": "EJEMPLO1",
+    "kind": "Subir el stop de pérdidas a 118,20 $",
+    "reason": "Nuevo mínimo relevante por encima del anterior"
+   },
+   {
+    "symbol": "EJEMPLO3",
+    "kind": "Venta parcial (50 % de la posición)",
+    "reason": "Ha pasado a Fase 3"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-14",
+  "stage": 2,
+  "text": [
+   "El S&P 500 está en Fase 2 (subida): se compra con el riesgo normal.",
+   "No hay órdenes nuevas: no se compra, no se vende y no se mueve ningún stop.",
+   "La cartera tiene 3 posiciones y el 25 % del capital invertido. Se analizaron 703 valores y se descartaron 655 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": []
+ },
+ {
+  "date": "2026-11-07",
+  "stage": 2,
+  "text": [
+   "El S&P 500 está en Fase 2 (subida): se compra con el riesgo normal.",
+   "Hay 1 orden nueva: stop más alto en EJEMPLO2.",
+   "La cartera tiene 3 posiciones y el 25 % del capital invertido. Se analizaron 703 valores y se descartaron 661 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": [
+   {
+    "symbol": "EJEMPLO2",
+    "kind": "Subir el stop de pérdidas a 52,90 $",
+    "reason": "Nuevo mínimo relevante por encima del anterior"
+   }
+  ]
+ }
+]

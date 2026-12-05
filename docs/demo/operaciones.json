@@ -1,0 +1,41 @@
+[
+ {
+  "symbol": "EJEMPLO8",
+  "entry_date": "2026-02-25",
+  "exit_date": "2026-10-21",
+  "buys": 2,
+  "qty": 75,
+  "avg_buy": 115.58,
+  "avg_sell": 144.71,
+  "result_pct": 25.2,
+  "pnl": 2184.75,
+  "weeks": 34,
+  "exit": "Stop"
+ },
+ {
+  "symbol": "EJEMPLO6",
+  "entry_date": "2026-05-06",
+  "exit_date": "2026-09-30",
+  "buys": 1,
+  "qty": 110,
+  "avg_buy": 62.05,
+  "avg_sell": 70.33,
+  "result_pct": 13.34,
+  "pnl": 910.68,
+  "weeks": 21,
+  "exit": "Stop"
+ },
+ {
+  "symbol": "EJEMPLO7",
+  "entry_date": "2026-06-03",
+  "exit_date": "2026-06-24",
+  "buys": 1,
+  "qty": 300,
+  "avg_buy": 28.46,
+  "avg_sell": 26.76,
+  "result_pct": -5.97,
+  "pnl": -510.0,
+  "weeks": 3,
+  "exit": "Stop"
+ }
+]

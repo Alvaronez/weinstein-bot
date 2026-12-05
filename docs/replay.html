@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot Weinstein · Repetición histórica</title>
+<title>BrAInstein: repetición histórica por valor</title>
 <style>
   :root {
     --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
@@ -61,14 +61,21 @@
   #variants tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--bot); padding-left: 10px; }
   #variants td:first-child { padding-left: 10px; }
   footer { color: var(--ink2); font-size: 12.5px; margin-top: 20px; }
+  .top { background: var(--surface); border-bottom: 1px solid var(--grid); }
+  .top .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; }
+  .top .brand { font: 500 21px/1 Georgia, serif; color: var(--ink); text-decoration: none; padding: 16px 0 14px; }
+  .top nav { display: flex; gap: 2px; overflow-x: auto; margin-left: -10px; }
+  .top nav a { color: var(--ink2); text-decoration: none; padding: 16px 10px 13px; white-space: nowrap; font-size: 14.5px; }
+  .top nav a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
+<div class="top"><div class="in"><a class="brand" href="index.html">BrAInstein</a><nav aria-label="Secciones"><a href="index.html">Esta semana</a><a href="mercado.html">Mercado</a><a href="historial.html">Historial</a><a href="como-funciona.html">Cómo funciona</a><a href="resultados.html">Resultados y límites</a><a href="aprende.html">Aprende</a></nav></div></div>
 <main>
   <header>
     <h1>Repetición histórica</h1>
     <select id="pick" aria-label="Valor"></select>
-    <a href="./">← Panel del bot</a>
+    <span class="sub">Qué habría hecho el sistema con cada valor, semana a semana</span>
   </header>
   <div class="sub" id="meta"></div>
   <section class="card" id="variants-card" style="display:none">

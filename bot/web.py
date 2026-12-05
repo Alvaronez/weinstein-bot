@@ -1,4 +1,4 @@
-"""Datos que la web necesita además de data.json (R-W6 a R-W9).
+"""Datos que la web necesita además de data.json (R-W7 a R-W9).
 
 - semanas.json   resumen de cada ciclo semanal en frases llanas, el más reciente primero
 - feed.xml       los mismos resúmenes como fuente RSS, para recibir avisos sin dar ningún dato

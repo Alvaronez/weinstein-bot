@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: registro de cambios</title>
+<meta name="description" content="Qué regla del sistema cambió, cuándo y por qué. También las ideas que se probaron y se descartaron.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="read">
+  <h1>Registro de cambios</h1>
+  <p class="lead">Un sistema que cambia sus reglas sin avisar no se puede evaluar. Aquí queda apuntado cada cambio, con su fecha y su motivo. El más reciente, arriba.</p>
+  <p>Cada entrada corresponde a cambios guardados en el repositorio público, donde se puede ver la diferencia exacta línea a línea. <a id="l-log" href="#">Ver el historial completo del código</a></p>
+
+  <article class="entry"><span class="stamp">5 de diciembre de 2026</span>
+    <h3>La prueba con la composición histórica del índice cambia lo que decimos del sistema</h3>
+    <p>Se repitió la prueba usando las empresas que estaban en el S&amp;P 500 en cada momento, y no las de hoy. El resultado de diez años bajó de un 18 % a un 3,4 % al año. No cambia ninguna regla. Cambia el mensaje: el sistema es defensivo y no gana más que el índice. <a href="resultados.html">Resultados y límites</a></p>
+  </article>
+
+  <article class="entry"><span class="stamp">5 de diciembre de 2026</span>
+    <h3>Ejecución más fiable</h3>
+    <p>El ciclo semanal se programa ahora varias veces a lo largo del fin de semana y solo se ejecuta la primera que llega. El control diario de stops también tiene varios intentos. Motivo: las tareas programadas llegaban con horas de retraso.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">5 de diciembre de 2026</span>
+    <h3>Web nueva</h3>
+    <p>Resumen de la semana en frases, estado del mercado, buscador de valores, historial de operaciones con su gráfico, esta página, y las de resultados, funcionamiento y avisos.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">4 de diciembre de 2026</span>
+    <h3>Sin criptomonedas</h3>
+    <p>Se probó bitcoin con las mismas reglas. Cotiza también en fin de semana, cuando el sistema toma sus decisiones, y en diez años solo habría dado una operación. Queda fuera.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">4 de diciembre de 2026</span>
+    <h3>Más valores: empresas europeas y chinas que cotizan en Estados Unidos</h3>
+    <p>Se añaden 54 ADR europeos y 46 chinos, con un máximo de dos posiciones chinas a la vez. También se probaron fondos de materias primas: el resultado medio por operación fue del 0 %, y no se añadieron.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">4 de diciembre de 2026</span>
+    <h3>Rotación</h3>
+    <p>Con la cartera llena, una señal muy fuerte desplaza a la posición que más pierde. Si queda liquidez, primero se compra y la posición débil se vende cuando la compra se ejecuta; si no, se vende en la apertura del lunes.</p>
+    <p>La mejora medida es pequeña, entre 0,2 y 0,5 puntos al año en el S&amp;P 500, y las caídas aumentan algo. Se activó igualmente para ponerla a prueba en vivo.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">4 de diciembre de 2026</span>
+    <h3>Versión 4: ampliar lo que avanza y arriesgar según la fuerza</h3>
+    <p>El sistema añade media posición cuando el precio avanza una vez su movimiento semanal habitual desde la compra, y otra media cuando avanza dos. Además arriesga más en los valores más fuertes frente al índice y menos en los flojos.</p>
+    <p>En la prueba de 2000 a 2026, la versión 4 gana medio punto más al año que la 3 (4,5 % frente a 4,0 %) y cae más (−26 % frente a −18 %).</p>
+  </article>
+
+  <article class="entry"><span class="stamp">3 de diciembre de 2026</span>
+    <h3>Versión 3: ampliar en nuevas rupturas</h3>
+    <p>Una posición abierta puede ampliarse si rompe una nueva resistencia con volumen y su stop ya está por encima del precio de compra. Además, el sistema puede dejar puestas más órdenes de compra que huecos libres, porque no todas se ejecutan; el control diario cancela las que sobran.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">3 de diciembre de 2026</span>
+    <h3>Versión 2: la liquidez, en el índice (retirada después)</h3>
+    <p>Se probó a tener en el índice el dinero que no estuviera en acciones. Se desactivó tras las pruebas: hoy la liquidez se queda sin invertir. La fuerza relativa mínima volvió a ser simplemente positiva.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">3 de diciembre de 2026</span>
+    <h3>Versión 1: una sola compra</h3>
+    <p>Hasta entonces el sistema compraba en dos mitades, una tras la ruptura y otra en el retroceso. Pasa a hacer una sola compra con el tamaño completo. También se probó a exigir una fuerza relativa mínima de 10; medido en cartera no aportaba y se retiró.</p>
+  </article>
+
+  <article class="entry"><span class="stamp">2 de diciembre de 2026</span>
+    <h3>Ajustes de la compra</h3>
+    <ul>
+      <li>Basta con 30 semanas de historia para poder comprar un valor.</li>
+      <li>El stop inicial va por debajo de la media de 30 semanas y del mínimo desde el que arrancó la subida.</li>
+      <li>La siguiente resistencia debe quedar al menos un 12 % más arriba.</li>
+      <li>Se quita el tope de distancia al nivel roto: si el stop queda lejos, simplemente se compra menos.</li>
+    </ul>
+  </article>
+
+  <article class="entry"><span class="stamp">26 de noviembre de 2026</span>
+    <h3>Versión 0: puesta en marcha</h3>
+    <p>Primera versión: clasificación en cuatro fases, compra tras ruptura confirmada por el doble de volumen, stop bajo la media, ventas parciales por debilidad y salida en Fase 4. La cuenta de prueba empieza a contar el 27 de noviembre.</p>
+  </article>
+
+  <h2>Ideas probadas y descartadas</h2>
+  <p>Publicar solo lo que funciona sería hacer trampa. Esto se probó y no mejoró el resultado de forma fiable:</p>
+  <ul>
+    <li>Comprar en varios tramos en lugar de una sola vez.</li>
+    <li>Filtrar las compras por contracción de la volatilidad, por cercanía al máximo del año o por un indicador de impulso.</li>
+    <li>Ordenar los candidatos con otros criterios distintos de la fuerza relativa.</li>
+    <li>Descartar las rupturas más débiles.</li>
+    <li>Subir o bajar el riesgo según las pérdidas recientes o la caída de la cuenta.</li>
+    <li>Salidas adicionales: por ruptura fallida, por falta de avance o por un indicador de sobrecompra.</li>
+    <li>Vender el índice en corto cuando el mercado entra en Fase 4: empeoró el resultado, de un 4,7 % a un 3,6 % al año.</li>
+    <li>Fondos de materias primas y bitcoin.</li>
+  </ul>
+  <div class="note">La mayoría de estas comparaciones se hicieron antes de corregir la lista de empresas de la prueba. Sirven para comparar unas variantes con otras, no como cifra de rentabilidad.</div>
+</main>
+
+<script src="site.js"></script>
+<script>$("l-log").href = REPO + "/commits/main";</script>
+</body>
+</html>
