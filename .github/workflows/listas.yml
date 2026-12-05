@@ -5,7 +5,7 @@ on:
     inputs:
       desde:
         description: "Primer año"
-        default: "2006"
+        default: "2008"
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Descargar la composición histórica de los índices de medianas y pequeñas
-        run: python -m tools.ishares_hist "${{ inputs.desde }}"
+        run: python -m tools.indices_hist "${{ inputs.desde }}"
       - name: Guardar
         run: |
           git config user.name "weinstein-bot"
