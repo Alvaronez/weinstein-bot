@@ -63,7 +63,33 @@ def holdings(ticker: str, pid: int, day: dt.date) -> tuple[set[str], str]:
     return set(), ""
 
 
+def probe():
+    """Prueba varias direcciones y enseña qué devuelve cada una."""
+    variants = [
+        "https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf/1467271812596.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund&asOfDate=20191231",
+        "https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf/1467271812596.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund",
+        "https://www.ishares.com/us/products/239774/x/latest-holdings.csv",
+        "https://www.ishares.com/us/products/239774/x/latest-holdings.csv?asOfDate=20191231",
+        "https://www.blackrock.com/us/financial-professionals/products/239774/x/latest-holdings.csv?asOfDate=20191231",
+        "https://www.blackrock.com/us/individual/products/239774/ishares-core-sp-smallcap-etf/1464253357814.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund&asOfDate=20191231",
+        "https://www.ishares.com/us/products/239763/x/latest-holdings.csv",
+    ]
+    for u in variants:
+        try:
+            r = requests.get(u, headers=UA, timeout=40)
+            lines = r.text.lstrip("\ufeff").splitlines()
+            head = next((i for i, ln in enumerate(lines) if ln.startswith("Ticker,")), None)
+            print(r.status_code, len(r.text), "| cabecera en línea", head, "|", repr(r.text[:160]), flush=True)
+            if head is not None:
+                print("   ", lines[head][:200]); print("   ", lines[head + 1][:200] if len(lines) > head + 1 else "")
+        except Exception as exc:
+            print("ERROR", exc)
+        print("   ", u)
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "probe":
+        return probe()
     first = int(sys.argv[1]) if len(sys.argv) > 1 else 2006
     days = quarter_ends(first)
     rows = []
