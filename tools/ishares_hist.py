@@ -64,27 +64,23 @@ def holdings(ticker: str, pid: int, day: dt.date) -> tuple[set[str], str]:
 
 
 def probe():
-    """Prueba varias direcciones y enseña qué devuelve cada una."""
-    variants = [
-        "https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf/1467271812596.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund&asOfDate=20191231",
-        "https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf/1467271812596.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund",
-        "https://www.ishares.com/us/products/239774/x/latest-holdings.csv",
-        "https://www.ishares.com/us/products/239774/x/latest-holdings.csv?asOfDate=20191231",
-        "https://www.blackrock.com/us/financial-professionals/products/239774/x/latest-holdings.csv?asOfDate=20191231",
-        "https://www.blackrock.com/us/individual/products/239774/ishares-core-sp-smallcap-etf/1464253357814.ajax?fileType=csv&fileName=IJR_holdings&dataType=fund&asOfDate=20191231",
-        "https://www.ishares.com/us/products/239763/x/latest-holdings.csv",
-    ]
-    for u in variants:
-        try:
-            r = requests.get(u, headers=UA, timeout=40)
+    """Busca en la página del fondo la dirección de descarga y prueba si admite fechas pasadas."""
+    import re
+    page = requests.get("https://www.ishares.com/us/products/239774/ishares-core-sp-smallcap-etf", headers=UA, timeout=60).text
+    links = sorted(set(re.findall(r'["\']([^"\']*\.ajax\?[^"\']*)["\']', page)))
+    print(len(page), "enlaces ajax:", len(links))
+    for ln in links[:40]:
+        print("  ", ln[:220])
+    print("asOfDate en la página:", sorted(set(re.findall(r'asOfDate[^"\'<> ]{0,40}', page)))[:20])
+    cands = [ln for ln in links if "fileType=csv" in ln and "oldings" in ln] or [ln for ln in links if "fileType=csv" in ln]
+    for ln in cands[:3]:
+        base = ("https://www.ishares.com" + ln.replace("&amp;", "&")) if ln.startswith("/") else ln.replace("&amp;", "&")
+        for extra in ("", "&asOfDate=20191231", "&asOfDate=20100630", "&asOfDate=20061229"):
+            r = requests.get(base + extra, headers=UA, timeout=60)
             lines = r.text.lstrip("\ufeff").splitlines()
-            head = next((i for i, ln in enumerate(lines) if ln.startswith("Ticker,")), None)
-            print(r.status_code, len(r.text), "| cabecera en línea", head, "|", repr(r.text[:160]), flush=True)
-            if head is not None:
-                print("   ", lines[head][:200]); print("   ", lines[head + 1][:200] if len(lines) > head + 1 else "")
-        except Exception as exc:
-            print("ERROR", exc)
-        print("   ", u)
+            head = next((i for i, x in enumerate(lines) if x.startswith("Ticker,")), None)
+            print(r.status_code, len(r.text), "cabecera", head, "|", repr(r.text[:110]), "| filas", len(lines) - (head or 0), flush=True)
+            print("     ", base + extra)
 
 
 def main():
