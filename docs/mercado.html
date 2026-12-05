@@ -54,7 +54,7 @@ const COLS = [
   { k: "c", h: "Último cierre", n: 1, f: r => num(r.c) },
   { k: "g", h: "Mercado", f: r => r.m === "EU" ? "Europa, solo aviso" : GRUPO[r.g] || "Estados Unidos" },
 ];
-let items = [], shown = 40, sort = { k: "s", dir: 1 }, why = {}, replays = new Set(), picked = null;
+let items = [], shown = 40, sort = { k: "s", dir: 1 }, why = {}, orden = {}, replays = new Set(), picked = null;
 
 function rows() {
   const q = $("q").value.trim().toUpperCase(), f = $("f").value, g = $("g").value;
@@ -82,7 +82,8 @@ function detail(r) {
     3: "La media de 30 semanas se ha aplanado tras una subida. El sistema no compra y, si lo tiene en cartera, vende la mitad.",
     4: "El precio está por debajo de una media que baja. El sistema no compra y, si lo tiene en cartera, lo vende entero.",
   }[r.f];
-  const motivo = why[r.s] ? `<p><b>Por qué no hay orden esta semana:</b> ${esc(why[r.s])}.</p>` : "";
+  const motivo = orden[r.s] ? `<p><b>Orden del sistema esta semana, en su cuenta de prueba:</b> ${esc(orden[r.s])}.</p>`
+    : why[r.s] ? `<p><b>Por qué no hay orden esta semana:</b> ${esc(why[r.s])}.</p>` : "";
   const rs = r.r > 0 ? "sube más que el S&P 500 en el último año" : "sube menos que el S&P 500 en el último año, y el sistema no compra valores así";
   $("detail").innerHTML = `<div class="note"><b>${esc(r.s)}</b> ${fase(r.f)} desde hace ${r.a} ${r.a === 1 ? "semana" : "semanas"}.
     ${nota} Cotiza un ${pct(r.d, 1).replace(/^[+−]/, "")} ${r.d >= 0 ? "por encima" : "por debajo"} de su media, y ${rs} (fuerza relativa ${pct(r.r, 1).replace(" %", "")}).
@@ -111,6 +112,7 @@ Promise.all([load("data.json"), load("fases.json"), fetch("replay/index.json").t
     $("lead").textContent = `En qué fase está el índice y cada valor que analiza el sistema, con el cierre semanal del ${fecha(a.date)}.`;
   }
   (a.rejected || []).forEach(r => why[r.symbol] = r.reason);
+  (a.week_orders || []).forEach(o => orden[o.symbol] = o.kind.toLowerCase());
   if (idx) Object.keys(idx).forEach(s => replays.add(s));
   if (!fases) return;
   window.fechaDatos = fases.date;
