@@ -99,6 +99,16 @@
   "trades": 0,
   "compound_pct": 0.0
  },
+ "IJH": {
+  "generated": "2026-12-05 18:15 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
+ },
+ "IJR": {
+  "generated": "2026-12-05 18:15 UTC",
+  "trades": 1,
+  "compound_pct": 2.9
+ },
  "INTC": {
   "generated": "2026-12-03 20:11 UTC",
   "trades": 1,
@@ -193,6 +203,11 @@
   "generated": "2026-12-03 20:11 UTC",
   "trades": 5,
   "compound_pct": -22.2
+ },
+ "SPY": {
+  "generated": "2026-12-05 18:15 UTC",
+  "trades": 0,
+  "compound_pct": 0.0
  },
  "TSLA": {
   "generated": "2026-12-03 20:11 UTC",
