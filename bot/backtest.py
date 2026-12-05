@@ -78,6 +78,8 @@ def buckets(trades: list[dict], field: str, ranges: list[tuple], none_label: str
 # Experimentos con nombre: cada variante cambia claves "sección.clave" de la configuración
 FUERZA = {"weak_mrs": 10, "weak_mult": 0.6, "strong_mrs": 25, "strong_mult": 1.5}
 
+TOPE8 = {"entry.max_risk": 0.08, "entry.max_risk_mode": "tope"}
+SIN_RED = {"weakness.stage3_reduce": 0.0, "weakness.rs_negative_reduce": 0.0}
 EXPERIMENTS = {
     "entrada": [
         ("cierre", {}),
@@ -104,6 +106,19 @@ EXPERIMENTS = {
     "v4solo": [("v4", {})],
     "largo": [("v3", {"entry.scale": "", "risk.strength": None}), ("v4", {})],
     "v4fix": [("v4", {}), ("v4_fix", {"entry.skip_weak_breakouts": True})],
+    # idea: stop a un 8 % como máximo y venta por objetivo (N veces el riesgo) en vez de por Fase 3 o debilidad
+    "objetivo_a": [
+        ("tope8_tp2", {**TOPE8, **SIN_RED, "exits.take_profit_r": 2}),
+        ("tope8_tp3", {**TOPE8, **SIN_RED, "exits.take_profit_r": 3}),
+        ("tope8_tp4", {**TOPE8, **SIN_RED, "exits.take_profit_r": 4}),
+        ("tope8_sin_tp", {**TOPE8, **SIN_RED}),
+    ],
+    "objetivo_b": [
+        ("filtro8_tp3", {"entry.max_risk": 0.08, "entry.max_risk_mode": "filtro", **SIN_RED, "exits.take_profit_r": 3}),
+        ("v4_tp3", {**SIN_RED, "exits.take_profit_r": 3}),
+        ("tope8_tp3_fijo", {**TOPE8, **SIN_RED, "exits.take_profit_r": 3, "stops.fixed": True, "weakness.stage4_exit": False}),
+        ("tope8_tp3_r05", {**TOPE8, **SIN_RED, "exits.take_profit_r": 3, "risk.risk_per_trade": 0.005}),
+    ],
     "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
         ("v3", {}),
         ("r15", {"risk.risk_per_trade": 0.015}),

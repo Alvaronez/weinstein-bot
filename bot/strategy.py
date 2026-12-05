@@ -158,6 +158,14 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     # R-S1 · stop siempre bajo la MM30 y bajo el pivote del que arrancó la subida
     pivot = origin_low(w, cfg["stops"]["swing_window"], bo["index"])
     stop = round_price(min(pivot, sma) * (1 - cfg["stops"]["buffer"]))
+    # SOLO PARA PRUEBAS · tope de distancia al stop: "tope" acerca el stop; "filtro" descarta la señal
+    if e.get("max_risk"):
+        ref = close * (1 + e["confirm_buffer"]) if ago == 0 else level * (1 + e["pullback_buffer"])
+        if e.get("max_risk_mode") == "filtro":
+            if (ref - stop) / ref > e["max_risk"]:
+                return None, f"stop a más de un {e['max_risk']:.0%} de la compra", True
+        else:
+            stop = max(stop, round_price(ref * (1 - e["max_risk"])))
 
     # R-E3 · dos compras posibles
     orders, notes = [], []
@@ -328,7 +336,7 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
     entry_date = pd.Timestamp(pos["entry_date"])
 
     # R-D5 · Fase 4: fuera
-    if stage == 4:
+    if stage == 4 and wk.get("stage4_exit", True):   # stage4_exit = False solo en pruebas
         return {"action": "exit", "fraction": 1.0, "stop": cur_stop, "flags": flags,
                 "reasons": ["Fase 4: cierre bajo la MM30 descendente"]}
 
@@ -423,6 +431,8 @@ def manage(w: pd.DataFrame, pos: dict, cfg: dict) -> dict:
         new_stop = round_price(candidate)
         if cur_stop is not None:
             reasons.append(f"stop subido de {cur_stop:.2f} a {new_stop:.2f}")
+    if st.get("fixed") and cur_stop is not None:   # solo pruebas: el stop no se mueve
+        new_stop = cur_stop
     if new_stop is None:  # sin referencia válida por debajo del precio
         new_stop = round_price(close * (1 - st["fallback_pct"]))
 

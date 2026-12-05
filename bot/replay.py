@@ -258,6 +258,13 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                     buys.append({"kind": "escalón", "limit": limit, "qty": qty, "stop": pos["stop"],
                                  "zone": pos["zone"], "sig": {}})
 
+        # SOLO PARA PRUEBAS · venta de toda la posición con una orden limitada al alcanzar N veces el riesgo inicial
+        tp_r = (cfg.get("exits") or {}).get("take_profit_r")
+        if tp_r and pos is not None and not any(k == "salida" for k, _, _ in sells):
+            e0 = pos["buys"][0][1]
+            if e0 > pos["init_stop"]:
+                lsells.append({"limit": round(e0 + tp_r * (e0 - pos["init_stop"]), 2), "qty": pos["qty"], "full": True})
+
         # ---------- la semana siguiente, día a día
         if t + 1 >= n:
             pending = [{"kind": b["kind"], "limit": b.get("limit", b.get("trigger")), "stop": b["stop"]} for b in buys]
@@ -331,6 +338,18 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             for ls in lsells:
                 if ls.get("done") or pos is None or r["high"] < ls["limit"]:
                     continue
+                if ls.get("full"):
+                    price = float(max(r["open"], ls["limit"]))
+                    ls["done"] = True
+                    pct = (price / pos["avg"] - 1) * 100
+                    pos["sells"].append((pos["qty"], price))
+                    pos["flows"].append([_d(day), -pos["qty"], round(price, 4)])
+                    pos["qty"] = 0
+                    log(day, "salida", f"Venta en el objetivo a {_num(price)} {cur} ({pct:+.1f} %)", price)
+                    close_trade(day, "Objetivo")
+                    for b_ in buys:
+                        b_["done"] = True
+                    break
                 qty = min(ls["qty"], pos["qty"] - 1)
                 if qty < 1:
                     continue
