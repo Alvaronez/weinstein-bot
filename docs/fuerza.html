@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: rotación por fuerza, el segundo sistema</title>
+<meta name="description" content="El segundo sistema del proyecto: tiene en cartera las acciones más fuertes del S&P 500 mientras el mercado acompañe. Cartera simulada, reglas públicas y resultados a la vista.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+  <h1>Rotación por fuerza</h1>
+  <p class="lead">El segundo sistema del proyecto. Tiene en cartera las acciones más fuertes del S&amp;P 500 mientras el mercado acompañe, y las cambia cuando pierden fuerza.</p>
+  <div class="note" id="what">
+    <b>Es una cartera simulada.</b> Aquí no hay bróker ni dinero, ni real ni de prueba: el programa apunta cada compra y cada venta al precio de apertura de la sesión siguiente, con un coste del 0,05 %.
+    <span id="since"></span> Funciona en paralelo con el primer sistema para compararlos con el mismo mercado.
+  </div>
+  <div id="banner"></div>
+
+  <section class="week" aria-labelledby="week-h">
+    <span class="stamp" id="week-date">—</span>
+    <h2 id="week-h" style="position:absolute;left:-9999px">Lo que decide esta semana</h2>
+    <div id="week-text"><p>Cargando…</p></div>
+    <div class="links">
+      <a href="#ordenes">Ver las órdenes y su motivo</a>
+      <a href="#reglas">Las reglas</a>
+      <a href="#simulacion">Qué dio en simulación</a>
+    </div>
+  </section>
+  <p class="sub" id="status" style="margin:-6px 0 18px"></p>
+
+  <section class="kpis" id="kpis" aria-label="Cifras de la cartera simulada"></section>
+
+  <section class="card">
+    <h2>La cartera simulada frente al S&amp;P 500</h2>
+    <div class="sub" id="chart-sub"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Rotación por fuerza</span><span><i style="background:var(--spy)"></i>S&amp;P 500 (fondo SPY, con dividendos)</span></div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <div class="cols" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Filtro de mercado</h2>
+      <div id="filter"></div>
+      <div class="scroll" id="filter-table"></div>
+    </section>
+    <section class="card" id="ordenes">
+      <h2>Órdenes para la próxima apertura</h2>
+      <div class="sub" id="orders-sub"></div>
+      <div class="scroll" id="orders"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Cartera</h2>
+    <div class="sub">Velas semanales con la media de 30 semanas. Este sistema no usa stops: vende cuando el valor sale del tercio más fuerte.</div>
+    <div id="positions"></div>
+  </section>
+
+  <section class="card">
+    <h2>Clasificación por fuerza</h2>
+    <div class="sub" id="rank-sub"></div>
+    <div class="scroll" id="ranking"></div>
+    <p class="sub" style="margin:10px 0 0">Es el resultado de una fórmula aplicada a todos los valores por igual. Describe lo que hace el sistema en su cartera simulada: no es una recomendación de comprar ni de vender.</p>
+  </section>
+
+  <div class="cols" style="margin-bottom:16px">
+    <section class="card"><h2>Operaciones cerradas</h2><div class="sub">Todas, ganen o pierdan. La más reciente, arriba.</div><div class="scroll" id="trades"></div></section>
+    <section class="card"><h2>Últimas ejecuciones</h2><div class="sub">Compras, ventas y recortes apuntados en la simulación.</div><div class="scroll" id="fills"></div></section>
+  </div>
+
+  <section class="card" id="reglas">
+    <h2>Las reglas</h2>
+    <ol style="margin:8px 0 0;padding-left:22px;max-width:80ch">
+      <li><b>Medir la fuerza.</b> Cada fin de semana, cuánto ha subido cada acción del S&amp;P 500 en las últimas 26 semanas, sin contar las 4 más recientes.</li>
+      <li><b>Ordenar.</b> De la más fuerte a la más débil.</li>
+      <li><b>Mirar el mercado.</b> Si el índice está por debajo de su media de 40 semanas, no se compra. Para volver a comprar tiene que superarla en un 2 %.</li>
+      <li><b>Comprar.</b> Hasta 20 valores, un 5 % de la cartera cada uno, de entre el 10 % más fuerte y que coticen sobre su media de 30 semanas.</li>
+      <li><b>Vender.</b> Toda la posición cuando el valor sale del tercio más fuerte de la lista.</li>
+      <li><b>Recortar.</b> Si una posición pasa del 9,4 % de la cartera, se deja en el 7,5 %.</li>
+    </ol>
+    <p style="max-width:80ch">No hay stops ni objetivos de beneficio, no se usa dinero prestado y lo ganado se reinvierte. Las decisiones no las toma una inteligencia artificial: son estas reglas, siempre las mismas. <a id="l-spec" href="#">Ver la especificación</a></p>
+  </section>
+
+  <section class="card" id="simulacion">
+    <h2>Qué dio en simulación, y con qué reservas</h2>
+    <div class="sub">Prueba con las empresas que estaban en el S&amp;P 500 en cada momento, de 2000 a 2026. No es lo que ha ganado nadie.</div>
+    <div class="scroll"><table style="max-width:720px;margin-top:8px">
+      <thead><tr><th>De 2000 a 2026</th><th class="n">Rentabilidad por año</th><th class="n">Mayor caída</th></tr></thead>
+      <tbody>
+        <tr><td>Rotación por fuerza</td><td class="n">+16,5 %</td><td class="n">−39,5 %</td></tr>
+        <tr><td>Todas las acciones disponibles, a partes iguales</td><td class="n">+11,6 %</td><td class="n">−57 %</td></tr>
+        <tr><td>S&amp;P 500</td><td class="n">+8,0 %</td><td class="n">−55 %</td></tr>
+        <tr><td>Primer sistema (rupturas)</td><td class="n">+4,5 %</td><td class="n">−26 %</td></tr>
+      </tbody>
+    </table></div>
+    <ul style="max-width:80ch;padding-left:22px">
+      <li><b>Las cifras están infladas.</b> A los datos les faltan muchas empresas desaparecidas: en 2000 solo hay precios de la mitad del índice. La comparación justa es con «todas a partes iguales», no con el S&amp;P 500.</li>
+      <li><b>No es un sistema tranquilo.</b> En la simulación tuvo nueve caídas de más del 20 %. La mayor, del 39,5 %, duró siete semanas de 2026, con el índice casi plano.</li>
+      <li><b>Devuelve beneficios.</b> Una de cada cuatro operaciones perdedoras llegó a ir ganando más de un 10 % antes de cerrarse en pérdida.</li>
+      <li><b>Se diseñó mirando estos mismos datos.</b> Parte de la ventaja puede ser ajuste al pasado. Por eso se pone a prueba aquí, en vivo, antes de sacar conclusiones.</li>
+    </ul>
+    <p><a id="l-report" href="#">Informe completo de la investigación</a></p>
+  </section>
+
+  <section class="card" id="semanas" hidden>
+    <h2>Semanas anteriores</h2>
+    <div id="weeks"></div>
+  </section>
+</main>
+
+<script src="site.js"></script>
+<script>
+$("l-spec").href = REPO + "/blob/main/specs/requirements.md";
+$("l-report").href = REPO + "/blob/main/backtest/rotacion.md";
+const KIND = { compra: "Compra", venta: "Venta", recorte: "Recorte" };
+
+function plate(el, p) {
+  const div = document.createElement("div");
+  div.className = "plate";
+  div.innerHTML = `<h3>${esc(p.symbol)}</h3><p><span class="${sign(p.pnl_pct)}">${pct(p.pnl_pct, 1)}</span> desde el ${fechaCorta(p.since)},
+    ${num(p.weight_pct, 1)} % de la cartera` + (p.rank ? `, puesto ${p.rank} por fuerza` : "") + `</p><div class="chart"></div>`;
+  el.append(div);
+  fetch("velas2/" + encodeURIComponent(p.symbol) + ".json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(v => {
+    const box = div.querySelector(".chart");
+    if (!v) { box.innerHTML = '<div class="empty">Sin gráfico todavía.</div>'; return; }
+    candleChart(box, v, { h: 250, w: 430, label: "Velas semanales de " + p.symbol });
+  });
+}
+
+fetch("fuerza.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+  if (!d) {
+    $("banner").innerHTML = '<div class="banner">El sistema todavía no se ha ejecutado por primera vez. En cuanto lo haga, aquí aparecerán su cartera y sus órdenes.</div>';
+    $("week-text").innerHTML = "<p>Aún sin datos.</p>";
+    return;
+  }
+  const s = d.summary, mk = d.market || {}, P = d.params;
+  $("since").textContent = `Empezó el ${fecha(d.start)} con ${num(P.capital, 0)} $ ficticios, todo en liquidez.`;
+  $("week-date").textContent = d.week ? "Decidido con el cierre del " + fecha(d.week) : "—";
+  $("week-text").innerHTML = d.text.length ? `<p>${esc(d.text[1])}</p><p>${esc(d.text[0])}</p><p>${esc(d.text[2])}</p>` : "<p>Aún sin decisiones.</p>";
+  $("status").innerHTML = `Última actualización: ${esc(d.updated)}. <a href="${REPO}/actions">Registro de ejecuciones</a>`;
+
+  const items = [
+    ["Rentabilidad desde el inicio", pct(s.return_pct), sign(s.return_pct), `desde el ${fecha(d.start)}`],
+    ["S&P 500 en el mismo periodo", pct(s.spy_return_pct), sign(s.spy_return_pct), "fondo SPY, con dividendos"],
+    ["Patrimonio simulado", num(s.equity, 0) + " $", "", "dinero ficticio"],
+    ["Liquidez", num(s.cash_pct, 0) + " %", "", `${s.positions} ${s.positions === 1 ? "posición" : "posiciones"} de ${P.positions} posibles`],
+  ];
+  $("kpis").innerHTML = items.map(([l, v, c, n]) =>
+    `<div class="kpi"><div class="label">${l}</div><div class="value ${c}">${v}</div><div class="note2">${n}</div></div>`).join("");
+
+  $("chart-sub").textContent = `Base 100 el ${fecha(d.start)}.`;
+  lineChart("chart", d.curve, "Rotación");
+
+  if (mk.sma) {
+    $("filter").innerHTML = `<p style="margin:6px 0 10px"><span class="phase ${mk.risk_on ? "f2" : "f4"}">${mk.risk_on ? "Abierto" : "Cerrado"}</span>
+      ${mk.risk_on ? "El sistema puede comprar." : "El sistema no compra. Las posiciones abiertas siguen su regla de venta."}</p>`;
+    table("filter-table", [{ h: "Dato", f: r => r[0] }, { h: "Valor", n: 1, f: r => r[1] }], [
+      ["Último cierre semanal del S&P 500 (SPY)", num(mk.close)],
+      [`Media de ${P.regime_ma} semanas`, num(mk.sma)],
+      ["Distancia a la media", pct(mk.dist_pct, 1)],
+      [mk.risk_on ? "Se cierra si el cierre semanal baja de" : "Se abre si el cierre semanal supera", num(mk.risk_on ? mk.closes_below : mk.opens_above)],
+    ], "");
+    $("filter-table").insertAdjacentHTML("beforeend", '<p class="sub" style="margin:8px 0 0">Precios ajustados por dividendos, por eso pueden diferir unos céntimos de la cotización.</p>');
+  } else $("filter").innerHTML = '<div class="empty">Sin datos todavía.</div>';
+
+  $("orders-sub").textContent = d.week ? `Decididas con el cierre del ${fecha(d.week)}. En la simulación se ejecutan en la primera apertura posterior.` : "";
+  table("orders", [
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Orden", f: r => esc(r.kind) },
+    { h: "Motivo", f: r => esc(r.reason) },
+  ], d.orders, mk.risk_on === false && !s.positions
+    ? "Ninguna. La cartera está en liquidez y el filtro de mercado está cerrado: no se compra hasta que se abra."
+    : "Ninguna esta semana.");
+
+  if (!d.positions.length) $("positions").innerHTML = '<div class="empty">Sin posiciones. La cartera está en liquidez.</div>';
+  else {
+    $("positions").innerHTML = '<div class="plates" id="pos-plates"></div><div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span><span>▲ compra</span><span>▼ venta o recorte</span></div>';
+    d.positions.forEach(p => plate($("pos-plates"), p));
+  }
+
+  const top = Math.max(1, Math.floor(s.ranked * P.buy_pct)), rows = d.ranking.filter(r => r.rank <= top);
+  $("rank-sub").textContent = s.ranked
+    ? `Los ${rows.length} valores más fuertes de ${s.ranked} clasificados, con el cierre del ${fecha(d.week)}. De este tramo, el ${num(P.buy_pct * 100, 0)} % de la lista, salen las compras.`
+    : "";
+  table("ranking", [
+    { h: "Puesto", n: 1, f: r => r.rank },
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: `Subida en ${P.look} semanas`, n: 1, cls: r => sign(r.score), f: r => pct(r.score, 1) },
+    { h: `Sobre su media de ${P.trend} semanas`, f: r => r.above ? `Sí (${pct(r.over_sma_pct, 1)})` : `No (${pct(r.over_sma_pct, 1)}): no se compra` },
+    { h: "En cartera", f: r => r.held ? "Sí" : "" },
+  ], rows, "La clasificación aparecerá tras la primera decisión.");
+
+  table("trades", [
+    { h: "Venta", f: r => fechaCorta(r.exit_date) },
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Compra", f: r => fechaCorta(r.entry_date) },
+    { h: "Resultado", n: 1, cls: r => sign(r.result_pct), f: r => pct(r.result_pct, 1) },
+  ], d.trades, "Todavía no se ha cerrado ninguna operación.");
+  table("fills", [
+    { h: "Fecha", f: r => fechaCorta(r.date) },
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Operación", f: r => KIND[r.kind] || r.kind },
+    { h: "Títulos", n: 1, f: r => num(r.qty, 2) },
+    { h: "Precio", n: 1, f: r => num(r.price) + " $" },
+  ], d.fills, "Todavía no hay ejecuciones.");
+
+  const old = (d.weeks || []).slice(1);
+  if (old.length) {
+    $("semanas").hidden = false;
+    $("weeks").innerHTML = old.map(w => `<article class="entry"><span class="stamp">${fecha(w.date)}</span>
+      <p><b>${esc(w.text[1])}</b> ${esc(w.text[0])} ${esc(w.text[2])}</p>` +
+      (w.orders.length ? `<details><summary>${w.orders.length === 1 ? "Ver la orden y su motivo" : `Ver las ${w.orders.length} órdenes y su motivo`}</summary><div class="scroll"><table><tbody>` +
+        w.orders.map(o => `<tr><td class="sym">${esc(o.symbol)}</td><td>${esc(o.kind)}</td><td>${esc(o.reason)}</td></tr>`).join("") + "</tbody></table></div></details>" : "") +
+      "</article>").join("");
+  }
+});
+</script>
+</body>
+</html>

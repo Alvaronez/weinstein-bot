@@ -17,6 +17,7 @@ Cada tarea cita los requisitos que cubre y el test que la verifica.
 | T11 | Informe: rentabilidad y alfa | R-W1, R-W2 | `test_report.py` | ✅ |
 | T12 | Panel web | R-W3…R-W6 | revisión visual con datos de ejemplo | ✅ |
 | T12b | Web por secciones: semana, mercado, historial, contenidos y avisos | R-W7…R-W12 | `test_web.py` y revisión visual (escritorio y móvil) | ✅ |
+| T12c | Segundo sistema: rotación por fuerza con cartera simulada y su página | R-M1…R-M8 | `test_fuerza.py` y revisión visual | ✅ |
 | T13 | Workflows de GitHub Actions | R-X, R-W6 | primera ejecución manual | ⏳ pendiente del usuario |
 | T14 | Prueba de extremo a extremo contra Alpaca paper | todos | `--dry-run` y luego ejecución real | ⏳ pendiente del usuario |
 | T15 | Completar `universe/stoxx600.csv` | R-U3 | — | ⏳ lista semilla incluida |

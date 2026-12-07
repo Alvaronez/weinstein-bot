@@ -25,6 +25,7 @@
 | `bot/broker.py` | Cliente REST de Alpaca y bróker simulado para tests | R-X3 |
 | `bot/executor.py` | Traduce decisiones en órdenes; ciclo semanal y guardián | R-E7, R-S2, R-S5, R-D6, R-X |
 | `bot/report.py` | Rentabilidad, alfa, `docs/data.json` | R-W |
+| `bot/fuerza.py`, `bot/run_fuerza.py` | Segundo sistema: clasificación por fuerza, filtro de mercado y cartera simulada (`state/fuerza.json`, `docs/fuerza.json`, `docs/velas2/`) | R-M |
 | `bot/web.py` | Resumen semanal, RSS, fases, velas y operaciones cerradas (`docs/*.json`, `docs/feed.xml`) | R-W7…R-W9 |
 | `docs/*.html`, `site.css`, `site.js` | Web estática por secciones | R-W |
 

@@ -27,7 +27,7 @@ function table(el, cols, rows, empty) {
 }
 
 /* Cabecera y pie, iguales en todas las páginas. */
-const NAV = [["index.html", "Esta semana"], ["mercado.html", "Mercado"], ["historial.html", "Historial"],
+const NAV = [["index.html", "Esta semana"], ["fuerza.html", "Rotación por fuerza"], ["mercado.html", "Mercado"], ["historial.html", "Historial"],
   ["como-funciona.html", "Cómo funciona"], ["resultados.html", "Resultados y límites"], ["aprende.html", "Aprende"]];
 (function chrome() {
   const here = (location.pathname.split("/").pop() || "index.html");
@@ -70,7 +70,7 @@ function placeTip(tip, box, svg, cx, W) {
 }
 
 /* Dos líneas en base 100: el bot y el índice. */
-function lineChart(box, curve) {
+function lineChart(box, curve, name = "Bot") {
   box = typeof box === "string" ? $(box) : box;
   const W = fitW(box, 1040), narrow = W < 560, H = narrow ? 250 : 340, m = { t: 14, r: narrow ? 10 : 70, b: 28, l: narrow ? 36 : 44 };
   const pts = curve.filter(p => p.bot != null);
@@ -98,7 +98,7 @@ function lineChart(box, curve) {
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del bot y del S&P 500 en base 100">${g}
       <polyline points="${path("spy")}" fill="none" stroke="var(--spy)" stroke-width="2" stroke-linejoin="round"/>
       <polyline points="${path("bot")}" fill="none" stroke="var(--bot)" stroke-width="2" stroke-linejoin="round"/>
-      ${lab("bot", "Bot")}${lab("spy", "S&P")}
+      ${lab("bot", name)}${lab("spy", "S&P")}
       <line class="cross" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" visibility="hidden"/>
       <circle class="d-spy" r="4" fill="var(--spy)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
       <circle class="d-bot" r="4" fill="var(--bot)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
@@ -114,7 +114,7 @@ function lineChart(box, curve) {
     if (p.spy == null) q(".d-spy").setAttribute("visibility", "hidden");
     else { q(".d-spy").setAttribute("cx", cx); q(".d-spy").setAttribute("cy", y(p.spy)); }
     tip.innerHTML = `<div style="color:var(--ink2)">${fechaCorta(p.d)}</div>
-      <div><i style="background:var(--bot)"></i>Bot <b>${num(p.bot, 1)}</b></div>
+      <div><i style="background:var(--bot)"></i>${name} <b>${num(p.bot, 1)}</b></div>
       <div><i style="background:var(--spy)"></i>S&amp;P 500 <b>${num(p.spy, 1)}</b></div>
       <div style="color:var(--ink2)">Diferencia ${p.spy == null ? "—" : pct(p.bot - p.spy, 1).replace(" %", " pt")}</div>`;
     placeTip(tip, box, svg, cx, W);

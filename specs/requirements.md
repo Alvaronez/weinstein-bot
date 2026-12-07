@@ -108,6 +108,20 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
 - **R-W11** La web DEBE incluir, en lenguaje llano: cómo funciona (todas las reglas), resultados y límites (la prueba con la composición histórica del índice y lo que no se sabe), el registro de cambios de reglas con las ideas descartadas, una introducción al método y una página con la identidad del autor, sus conflictos de interés, las fuentes, la frecuencia de actualización y los riesgos.
 - **R-W12** La web NO DEBE prometer rentabilidades, destacar solo las mejores operaciones, meter prisa ni ofrecer ningún canal de consejo personal. Los datos de ejemplo (`?demo`) DEBEN ir rotulados como inventados y NO DEBEN mostrar un resultado mejor que el del índice.
 
+## R-M · Segundo sistema: rotación por fuerza
+
+Sistema independiente del anterior, en paralelo, para compararlos en vivo. Reglas fijadas tras la investigación del
+5 de diciembre de 2026 (`backtest/rotacion.md`). No comparte estado, órdenes ni cuenta con el primero.
+
+- **R-M1** El universo son los miembros actuales del S&P 500. El sistema NO DEBE usar bróker ni claves: lleva una **cartera simulada** de 100.000 $ ficticios que arranca en liquidez el día de la primera ejecución.
+- **R-M2** Cada fin de semana DEBE ordenar los valores por su **fuerza**: la subida del cierre semanal ajustado en 26 semanas, sin contar las 4 más recientes. Se excluyen los valores sin historia suficiente o con saltos semanales de más del 80 % en el último año.
+- **R-M3** **Filtro de mercado:** con banda del 2 % sobre la media de 40 semanas del S&P 500 (SPY). Se abre cuando el cierre semanal supera la media en un 2 % y se cierra cuando cae un 2 % por debajo. Con el filtro cerrado NO DEBE comprar; las posiciones abiertas siguen su regla de venta.
+- **R-M4** **Compra:** hasta 20 valores, un 5 % del patrimonio cada uno, de entre el 10 % más fuerte de la lista y que coticen sobre su media de 30 semanas, por orden de fuerza y sin gastar más liquidez de la disponible.
+- **R-M5** **Venta:** toda la posición cuando el valor sale del tercio más fuerte o deja de estar en la lista. **Recorte:** si una posición pesa más del 9,4 % de la cartera, se vende lo necesario para dejarla en el 7,5 %. No hay stops ni objetivos de beneficio.
+- **R-M6** Las órdenes DEBEN ejecutarse, en la simulación, al **precio de apertura de la primera sesión posterior** a la decisión, primero las ventas, con un coste del 0,05 % por operación. Los dividendos de las posiciones se abonan en liquidez y los splits ajustan el número de títulos.
+- **R-M7** El proceso DEBE poder lanzarse cualquier día y repetirse sin efecto: cada orden se ejecuta una sola vez y cada semana se decide una sola vez. Un fallo suyo NO DEBE afectar al primer sistema.
+- **R-M8** La web DEBE mostrar, en una página propia: el resumen de la semana, el estado del filtro, las órdenes con su motivo, la cartera con velas semanales, la clasificación del tramo de compra, la curva frente al S&P 500 con dividendos, las operaciones cerradas, las reglas y el resultado de la simulación con sus reservas. DEBE dejar claro que es una cartera simulada y cumplir R-W12.
+
 ## Fuera de alcance
 
 Cortos, opciones, intradía, ejecución en Europa, optimización de parámetros y backtesting (se propone como siguiente iteración).

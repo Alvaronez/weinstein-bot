@@ -96,3 +96,18 @@ alpaca:
 
 web:
   url: https://alvaronez.github.io/weinstein-bot/   # dirección pública, para los enlaces de la fuente RSS
+
+# Segundo sistema: rotación por fuerza (R-M). Cartera simulada, sin bróker; no comparte nada con el primero.
+fuerza:
+  capital: 100000        # dinero ficticio de partida
+  positions: 20          # número máximo de valores
+  look: 26               # semanas de subida que se miden
+  skip: 4                # semanas más recientes que no cuentan
+  trend: 30              # el valor debe cotizar sobre esta media semanal para comprarse
+  buy_pct: 0.10          # solo se compra entre el 10 % más fuerte
+  exit_pct: 0.33         # se vende al salir del tercio más fuerte
+  regime_ma: 40          # media semanal del S&P 500 para el filtro de mercado
+  regime_band: 0.02      # banda alrededor de esa media
+  cap: 0.075             # peso al que se recorta una posición…
+  trim_over: 1.25        # …cuando pasa de cap × trim_over (9,4 %)
+  cost: 0.0005           # coste por operación en la simulación
