@@ -50,7 +50,7 @@ Por periodos (rotación / todos a partes iguales / SPY): 2000–2010 13,9 / 7,9 
 - **Sesgo de supervivencia.** Faltan los precios de muchas empresas desaparecidas: en 2000 solo hay datos del 47 % de
   los miembros; hoy, de casi todos. Por eso la vara justa no es el SPY sino «todos a partes iguales», que con estos
   mismos datos da 11,6 %. La ventaja medida frente a esa vara es de 2 a 5 puntos al año.
-- **No es un sistema defensivo.** Nueve caídas de más del 20 %; la mayor, −39 % entre junio y noviembre de 2026,
+- **No es un sistema defensivo.** Nueve caídas de más del 20 %; la mayor, −39 % entre octubre y noviembre de 2026,
   con el índice casi plano, por concentración en un mismo tipo de empresas. En 2020, −35 %.
 - **Hubo años perdiendo frente al índice** (8 de 27) y un periodo entero, 2010–2016, por debajo de tener todo.
 - **Se probaron decenas de variantes** sobre los mismos datos. El diseño se eligió por mesetas y por coincidir en los
