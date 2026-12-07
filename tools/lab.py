@@ -222,8 +222,11 @@ def simulate(d: Data, *, n=20, look=52, skip=4, rank="ret", trend=30, buy_pct=0.
                 money -= value * (1 + cost)
                 bought += value / eq
     years = (len(curve) - 1) / 52.1775
+    eq = curve[-1][1]
+    held = sorted(({"symbol": d.tickers[i], "since": p["date"], "weight": p["sh"] * last[i] / eq * 100,
+                    "result_pct": (last[i] / p["px"] - 1) * 100} for i, p in pos.items()), key=lambda x: -x["weight"])
     return {"curve": curve, "trades": trades, "turnover": bought / years, "invested": float(np.mean(invested)),
-            "open": len(pos)}
+            "open": len(pos), "positions": held, "risk_on": risk_on, "cash": money / eq * 100}
 
 
 def metrics(curve, a=None, z=None) -> dict:
