@@ -183,13 +183,18 @@ fetch("fuerza.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() =>
   $("rank-sub").textContent = s.ranked
     ? `Los ${rows.length} valores más fuertes de ${s.ranked} clasificados, con el cierre del ${fecha(d.week)}. De este tramo, el ${num(P.buy_pct * 100, 0)} % de la lista, salen las compras.`
     : "";
-  table("ranking", [
+  const RCOLS = [
     { h: "Puesto", n: 1, f: r => r.rank },
     { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
     { h: `Subida en ${P.look} semanas`, n: 1, cls: r => sign(r.score), f: r => pct(r.score, 1) },
     { h: `Sobre su media de ${P.trend} semanas`, f: r => r.above ? `Sí (${pct(r.over_sma_pct, 1)})` : `No (${pct(r.over_sma_pct, 1)}): no se compra` },
     { h: "En cartera", f: r => r.held ? "Sí" : "" },
-  ], rows, "La clasificación aparecerá tras la primera decisión.");
+  ];
+  table("ranking", RCOLS, rows.slice(0, 20), "La clasificación aparecerá tras la primera decisión.");
+  if (rows.length > 20) {
+    $("ranking").insertAdjacentHTML("beforeend", `<details><summary>Ver los puestos 21 a ${rows.length}</summary><div id="ranking-rest"></div></details>`);
+    table("ranking-rest", RCOLS, rows.slice(20), "");
+  }
 
   table("trades", [
     { h: "Venta", f: r => fechaCorta(r.exit_date) },
