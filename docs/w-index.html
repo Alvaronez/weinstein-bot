@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrAInstein: sistema de referencia (rupturas)</title>
+<meta name="description" content="Un sistema de inversión con reglas públicas que decide cada fin de semana, con el mercado cerrado. Cuenta de prueba, resultados a la vista, también los malos.">
+<link rel="alternate" type="application/rss+xml" title="BrAInstein: resumen semanal" href="feed.xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+  <div class="note"><b>Sistema de referencia.</b> Este es el primer sistema del proyecto, basado en rupturas. Sigue funcionando en su cuenta de prueba para poder compararlo más adelante, pero la web ya no lo publica: el sistema que se muestra es la <a href="index.html">rotación por fuerza</a>.</div>
+  <div id="banner"></div>
+
+  <section class="week" aria-labelledby="week-h">
+    <span class="stamp" id="week-date">—</span>
+    <h1 id="week-h" style="position:absolute;left:-9999px">Lo que decide BrAInstein esta semana</h1>
+    <div id="week-text"><p>Cargando el parte de la semana…</p></div>
+    <div class="links">
+      <a href="#ordenes">Ver las órdenes y su motivo</a>
+      <a href="w-historial.html">Semanas anteriores</a>
+    </div>
+  </section>
+  <p class="sub" id="status" style="margin:-6px 0 18px"></p>
+
+  <section class="kpis" id="kpis" aria-label="Cifras de la cuenta de prueba"></section>
+
+  <section class="card">
+    <h2>El bot frente al S&amp;P 500</h2>
+    <div class="sub" id="chart-sub"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Bot</span><span><i style="background:var(--spy)"></i>S&amp;P 500 (fondo SPY, con dividendos)</span></div>
+    <div class="chart" id="chart"></div>
+    <details><summary>Ver los datos en tabla</summary><div class="scroll" id="curve-table"></div></details>
+    <p class="sub" style="margin:10px 0 0">En la prueba histórica de 2000 a 2026 el sistema ganó menos que el índice y cayó la mitad.</p>
+  </section>
+
+  <div class="cols" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Estado del mercado</h2>
+      <div id="market-phase" class="sub">—</div>
+      <div id="market-bars"></div>
+    </section>
+    <section class="card" id="ordenes">
+      <h2>Órdenes nuevas de la semana</h2>
+      <div class="sub" id="market"></div>
+      <div class="scroll" id="orders"></div>
+      <details id="order-charts-wrap" hidden><summary>Ver el gráfico de cada valor</summary><div class="plates" id="order-charts"></div></details>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Posiciones abiertas</h2>
+    <div class="sub">Todas se revisan cada fin de semana, haya señal o no. Velas semanales.</div>
+    <div id="positions"></div>
+  </section>
+
+  <div class="cols">
+    <section class="card"><h2>Señales en Europa</h2><div class="sub">Valores del STOXX 600. Solo aviso: la cuenta no opera en bolsas europeas.</div><div class="scroll" id="europe"></div></section>
+    <section class="card"><h2>Últimas ejecuciones</h2><div class="sub">Compras y ventas ya hechas en la cuenta. <a href="w-historial.html">Historial completo</a></div><div class="scroll" id="trades"></div></section>
+  </div>
+</main>
+
+<script src="site.js"></script>
+<script>
+function kpis(s, cash) {
+  const items = [
+    ["Rentabilidad desde el inicio", pct(s.return_pct), sign(s.return_pct), `desde el ${fecha(s.start_date)}`],
+    ["S&P 500 en el mismo periodo", pct(s.spy_return_pct), sign(s.spy_return_pct), "fondo SPY, con dividendos"],
+    ["Diferencia con el índice", pct(s.alpha_pct).replace(" %", " pt"), sign(s.alpha_pct), s.weeks < 26 ? `solo ${s.weeks} semanas: aún no dice nada` : `en ${s.weeks} semanas`],
+    ["Patrimonio de la cuenta", num(s.equity, 0) + " $", "", `dinero ficticio; ${num(cash, 0)} $ sin invertir`],
+  ];
+  $("kpis").innerHTML = items.map(([l, v, c, n]) =>
+    `<div class="kpi"><div class="label">${l}</div><div class="value ${c}">${v}</div><div class="note2">${n}</div></div>`).join("");
+}
+
+function weekEntry(week, a, d) {
+  if (!week && a.date) {       // todavía no hay archivo de semanas: se resume con lo que hay
+    const n = (a.week_orders || []).length, st = (a.market || {}).stage;
+    week = { date: a.date, text: [
+      st ? `El S&P 500 está en Fase ${st}.` : "",
+      n ? `Hay ${n} ${n === 1 ? "orden nueva" : "órdenes nuevas"} esta semana.` : "No hay órdenes nuevas: no se compra, no se vende y no se mueve ningún stop.",
+      `La cartera tiene ${d.positions.length} ${d.positions.length === 1 ? "posición" : "posiciones"}. Se analizaron ${a.universe_size || 0} valores.`] };
+  }
+  if (!week) { $("week-text").innerHTML = "<p>Aún no se ha ejecutado ningún ciclo semanal.</p>"; return; }
+  $("week-date").textContent = "Decidido el " + fecha(week.date) + ", con el mercado cerrado";
+  $("week-text").innerHTML = `<p>${esc(week.text[1])}</p><p>${esc(week.text[0])}</p><p>${esc(week.text[2])}</p>`;
+}
+
+function status(d, a) {
+  const today = new Date(), dow = today.getUTCDay();
+  const sat = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - ((dow + 1) % 7)));
+  const done = a.date && day(a.date) >= sat - 12 * 3600e3, weekend = dow === 6 || dow === 0;
+  const state = !a.date ? "Aún sin ciclos semanales." : done ? "Sistema al día."
+    : weekend ? "El ciclo de este fin de semana todavía no se ha ejecutado." : "El ciclo semanal va con retraso.";
+  $("status").innerHTML = (DEMO ? "" : `<b>${state}</b> `) +
+    `Último ciclo semanal: ${a.date ? fecha(a.date) : "—"}. Último control diario de stops: ${esc(d.updated)}. ` +
+    `<a href="${REPO}/actions">Registro de ejecuciones</a>`;
+}
+
+function plate(el, p, title, meta, text) {
+  const div = document.createElement("div");
+  div.className = "plate";
+  div.innerHTML = `<h3>${esc(title)}</h3><p>${meta}</p><div class="chart"></div>${text ? `<p style="margin-top:8px;color:var(--ink)">${esc(text)}</p>` : ""}`;
+  el.append(div);
+  load("velas/" + encodeURIComponent(p.symbol) + ".json").then(v => {
+    const box = div.querySelector(".chart");
+    if (!v) { box.innerHTML = '<div class="empty">El gráfico aparecerá tras el próximo ciclo semanal.</div>'; return; }
+    if (p.stop != null) v.stop = p.stop;
+    candleChart(box, v, { h: 250, w: 430, label: "Velas semanales de " + p.symbol });
+  });
+}
+
+Promise.all([load("data.json"), load("semanas.json"), load("fases.json")]).then(([d, weeks, fases]) => {
+  if (!d) { $("banner").innerHTML = '<div class="banner">No se pudieron cargar los datos del bot. Prueba a recargar la página.</div>'; return; }
+  const a = d.analysis || {}, s = d.summary, mk = a.market || {};
+  demoBanner("banner", d.positions.length || (a.week_orders || []).length);
+  weekEntry(weeks && weeks[0], a, d);
+  status(d, a);
+  kpis(s, d.cash);
+  $("chart-sub").textContent = `Base 100 el ${fecha(s.start_date)}. Cuenta de prueba.`;
+  lineChart("chart", d.curve);
+  table("curve-table", [{ h: "Fecha", f: r => r.d }, { h: "Bot", n: 1, f: r => num(r.bot) }, { h: "S&P 500", n: 1, f: r => num(r.spy) }],
+    d.curve.filter(p => p.bot != null).reverse(), "");
+
+  $("market-phase").innerHTML = mk.stage ? fase(mk.stage) + " " + PHASE_NOTE[mk.stage].replace(/^Fase \d \([^)]*\)\. /, "S&P 500: ") : "Sin datos del índice todavía.";
+  if (fases) { phaseBars("market-bars", fases.counts); $("market-bars").insertAdjacentHTML("beforeend", `<div class="sub">Valores que el sistema puede comprar, según su fase, a ${fecha(fases.date)}.</div>`); }
+  else $("market-bars").innerHTML = '<div class="empty">El recuento de valores por fase aparecerá tras el próximo ciclo semanal.</div>';
+
+  $("market").textContent = a.date ? `Decididas el ${fecha(a.date)}. Se envían al bróker antes de que abra el mercado.` : "Aún no se ha ejecutado ningún ciclo semanal.";
+  table("orders", [
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Orden", f: r => esc(r.kind) },
+    { h: "Motivo", f: r => esc(r.reason) },
+  ], a.week_orders, "Esta semana no hay órdenes nuevas: no se compra, no se vende y no se mueve ningún stop.");
+  const seen = new Set(), oc = (a.week_orders || []).filter(o => !seen.has(o.symbol) && seen.add(o.symbol));
+  if (oc.length) {
+    $("order-charts-wrap").hidden = false;
+    $("order-charts-wrap").addEventListener("toggle", function once() {
+      if (!this.open || $("order-charts").children.length) return;
+      oc.forEach(o => plate($("order-charts"), o, o.symbol, esc(o.kind)));
+    });
+  }
+
+  if (!d.positions.length) $("positions").innerHTML = '<div class="empty">Sin posiciones abiertas. La cuenta está en liquidez.</div>';
+  else {
+    $("positions").innerHTML = '<div class="plates" id="pos-plates"></div>' + CANDLE_LEGEND;
+    d.positions.forEach(p => plate($("pos-plates"), p, p.symbol,
+      `${fase(p.stage)} <span class="${sign(p.pnl_pct)}">${pct(p.pnl_pct, 1)}</span> sobre ${num(p.avg)} $ de precio medio` +
+      (p.weight_pct != null ? `, ${num(p.weight_pct, 1)} % de la cartera` : "") + (p.stop != null ? `, stop en ${num(p.stop)} $` : ""), p.analysis));
+  }
+
+  table("europe", [
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Compra", n: 1, f: r => num(r.entry) + " " + esc(r.currency || "") },
+    { h: "Stop", n: 1, f: r => num(r.stop) + " " + esc(r.currency || "") },
+    { h: "Fuerza relativa", n: 1, f: r => num(r.mrs, 1) },
+  ], a.europe_signals, "Sin señales esta semana.");
+
+  table("trades", [
+    { h: "Fecha", f: r => fechaCorta(r.date) },
+    { h: "Valor", cls: () => "sym", f: r => esc(r.symbol) },
+    { h: "Operación", f: r => r.side === "buy" ? "Compra" : "Venta" },
+    { h: "Títulos", n: 1, f: r => num(r.qty, 0) },
+    { h: "Precio", n: 1, f: r => num(r.price) + " $" },
+  ], (d.trades || []).slice(0, 8), "Todavía no hay ejecuciones.");
+});
+</script>
+</body>
+</html>

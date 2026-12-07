@@ -126,3 +126,15 @@ def test_r_m8_resumen_de_la_semana():
     orders = [{"symbol": "AAA", "kind": "compra"}, {"symbol": "BBB", "kind": "compra"}, {"symbol": "CCC", "kind": "venta"}]
     t = fuerza.week_text({"risk_on": True, "dist_pct": 3.2}, orders, st, 100000.0, 501, P)
     assert "puede comprar" in t[0] and t[1] == "Hay 3 órdenes para la próxima apertura: compra de AAA y BBB; venta de CCC."
+
+
+def test_r_m8_fuente_rss():
+    import xml.etree.ElementTree as ET
+    weeks = [{"date": "2026-12-11", "text": ["Filtro abierto.", "Hay 1 orden para la próxima apertura: compra de AAA.", "Una posición."],
+              "orders": [{"symbol": "AAA", "kind": "Compra en la apertura por 5.000 $", "reason": "x"}]},
+             {"date": "2026-12-04", "text": ["Filtro cerrado.", "No hay órdenes esta semana.", "Sin posiciones."], "orders": []}]
+    rss = ET.fromstring(fuerza.feed(weeks, "https://ejemplo.test/sitio"))
+    items = rss.findall("channel/item")
+    assert len(items) == 2 and items[0].find("link").text == "https://ejemplo.test/sitio/historial.html#2026-12-11"
+    assert "AAA: Compra en la apertura" in items[0].find("description").text
+    assert items[1].find("title").text == "Semana del 2026-12-04: No hay órdenes esta semana."

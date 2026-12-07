@@ -97,6 +97,7 @@ def publish(state: dict, p: dict, daily: dict, today: dt.date, now: str) -> dict
         "fills": state["fills"][-40:][::-1], "trades": state["trades"][::-1], "weeks": state["weeks"],
     }
     (DOCS / "fuerza.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DOCS / "avisos.xml").write_text(fuerza.feed(state["weeks"], state.get("url", "")), encoding="utf-8")
 
     folder = DOCS / "velas2"
     folder.mkdir(exist_ok=True)
@@ -124,6 +125,7 @@ def publish(state: dict, p: dict, daily: dict, today: dt.date, now: str) -> dict
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="calcula y enseña, pero no guarda nada")
+    ap.add_argument("--force", action="store_true", help="vuelve a decidir la última semana completa (mantenimiento)")
     args = ap.parse_args()
 
     cfg = config.load()
@@ -133,7 +135,8 @@ def main():
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else fuerza.new_state(iso, p)
 
     friday = data.last_complete_friday(today)
-    due = friday.isoformat() > state["week"]
+    due = friday.isoformat() > state["week"] or args.force
+    state["url"] = (cfg.get("web") or {}).get("url", "")
     held = sorted(set(state["positions"]) | {o["symbol"] for o in state["pending"]})
     members = universe._index("sp500") if due else []
     tickers = sorted(set(members) | set(held) | {INDEX})
@@ -189,6 +192,13 @@ def main():
         keep = set(state["positions"]) | {o["symbol"] for o in orders}
         state["ranking"] = [{**r, "held": r["symbol"] in state["positions"]} for r in rank
                             if r["rank"] <= top or r["symbol"] in keep]
+        n = len(rank)
+        full = {"date": friday.isoformat(), "n": n, "buy_top": int(n * p["buy_pct"]), "keep_top": int(n * p["exit_pct"]),
+                "items": [{"s": r["symbol"], "k": r["rank"], "f": r["score"], "a": r["above"], "d": r["over_sma_pct"],
+                           "h": r["symbol"] in state["positions"]} for r in rank]}
+        if not args.dry_run:
+            (DOCS / "fuerza_lista.json").write_text(json.dumps(full, ensure_ascii=False, separators=(",", ":")),
+                                                    encoding="utf-8")
         entry = {"date": friday.isoformat(), "text": fuerza.week_text(market, orders, state, eq, len(rank), p),
                  "orders": [{"symbol": o["symbol"], "kind": fuerza.order_label(o), "reason": o["reason"]}
                             for o in orders]}

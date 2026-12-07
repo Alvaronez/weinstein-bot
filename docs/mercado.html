@@ -3,71 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BrAInstein: estado del mercado y fase de cada valor</title>
-<meta name="description" content="En qué fase está el S&P 500 y cada uno de los valores que analiza el sistema, según el método de las cuatro fases.">
+<title>BrAInstein: clasificación por fuerza y filtro de mercado</title>
+<meta name="description" content="En qué puesto está cada valor del S&P 500 según su fuerza, y si el filtro de mercado deja comprar al sistema esta semana.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <main>
-  <h1>Estado del mercado</h1>
-  <p class="lead" id="lead">En qué fase está el índice y cada valor que analiza el sistema, con el último cierre semanal.</p>
-  <div id="banner"></div>
+  <h1>Clasificación por fuerza</h1>
+  <p class="lead" id="lead">Todos los valores del S&amp;P 500, ordenados por lo que han subido en 26 semanas. De esta lista salen las compras y las ventas del sistema.</p>
 
   <div class="cols" style="margin-bottom:16px">
     <section class="card">
-      <h2>S&amp;P 500</h2>
-      <div id="index-phase" class="empty">Sin datos todavía.</div>
-      <div class="scroll" id="index-table"></div>
+      <h2>Filtro de mercado</h2>
+      <div id="filter"><div class="empty">Sin datos todavía.</div></div>
+      <div class="scroll" id="filter-table"></div>
+      <p class="sub" style="margin:8px 0 0">Con el filtro cerrado no se compra nada, por fuerte que esté un valor.</p>
     </section>
     <section class="card">
-      <h2>Valores por fase</h2>
-      <div class="sub">Solo los que la cuenta puede comprar: S&amp;P 500, Nasdaq 100 y ADR europeos y chinos.</div>
-      <div id="bars"><div class="empty">El recuento aparecerá tras el próximo ciclo semanal.</div></div>
-      <p class="sub" style="margin:8px 0 0">Cuando la mayoría de los valores está en Fase 2 hay más señales; cuando predomina la Fase 4 el sistema casi no compra.</p>
+      <h2>Cómo leer la lista</h2>
+      <div id="zones"><div class="empty">La lista aparecerá tras la próxima decisión semanal.</div></div>
     </section>
   </div>
 
   <section class="card">
     <h2>Buscar un valor</h2>
-    <div class="sub">Escribe el símbolo con el que cotiza (por ejemplo, MSFT). Pulsa una fila para ver qué dicen las reglas sobre ese valor.</div>
+    <div class="sub">Escribe el símbolo con el que cotiza (por ejemplo, MSFT). Pulsa una fila para ver qué hacen las reglas con ese valor.</div>
     <div class="tools">
       <input id="q" type="search" placeholder="Símbolo" aria-label="Símbolo del valor" autocomplete="off" spellcheck="false">
-      <select id="f" aria-label="Fase"><option value="">Todas las fases</option><option value="1">Fase 1</option><option value="2">Fase 2</option><option value="3">Fase 3</option><option value="4">Fase 4</option></select>
-      <select id="g" aria-label="Grupo"><option value="">Todos los grupos</option><option value="US">Estados Unidos</option><option value="adr_europa">ADR europeos</option><option value="adr_china">ADR chinos</option><option value="EU">Europa (solo aviso)</option></select>
+      <select id="z" aria-label="Zona"><option value="">Toda la lista</option><option value="buy">Zona de compra</option><option value="keep">Se mantiene</option><option value="out">Fuera del tercio más fuerte</option><option value="held">En cartera</option></select>
     </div>
     <div id="detail"></div>
-    <div class="scroll" id="list"><div class="empty">La lista aparecerá tras el próximo ciclo semanal.</div></div>
+    <div class="scroll" id="list"><div class="empty">La lista aparecerá tras la próxima decisión semanal.</div></div>
     <button class="more" id="more" hidden>Ver más valores</button>
-    <p class="sub" style="margin:12px 0 0">Estar en Fase 2 no es una señal de compra: el sistema exige además una ruptura de resistencia con volumen y fuerza frente al índice. <a href="como-funciona.html">Cómo funciona</a></p>
+    <p class="sub" style="margin:12px 0 0">La lista es el resultado de una fórmula aplicada a todos los valores por igual. Describe lo que hace el sistema en su cartera simulada: no es una recomendación de comprar ni de vender, y un puesto alto no dice nada de lo que hará el valor después.</p>
   </section>
 </main>
 
 <script src="site.js"></script>
 <script>
-const GRUPO = { adr_europa: "ADR europeo", adr_china: "ADR chino" };
+let L = null, P = {}, shown = 40, sort = { k: "k", dir: 1 };
+const zone = r => r.k <= L.buy_top ? "buy" : r.k <= L.keep_top ? "keep" : "out";
+const ZONA = { buy: "Zona de compra", keep: "Se mantiene", out: "Fuera" };
 const COLS = [
+  { k: "k", h: "Puesto", n: 1, f: r => r.k },
   { k: "s", h: "Valor", f: r => `<b>${esc(r.s)}</b>` },
-  { k: "f", h: "Fase", f: r => fase(r.f) },
-  { k: "a", h: "Semanas en la fase", n: 1, f: r => r.a },
-  { k: "r", h: "Fuerza relativa", n: 1, f: r => `<span class="${sign(r.r)}">${pct(r.r, 1).replace(" %", "")}</span>` },
-  { k: "d", h: "Distancia a la media", n: 1, f: r => pct(r.d, 1) },
-  { k: "c", h: "Último cierre", n: 1, f: r => num(r.c) },
-  { k: "g", h: "Mercado", f: r => r.m === "EU" ? "Europa, solo aviso" : GRUPO[r.g] || "Estados Unidos" },
+  { k: "f", h: "Subida en 26 semanas", n: 1, f: r => `<span class="${sign(r.f)}">${pct(r.f, 1)}</span>` },
+  { k: "d", h: "Distancia a su media de 30 semanas", n: 1, f: r => pct(r.d, 1) },
+  { k: "k", h: "Zona", f: r => `<span class="phase ${{ buy: "f2", keep: "f1", out: "f4" }[zone(r)]}">${ZONA[zone(r)]}</span>` },
+  { k: "h", h: "En cartera", f: r => r.h ? "Sí" : "" },
 ];
-let items = [], shown = 40, sort = { k: "s", dir: 1 }, why = {}, orden = {}, replays = new Set(), picked = null;
 
 function rows() {
-  const q = $("q").value.trim().toUpperCase(), f = $("f").value, g = $("g").value;
-  return items.filter(r => (!q || r.s.toUpperCase().includes(q)) && (!f || r.f === +f) &&
-      (!g || (g === "US" ? r.m === "US" && !r.g : g === "EU" ? r.m === "EU" : r.g === g)))
+  const q = $("q").value.trim().toUpperCase(), z = $("z").value;
+  return L.items.filter(r => (!q || r.s.toUpperCase().includes(q)) && (!z || (z === "held" ? r.h : zone(r) === z)))
     .sort((a, b) => (a[sort.k] > b[sort.k] ? 1 : a[sort.k] < b[sort.k] ? -1 : 0) * sort.dir);
 }
 
 function draw() {
   const all = rows(), part = all.slice(0, shown);
-  if (!all.length) { $("list").innerHTML = '<div class="empty">Ningún valor coincide. El sistema analiza el S&P 500, el Nasdaq 100, el STOXX 600 y una lista de ADR.</div>'; $("more").hidden = true; return; }
-  $("list").innerHTML = "<table><thead><tr>" + COLS.map(c =>
-      `<th class="sort ${c.n ? "n" : ""}" data-k="${c.k}" ${sort.k === c.k ? `aria-sort="${sort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("") +
+  if (!all.length) { $("list").innerHTML = '<div class="empty">Ningún valor coincide. La lista solo incluye los valores del S&P 500 con historia suficiente.</div>'; $("more").hidden = true; return; }
+  $("list").innerHTML = "<table><thead><tr>" + COLS.map((c, i) =>
+      `<th class="sort ${c.n ? "n" : ""}" data-i="${i}" ${sort.k === c.k && i !== 4 ? `aria-sort="${sort.dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("") +
     "</tr></thead><tbody>" + part.map(r => `<tr data-s="${esc(r.s)}" style="cursor:pointer">` +
       COLS.map(c => `<td class="${c.n ? "n" : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
   $("more").hidden = all.length <= shown;
@@ -75,52 +71,53 @@ function draw() {
 }
 
 function detail(r) {
-  picked = r.s;
-  const nota = {
-    1: "El precio ronda una media de 30 semanas plana. El sistema lo vigila por si rompe una resistencia con volumen.",
-    2: "El precio está por encima de una media de 30 semanas que sube. Es la fase en la que el sistema compra, y solo si además hay una ruptura de resistencia con volumen.",
-    3: "La media de 30 semanas se ha aplanado tras una subida. El sistema no compra y, si lo tiene en cartera, vende la mitad.",
-    4: "El precio está por debajo de una media que baja. El sistema no compra y, si lo tiene en cartera, lo vende entero.",
-  }[r.f];
-  const motivo = orden[r.s] ? `<p><b>Orden del sistema esta semana, en su cuenta de prueba:</b> ${esc(orden[r.s])}.</p>`
-    : why[r.s] ? `<p><b>Por qué no hay orden esta semana:</b> ${esc(why[r.s])}.</p>` : "";
-  const rs = r.r > 0 ? "sube más que el S&P 500 en el último año" : "sube menos que el S&P 500 en el último año, y el sistema no compra valores así";
-  $("detail").innerHTML = `<div class="note"><b>${esc(r.s)}</b> ${fase(r.f)} desde hace ${r.a} ${r.a === 1 ? "semana" : "semanas"}.
-    ${nota} Cotiza un ${pct(r.d, 1).replace(/^[+−]/, "")} ${r.d >= 0 ? "por encima" : "por debajo"} de su media, y ${rs} (fuerza relativa ${pct(r.r, 1).replace(" %", "")}).
-    ${motivo}<p class="sub" style="margin:6px 0 0">Esto describe lo que hacen las reglas con el cierre del ${fecha(window.fechaDatos)}. No es una recomendación de comprar ni de vender.` +
-    (replays.has(r.s) ? ` <a href="replay.html?t=${encodeURIComponent(r.s)}">Ver cómo habría operado el sistema este valor en 10 años</a>` : "") + `</p></div>`;
+  const z = zone(r);
+  const texto = r.h
+    ? (z === "out" ? "Está en cartera y ha salido del tercio más fuerte: el sistema lo vende en la próxima apertura."
+                   : "Está en cartera y sigue dentro del tercio más fuerte: el sistema lo mantiene.")
+    : z === "buy"
+      ? (r.a ? "Está en la zona de compra y cotiza sobre su media de 30 semanas. El sistema solo lo compra si además el filtro de mercado está abierto y queda hueco y liquidez en la cartera, por orden de puesto."
+             : "Está en la zona de compra, pero cotiza por debajo de su media de 30 semanas: el sistema no lo compra.")
+      : z === "keep" ? "No está en la zona de compra: el sistema no lo compra. Si lo tuviera en cartera, lo mantendría."
+                     : "Está fuera del tercio más fuerte: el sistema no lo compra y, si lo tuviera, lo vendería.";
+  $("detail").innerHTML = `<div class="note"><b>${esc(r.s)}</b> está en el puesto ${r.k} de ${L.n}. En 26 semanas, sin contar las 4 últimas, ${r.f >= 0 ? "ha subido" : "ha bajado"} un ${pct(r.f, 1).replace(/^[+−]/, "")},
+    y cotiza un ${pct(r.d, 1).replace(/^[+−]/, "")} ${r.d >= 0 ? "por encima" : "por debajo"} de su media de 30 semanas. ${texto}
+    <p class="sub" style="margin:6px 0 0">Esto describe lo que hacen las reglas con el cierre del ${fecha(L.date)}. No es una recomendación.</p></div>`;
 }
 
 $("list").addEventListener("click", e => {
   const th = e.target.closest("th.sort"), tr = e.target.closest("tr[data-s]");
-  if (th) { const k = th.dataset.k; sort = { k, dir: sort.k === k ? -sort.dir : (k === "s" || k === "g" ? 1 : -1) }; draw(); }
-  else if (tr) { detail(items.find(r => r.s === tr.dataset.s)); $("detail").scrollIntoView({ block: "nearest" }); }
+  if (th) { const k = COLS[+th.dataset.i].k; sort = { k, dir: sort.k === k ? -sort.dir : (k === "f" || k === "d" || k === "h" ? -1 : 1) }; draw(); }
+  else if (tr) { detail(L.items.find(r => r.s === tr.dataset.s)); $("detail").scrollIntoView({ block: "nearest" }); }
 });
-["q", "f", "g"].forEach(id => $(id).addEventListener("input", () => { shown = 40; draw(); const r = rows(); if ($("q").value.trim() && r.length === 1) detail(r[0]); }));
-$("more").addEventListener("click", () => { shown += 80; draw(); });
+["q", "z"].forEach(id => $(id).addEventListener("input", () => { shown = 40; draw(); const r = rows(); if ($("q").value.trim() && r.length === 1) detail(r[0]); }));
+$("more").addEventListener("click", () => { shown += 100; draw(); });
 
-Promise.all([load("data.json"), load("fases.json"), fetch("replay/index.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, fases, idx]) => {
-  const a = (d && d.analysis) || {}, mk = a.market || {};
-  demoBanner("banner", !!fases);
-  if (mk.stage) {
-    $("index-phase").className = "";
-    $("index-phase").innerHTML = `<p style="margin:6px 0 10px">${fase(mk.stage)} ${PHASE_NOTE[mk.stage].replace(/^Fase \d \([^)]*\)\. /, "")}</p>`;
-    table("index-table", [{ h: "Dato", f: r => r[0] }, { h: "Valor", n: 1, f: r => r[1] }], [
-      ["Semanas en esta fase", mk.trend_age], ["Último cierre semanal (SPY)", num(mk.close) + " $"],
-      ["Media de 30 semanas", num(mk.sma) + " $"], ["Distancia a la media", pct((mk.close / mk.sma - 1) * 100, 1)],
-      ["Pendiente de la media en 4 semanas", pct(mk.slope_pct, 1)]], "");
-    $("lead").textContent = `En qué fase está el índice y cada valor que analiza el sistema, con el cierre semanal del ${fecha(a.date)}.`;
+Promise.all([get("fuerza.json"), get("fuerza_lista.json")]).then(([d, lista]) => {
+  const mk = (d && d.market) || {};
+  P = (d && d.params) || {};
+  if (mk.sma) {
+    $("filter").innerHTML = `<p style="margin:6px 0 10px"><span class="phase ${mk.risk_on ? "f2" : "f4"}">${mk.risk_on ? "Abierto" : "Cerrado"}</span>
+      ${mk.risk_on ? "El sistema puede comprar." : "El sistema no compra hasta que el índice supere su media en un 2 %."}</p>`;
+    table("filter-table", [{ h: "Dato", f: r => r[0] }, { h: "Valor", n: 1, f: r => r[1] }], [
+      ["Último cierre semanal del S&P 500 (SPY)", num(mk.close)],
+      [`Media de ${P.regime_ma} semanas`, num(mk.sma)],
+      ["Distancia a la media", pct(mk.dist_pct, 1)],
+      [mk.risk_on ? "Se cierra si el cierre semanal baja de" : "Se abre si el cierre semanal supera", num(mk.risk_on ? mk.closes_below : mk.opens_above)],
+    ], "");
   }
-  (a.rejected || []).forEach(r => why[r.symbol] = r.reason);
-  (a.week_orders || []).forEach(o => orden[o.symbol] = o.kind.toLowerCase());
-  if (idx) Object.keys(idx).forEach(s => replays.add(s));
-  if (!fases) return;
-  window.fechaDatos = fases.date;
-  items = fases.items;
-  phaseBars("bars", fases.counts);
+  if (!lista) return;
+  L = lista;
+  $("lead").textContent = `Los ${L.n} valores del S&P 500 con historia suficiente, ordenados por lo que han subido en 26 semanas, con el cierre del ${fecha(L.date)}. De esta lista salen las compras y las ventas del sistema.`;
+  $("zones").innerHTML = `<div class="bars" style="margin-top:10px">
+      <div class="bar"><span><span class="phase f2">Zona de compra</span></span><div class="track"><div class="fill" style="width:${L.buy_top / L.n * 100}%;background:var(--up)"></div></div><span class="val">1 a ${L.buy_top}</span></div>
+      <div class="bar"><span><span class="phase f1">Se mantiene</span></span><div class="track"><div class="fill" style="width:${L.keep_top / L.n * 100}%;background:var(--mute)"></div></div><span class="val">${L.buy_top + 1} a ${L.keep_top}</span></div>
+      <div class="bar"><span><span class="phase f4">Fuera</span></span><div class="track"><div class="fill" style="width:100%;background:var(--down);opacity:.5"></div></div><span class="val">${L.keep_top + 1} a ${L.n}</span></div>
+    </div>
+    <p style="margin:10px 0 0">El sistema solo compra en la zona de compra, y solo valores que cotizan sobre su media de 30 semanas. Lo que ya tiene lo conserva mientras siga entre los ${L.keep_top} primeros, y lo vende cuando cae por debajo.</p>`;
   draw();
   const s = new URLSearchParams(location.search).get("s");
-  if (s) { $("q").value = s; draw(); const r = items.find(i => i.s === s.toUpperCase()); if (r) detail(r); }
+  if (s) { $("q").value = s; draw(); const r = L.items.find(i => i.s === s.toUpperCase()); if (r) detail(r); }
 });
 </script>
 </body>

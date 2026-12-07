@@ -18,6 +18,9 @@ const fase = f => `<span class="phase f${f}">${FASES[f] || "—"}</span>`;
 const load = name => fetch((DEMO ? "demo/" : "") + name + "?" + Date.now())
   .then(r => r.ok ? r.json() : null).catch(() => null);
 
+/* Datos del sistema publicado (siempre los reales). */
+const get = name => fetch(name + "?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+
 function table(el, cols, rows, empty) {
   el = typeof el === "string" ? $(el) : el;
   if (!rows || !rows.length) { el.innerHTML = `<div class="empty">${empty}</div>`; return; }
@@ -27,7 +30,7 @@ function table(el, cols, rows, empty) {
 }
 
 /* Cabecera y pie, iguales en todas las páginas. */
-const NAV = [["index.html", "Esta semana"], ["fuerza.html", "Rotación por fuerza"], ["mercado.html", "Mercado"], ["historial.html", "Historial"],
+const NAV = [["index.html", "Esta semana"], ["mercado.html", "Clasificación"], ["historial.html", "Historial"],
   ["como-funciona.html", "Cómo funciona"], ["resultados.html", "Resultados y límites"], ["aprende.html", "Aprende"]];
 (function chrome() {
   const here = (location.pathname.split("/").pop() || "index.html");
@@ -38,12 +41,12 @@ const NAV = [["index.html", "Esta semana"], ["fuerza.html", "Rotación por fuerz
   document.body.prepend(top);
   const foot = document.createElement("footer");
   foot.className = "foot";
-  foot.innerHTML = `<p>BrAInstein es un experimento público: un programa que aplica reglas fijas a una cuenta de prueba, sin dinero real.
-    Decide con velas semanales y el mercado cerrado. No opera criptomonedas, porque cotizan también en fin de semana.
+  foot.innerHTML = `<p>BrAInstein es un experimento público: un programa que aplica reglas fijas a una cartera simulada, sin bróker y sin dinero.
+    Decide cada fin de semana, con velas semanales y el mercado cerrado.
     Lo que aquí se publica es información general: no tiene en cuenta tu situación y no es asesoramiento personalizado.
-    Invertir en bolsa puede hacerte perder dinero, y los resultados pasados no anticipan los futuros.</p>
+    Invertir en bolsa puede hacerte perder dinero, y los resultados pasados, y más aún los simulados, no anticipan los futuros.</p>
     <nav aria-label="Más información"><a href="quien.html${Q}">Quién está detrás y avisos</a><a href="versiones.html${Q}">Registro de cambios</a>
-    <a href="replay.html">Repetición histórica por valor</a><a href="feed.xml">Resumen semanal por RSS</a><a href="${REPO}">Código y datos en GitHub</a></nav>`;
+    <a href="avisos.xml">Resumen semanal por RSS</a><a href="${REPO}">Código y datos en GitHub</a></nav>`;
   document.body.append(foot);
 })();
 
@@ -151,7 +154,7 @@ function candleChart(box, d, o = {}) {
       const st = d.stages[s], x0 = m.l + cw * s, w = cw * (i - s);
       const fill = st === 2 ? "var(--up)" : st === 4 ? "var(--down)" : st === 3 ? "var(--spy)" : "var(--ink2)";
       if (st) g += `<rect x="${x0}" y="${m.t}" width="${w}" height="${H - m.t - m.b}" fill="${fill}" opacity="${st === 1 ? 0.04 : 0.08}"/>` +
-        (w > 44 ? `<text x="${x0 + 4}" y="${m.t - 8}" font-size="11.5" fill="${fill}" font-weight="500">Fase ${st}</text>` : "");
+        (w > (o.bands ? 96 : 44) ? `<text x="${x0 + 4}" y="${m.t - 8}" font-size="11.5" fill="${fill}" font-weight="500">${(o.bands && o.bands[st]) || "Fase " + st}</text>` : "");
       s = i;
     }
   }
@@ -217,7 +220,7 @@ function candleChart(box, d, o = {}) {
       <div>Apertura ${num(c[1])}, cierre <b>${num(c[4])}</b></div>
       <div>Máximo ${num(c[2])}, mínimo ${num(c[3])}</div>` +
       (sma[i] != null ? `<div><i style="background:var(--bot)"></i>Media de 30 semanas ${num(sma[i])}</div>` : "") +
-      (d.stages && d.stages[i] ? `<div>Fase ${d.stages[i]}</div>` : "") +
+      (d.stages && d.stages[i] ? `<div>${(o.bands && o.bands[d.stages[i]]) || "Fase " + d.stages[i]}</div>` : "") +
       (byCandle[i] || []).map(ev => `<div><b>${ev.side === "buy" ? "Compra" : "Venta"}</b> ${ev.qty != null ? num(ev.qty, 0) + " títulos " : ""}a ${num(ev.price)} ${cur}${ev.why ? " (" + esc(ev.why) + ")" : ""}</div>`).join("");
     placeTip(tip, box, svg, x(i), W);
   });

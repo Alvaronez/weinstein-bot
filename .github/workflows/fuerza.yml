@@ -15,6 +15,10 @@ on:
         description: "Ensayo: calcula y enseña, pero no guarda nada"
         type: boolean
         default: false
+      forzar:
+        description: "Volver a decidir la última semana completa"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,7 +37,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Rotación por fuerza (sin bróker ni claves)
-        run: python -m bot.run_fuerza ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python -m bot.run_fuerza ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.forzar && '--force' || '' }}
       - name: Guardar estado y web
         if: ${{ !inputs.dry_run }}
         run: |

@@ -3,98 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BrAInstein: cómo funciona</title>
-<meta name="description" content="Todas las reglas del sistema, en lenguaje llano: qué compra, cuánto, dónde pone el stop y cuándo vende.">
+<title>BrAInstein: cómo funciona la rotación por fuerza</title>
+<meta name="description" content="Todas las reglas del sistema, en lenguaje llano: cómo mide la fuerza, cuándo compra, cuándo vende y qué no hace.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <main class="read">
   <h1>Cómo funciona</h1>
-  <p class="lead">BrAInstein es un programa que aplica siempre las mismas reglas, basadas en el método de las cuatro fases de Stan Weinstein. Aquí están todas.</p>
+  <p class="lead">Rotación por fuerza es un programa que aplica siempre las mismas reglas. Son pocas, y aquí están todas.</p>
 
   <h2>La idea, en tres frases</h2>
-  <p>Compra acciones que acaban de empezar a subir con fuerza. Arriesga poco en cada una y decide de antemano dónde se equivoca. Vende cuando la subida se agota, no cuando alguien opina que ya ha subido bastante.</p>
-  <p>No predice nada. No lee noticias ni resultados de empresas. Solo mira precio y volumen en velas semanales, y hace lo mismo todas las semanas.</p>
+  <p>Las acciones que más han subido en los últimos meses tienden a seguir haciéndolo mejor que el resto durante un tiempo. El sistema tiene en cartera las más fuertes del S&amp;P 500 mientras el mercado acompañe. Cuando una pierde fuerza, la cambia por otra.</p>
+  <p>No predice nada. No lee noticias ni resultados de empresas. Solo mide precios, y hace lo mismo todas las semanas.</p>
   <div class="note">Las decisiones no las toma una inteligencia artificial. Las toman reglas fijas que cualquiera puede leer y comprobar. La inteligencia artificial se usó para escribir el programa y para probarlo.</div>
+
+  <figure>
+    <video controls preload="none" poster="video/rotacion-por-fuerza.jpg" style="width:100%;border-radius:12px;display:block;background:#0a0a0a">
+      <source src="video/rotacion-por-fuerza.mp4" type="video/mp4">
+    </video>
+    <figcaption>El sistema explicado en dos minutos y veinte segundos, con locución.</figcaption>
+  </figure>
 
   <h2>Qué pasa cada semana</h2>
   <ol>
     <li><b>El viernes cierra el mercado</b> y queda formada la vela de la semana.</li>
-    <li><b>El fin de semana el programa analiza unos 700 valores.</b> Clasifica cada uno en una de las cuatro fases, busca rupturas, revisa todas las posiciones abiertas y decide las órdenes.</li>
+    <li><b>El fin de semana el programa ordena los valores del S&amp;P 500</b> por su fuerza, mira el estado del mercado y decide las órdenes.</li>
     <li><b>Publica aquí las órdenes y su motivo</b> antes de que abra el mercado.</li>
-    <li><b>Deja las órdenes puestas en el bróker.</b> Durante la semana se ejecutan solas si el precio llega al nivel fijado. Nadie decide nada con el mercado abierto.</li>
-    <li><b>Cada día de mercado, un control automático</b> comprueba que toda posición tenga su stop de pérdidas. No toma ninguna otra decisión.</li>
+    <li><b>En la primera apertura siguiente las apunta como ejecutadas</b>, al precio de apertura. Nadie decide nada con el mercado abierto.</li>
   </ol>
 
-  <h2>Qué compra</h2>
-  <p>Un valor recibe una orden de compra solo si cumple todo esto a la vez:</p>
-  <ul>
-    <li><b>Está en Fase 2</b>, o saliendo de la Fase 1: cotiza por encima de su media de 30 semanas y la media ya no baja.</li>
-    <li><b>Sube más que el índice.</b> Su fuerza relativa frente al S&amp;P 500 en el último año es positiva.</li>
-    <li><b>Ha roto una resistencia con volumen.</b> En las últimas 6 semanas, un cierre semanal superó en al menos un 0,5 % una zona donde el precio se había frenado antes, y esa semana se negoció al menos el doble que la media de las cuatro anteriores.</li>
-    <li><b>Tiene recorrido.</b> La siguiente resistencia queda al menos un 12 % más arriba.</li>
-    <li>Cotiza por encima de 5 $ y tiene al menos 30 semanas de historia.</li>
-  </ul>
-  <p>La orden es siempre una sola, con precio límite. Si la ruptura es de esta misma semana, el límite se pone un 1 % por encima del último cierre. Si la ruptura fue en semanas anteriores, el sistema espera un retroceso y pone el límite un 1 % por encima del nivel roto. La orden que no se ejecuta en la semana se cancela y se vuelve a calcular.</p>
+  <h2>1. Medir la fuerza</h2>
+  <p>La fuerza de una acción es cuánto ha subido en las últimas 26 semanas, sin contar las 4 más recientes. Esas cuatro se dejan fuera porque lo que acaba de subir mucho en pocos días suele corregir enseguida.</p>
+  <p>Con ese dato se ordenan todos los valores, del más fuerte al más débil. Esa lista es la <a href="mercado.html">clasificación</a>, y se publica entera.</p>
 
+  <h2>2. Mirar el mercado</h2>
+  <p>Antes de comprar, el sistema mira el índice. Si el S&amp;P 500 está por debajo de su media de 40 semanas, no abre posiciones nuevas. Para volver a comprar, el índice tiene que superar esa media en un 2 %; y una vez abierto, el filtro no se cierra hasta que cae un 2 % por debajo. Esa banda evita entrar y salir cada vez que el índice roza la media.</p>
   <figure>
-    <div class="chart" id="fig-buy"></div>
-    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span><span><i class="dash"></i>Stop de pérdidas</span><span>▲ compra</span><span>▼ venta</span></div>
-    <figcaption>Ejemplo histórico: Boeing, de 2016 a 2019, tal como lo habría operado el sistema. Compra tras la ruptura de enero de 2017, con 2,3 veces el volumen habitual. El stop va subiendo por detrás del precio y no baja nunca. Vende la mitad al entrar en Fase 3 y el resto cuando salta el stop, 91 semanas después. Es un ejemplo escogido para que se vea el mecanismo: la mayoría de las operaciones no salen así.</figcaption>
+    <div class="chart" id="fig-filter"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 40 semanas</span></div>
+    <figcaption>Ejemplo histórico: el S&amp;P 500 de 2007 a 2010. El filtro se cerró en noviembre de 2007 y no volvió a abrirse hasta mayo de 2009, con el índice un tercio más abajo. También falla: en el verano de 2010 estuvo cerrado casi cuatro meses y se reabrió con el índice un 9 % más arriba.</figcaption>
+  </figure>
+  <p>Con el filtro cerrado, las posiciones que ya están en cartera no se venden por eso: siguen su propia regla.</p>
+
+  <h2>3. Comprar</h2>
+  <ul>
+    <li>Solo valores que estén entre el 10 % más fuerte de la lista.</li>
+    <li>Solo si cotizan por encima de su media de 30 semanas.</li>
+    <li>Hasta 20 valores, por orden de fuerza, con un 5 % de la cartera en cada uno.</li>
+    <li>Sin dinero prestado: si no queda liquidez, no se compra.</li>
+  </ul>
+
+  <h2>4. Vender</h2>
+  <p>Una acción se vende entera cuando deja de estar en el tercio más fuerte de la lista. Su sitio lo ocupa la siguiente candidata, y así la cartera va rotando hacia donde está la fuerza.</p>
+  <figure>
+    <div class="chart" id="fig-win"></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Media de 30 semanas</span><span>▲ compra</span><span>▼ venta</span></div>
+    <figcaption>Ejemplo histórico de la simulación: Applied Materials. Entra en mayo de 2016 y sale en enero de 2018, cuando deja de estar entre las más fuertes, con un 130 % de ganancia. Es un ejemplo escogido para que se vea el mecanismo: la operación típica gana o pierde mucho menos.</figcaption>
   </figure>
 
-  <h2>Cuánto compra</h2>
-  <p>El tamaño se calcula por riesgo, no por intuición: si salta el stop, la pérdida debe ser más o menos el 1 % de la cuenta.</p>
-  <div class="note">Con una cuenta de 100.000 $, una compra a 50 $ y el stop en 44 $, cada título arriesga 6 $. El 1 % de la cuenta son 1.000 $, así que compra 166 títulos: 8.300 $, el 8,3 % de la cuenta. Si el stop quedara más lejos, compraría menos.</div>
-  <ul>
-    <li>Si el valor es muy fuerte (fuerza relativa de 25 o más), arriesga una vez y media. Si es flojo (menos de 10), arriesga seis décimas partes.</li>
-    <li>Si el S&amp;P 500 está en Fase 3, arriesga la mitad. Si está en Fase 4, no compra.</li>
-    <li>Ninguna posición pasa del 10 % de la cuenta. Como máximo hay 15 posiciones. No usa dinero prestado.</li>
-  </ul>
-  <h3>Ampliar lo que funciona</h3>
-  <p>Si una posición avanza, el sistema añade media posición más cuando el cierre semanal supera el precio de compra en una vez el movimiento semanal habitual del valor, y otra media cuando lo supera en dos veces. Nunca amplía una posición que ha dado señales de debilidad, ni con el mercado en Fase 4.</p>
+  <h2>5. Recortar</h2>
+  <p>Si una posición crece hasta pesar más del 9,4 % de la cartera, se vende lo justo para dejarla en el 7,5 %. No se vende por haber ganado, sino para que una sola acción no decida el resultado. Las más fuertes suelen parecerse entre sí y, cuando caen, caen juntas.</p>
 
-  <h2>Dónde pone el stop</h2>
-  <p>Toda posición tiene, desde el primer día, una orden de venta automática en el bróker.</p>
-  <ul>
-    <li><b>Al comprar:</b> un 1 % por debajo de la media de 30 semanas o del mínimo desde el que arrancó la subida, lo que quede más abajo.</li>
-    <li><b>Después:</b> cada vez que el precio corrige y vuelve a subir, el stop sube hasta un 1 % por debajo de ese último mínimo o de la media.</li>
-    <li><b>Nunca baja.</b></li>
-  </ul>
-
-  <h2>Cuándo vende</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>Qué ocurre</th><th>Qué hace</th></tr></thead>
-    <tbody>
-      <tr><td>El precio toca el stop</td><td>Vende toda la posición, en el momento</td></tr>
-      <tr><td>El valor pasa a Fase 3</td><td>Vende la mitad</td></tr>
-      <tr><td>La fuerza relativa es negativa dos semanas seguidas</td><td>Vende una cuarta parte</td></tr>
-      <tr><td>El valor pasa a Fase 4</td><td>Vende todo en la siguiente apertura</td></tr>
-      <tr><td>La cartera está llena y aparece una señal muy fuerte</td><td>Vende la posición que más pierde para hacerle sitio</td></tr>
-    </tbody>
-  </table></div>
-  <p>La última fila es la rotación. Solo se aplica con las 15 posiciones ocupadas, cuando la señal nueva tiene una fuerza relativa de 25 o más y la posición que sale lleva al menos cuatro semanas en cartera y está en pérdidas. Como mucho, dos por semana.</p>
-
+  <h2>Lo que no tiene: stops</h2>
+  <p>El sistema no pone stops de pérdidas ni objetivos de beneficio. Se probaron, y sacaban al sistema de sus mejores operaciones antes de tiempo sin mejorar el resultado conjunto.</p>
+  <p>Eso tiene un coste que conviene conocer: a veces una acción va ganando mucho y acaba cerrándose en pérdida, porque la regla de venta tarda en actuar.</p>
   <figure>
-    <div class="chart" id="fig-loss"></div>
-    <figcaption>Ejemplo histórico de una operación perdedora: Amazon, febrero de 2020. La ruptura cumplía todas las condiciones y cinco semanas después saltó el stop, con una pérdida del 14,6 % en la posición y de menos del 1 % en la cuenta. Esto es lo normal: en la prueba de 2000 a 2026, casi dos de cada tres operaciones cerraron en pérdida, de un 10 % de media. Después la acción subió con fuerza, ya sin el sistema dentro: eso también forma parte del método.</figcaption>
+    <div class="chart" id="fig-back"></div>
+    <figcaption>Ejemplo histórico de la simulación: TransDigm. Comprada en mayo de 2019, llegó a ganar un 65 % en enero de 2020 y se vendió en abril con un 26 % de pérdida. En la simulación, una de cada cuatro operaciones perdedoras llegó a ir ganando más de un 10 %.</figcaption>
   </figure>
 
   <h2>Qué valores mira</h2>
-  <ul>
-    <li>Las acciones del S&amp;P 500 y del Nasdaq 100.</li>
-    <li>54 empresas europeas y 46 chinas que cotizan en Estados Unidos (ADR). De las chinas, como mucho dos a la vez.</li>
-    <li>Las acciones del STOXX 600 europeo, solo como aviso: la cuenta no puede operarlas.</li>
-  </ul>
-  <p>No opera criptomonedas, porque cotizan también en fin de semana y el sistema decide con el mercado cerrado. Tampoco materias primas: se probaron y no aportaban nada. No vende en corto.</p>
+  <p>Solo las acciones que forman el S&amp;P 500 en cada momento. Se dejan fuera las que no tienen al menos siete meses de historia y las que han tenido saltos semanales de más del 80 %, que suelen ser errores en los datos.</p>
+
+  <h2>Cómo se lleva la cartera</h2>
+  <p>La cartera es simulada: no hay bróker ni dinero. El programa apunta cada compra y cada venta al precio de apertura de la primera sesión posterior a la decisión, con un coste del 0,05 % por operación. Abona los dividendos de las acciones que tiene y reinvierte lo ganado. Empezó con 100.000 $ ficticios, todo en liquidez.</p>
+  <p>Una simulación siempre consigue el precio de apertura. Con dinero real el precio puede ser algo peor, sobre todo en valores poco negociados.</p>
 
   <h2>Las reglas completas</h2>
-  <p>Esta página las resume. La versión exacta, con cada número, está publicada y cualquiera puede revisarla:</p>
   <ul>
-    <li><a id="l-spec" href="#">La especificación</a>, con todas las reglas numeradas.</li>
+    <li><a id="l-spec" href="#">La especificación</a>, con cada regla numerada.</li>
     <li><a id="l-cfg" href="#">Los parámetros vigentes</a>.</li>
     <li><a id="l-code" href="#">El código del programa</a>.</li>
-    <li><a href="versiones.html">El registro de cambios</a>: qué regla cambió, cuándo y por qué.</li>
+    <li><a href="versiones.html">El registro de cambios</a>: qué cambió, cuándo y por qué.</li>
   </ul>
   <p>Antes de fiarte de nada de esto, lee <a href="resultados.html">Resultados y límites</a>.</p>
 </main>
@@ -103,10 +93,12 @@
 <script>
 $("l-spec").href = REPO + "/blob/main/specs/requirements.md";
 $("l-cfg").href = REPO + "/blob/main/config.yaml";
-$("l-code").href = REPO + "/tree/main/bot";
-fetch("ejemplos.json").then(r => r.json()).then(e => {
-  candleChart("fig-buy", e.ganadora, { h: 380, w: 760, label: "Velas semanales de Boeing entre 2016 y 2019 con la compra, el stop y las ventas" });
-  candleChart("fig-loss", e.perdedora, { h: 340, w: 760, label: "Velas semanales de Amazon entre 2019 y 2020 con la compra y la venta por stop" });
+$("l-code").href = REPO + "/blob/main/bot/fuerza.py";
+fetch("ejemplos2.json").then(r => r.json()).then(e => {
+  candleChart("fig-filter", e.filtro, { h: 380, w: 760, bands: { 2: "Se compra", 4: "No se compra" },
+    label: "Velas semanales del S&P 500 entre 2007 y 2010 con los periodos en que el filtro dejaba comprar" });
+  candleChart("fig-win", e.ganadora, { h: 360, w: 760, label: "Velas semanales de Applied Materials entre 2015 y 2018 con la compra y la venta" });
+  candleChart("fig-back", e.devuelve, { h: 340, w: 760, label: "Velas semanales de TransDigm entre 2018 y 2020 con la compra y la venta" });
 });
 </script>
 </body>

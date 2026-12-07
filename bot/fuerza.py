@@ -237,6 +237,29 @@ def week_text(market: dict, orders: list[dict], state: dict, eq: float, n_ranked
     return [first, second, third]
 
 
+def feed(weeks: list[dict], url: str) -> str:
+    """Fuente RSS 2.0 con el resumen de cada semana: la forma de recibir avisos sin dar ningún dato."""
+    import datetime as dt
+    from xml.sax.saxutils import escape
+    url = url.rstrip("/") + "/"
+    items = []
+    for w in weeks[:30]:
+        d = dt.datetime.fromisoformat(w["date"]).replace(hour=9, tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
+        body = " ".join(w["text"])
+        if w.get("orders"):
+            body += " Órdenes: " + "; ".join(f"{o['symbol']}: {o['kind']}" for o in w["orders"]) + "."
+        items.append(
+            f"<item><title>{escape('Semana del ' + w['date'] + ': ' + w['text'][1])}</title>"
+            f"<link>{url}historial.html#{w['date']}</link><guid isPermaLink=\"false\">fuerza-{w['date']}</guid>"
+            f"<pubDate>{d.strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>"
+            f"<description>{escape(body)}</description></item>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+            "<title>Rotación por fuerza: resumen semanal</title>"
+            f"<link>{url}</link><description>Lo que decide cada fin de semana un sistema de inversión con reglas "
+            "públicas. Cartera simulada. No es asesoramiento.</description><language>es</language>"
+            + "".join(items) + "</channel></rss>\n")
+
+
 def order_label(o: dict) -> str:
     if o["kind"] == "compra":
         return f"Compra en la apertura por {o['value']:,.0f} $".replace(",", ".")

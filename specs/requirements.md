@@ -108,6 +108,8 @@ El bot no se adelanta a la ruptura: compra cuando ya está confirmada y en su re
 - **R-W11** La web DEBE incluir, en lenguaje llano: cómo funciona (todas las reglas), resultados y límites (la prueba con la composición histórica del índice y lo que no se sabe), el registro de cambios de reglas con las ideas descartadas, una introducción al método y una página con la identidad del autor, sus conflictos de interés, las fuentes, la frecuencia de actualización y los riesgos.
 - **R-W12** La web NO DEBE prometer rentabilidades, destacar solo las mejores operaciones, meter prisa ni ofrecer ningún canal de consejo personal. Los datos de ejemplo (`?demo`) DEBEN ir rotulados como inventados y NO DEBEN mostrar un resultado mejor que el del índice.
 
+- **R-W13** Desde el 7 de diciembre de 2026 la web pública DEBE mostrar **solo el segundo sistema** (R-M). El primero sigue funcionando en su cuenta de prueba y generando sus datos para poder compararlos más adelante, pero sus páginas quedan fuera del menú y sin indexar (`w-index.html`, `w-historial.html`). R-W1 a R-W12 se aplican a las páginas del sistema publicado.
+
 ## R-M · Segundo sistema: rotación por fuerza
 
 Sistema independiente del anterior, en paralelo, para compararlos en vivo. Reglas fijadas tras la investigación del
@@ -120,7 +122,7 @@ Sistema independiente del anterior, en paralelo, para compararlos en vivo. Regla
 - **R-M5** **Venta:** toda la posición cuando el valor sale del tercio más fuerte o deja de estar en la lista. **Recorte:** si una posición pesa más del 9,4 % de la cartera, se vende lo necesario para dejarla en el 7,5 %. No hay stops ni objetivos de beneficio.
 - **R-M6** Las órdenes DEBEN ejecutarse, en la simulación, al **precio de apertura de la primera sesión posterior** a la decisión, primero las ventas, con un coste del 0,05 % por operación. Los dividendos de las posiciones se abonan en liquidez y los splits ajustan el número de títulos.
 - **R-M7** El proceso DEBE poder lanzarse cualquier día y repetirse sin efecto: cada orden se ejecuta una sola vez y cada semana se decide una sola vez. Un fallo suyo NO DEBE afectar al primer sistema.
-- **R-M8** La web DEBE mostrar, en una página propia: el resumen de la semana, el estado del filtro, las órdenes con su motivo, la cartera con velas semanales, la clasificación del tramo de compra, la curva frente al S&P 500 con dividendos, las operaciones cerradas, las reglas y el resultado de la simulación con sus reservas. DEBE dejar claro que es una cartera simulada y cumplir R-W12.
+- **R-M8** La web DEBE mostrar: el resumen de la semana, el estado del filtro, las órdenes con su motivo, la cartera con velas semanales, la curva frente al S&P 500 con dividendos (portada); la clasificación completa con buscador (`docs/fuerza_lista.json`); todas las operaciones cerradas con su gráfico y el archivo de semanas; las reglas con ejemplos históricos; el resultado de la simulación con sus reservas, y una fuente RSS (`docs/avisos.xml`). DEBE dejar claro que es una cartera simulada y cumplir R-W12.
 
 ## Fuera de alcance
 

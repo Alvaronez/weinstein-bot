@@ -3,118 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BrAInstein: resultados y límites</title>
-<meta name="description" content="Lo que dio el sistema en una prueba histórica de 2000 a 2026: menos rentabilidad que el S&P 500 y la mitad de caída. Cómo se midió y qué no sabemos.">
+<title>BrAInstein: resultados y límites de la rotación por fuerza</title>
+<meta name="description" content="Lo que dio el sistema en una prueba histórica de 2000 a 2026, cómo se midió, por qué las cifras están infladas y qué no sabemos todavía.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <main class="read">
   <h1>Resultados y límites</h1>
-  <p class="lead">En una prueba histórica de 2000 a 2026, el sistema ganó menos que el S&amp;P 500 y cayó la mitad. Aquí está cómo se midió, el error que cometimos por el camino y lo que todavía no sabemos.</p>
+  <p class="lead">En una simulación de 2000 a 2026 el sistema ganó más que el S&amp;P 500, con caídas de hasta el 39 %. Aquí está cómo se midió, por qué esas cifras están infladas y lo que todavía no sabemos.</p>
 
   <h2>El resultado</h2>
   <div class="scroll"><table>
-    <thead><tr><th>De 2000 a 2026</th><th class="n">BrAInstein</th><th class="n">S&amp;P 500</th></tr></thead>
+    <thead><tr><th>De 2000 a 2026</th><th class="n">Rentabilidad por año</th><th class="n">Mayor caída</th></tr></thead>
     <tbody>
-      <tr><td>Rentabilidad media por año</td><td class="n">+4,5 %</td><td class="n">+8,0 %</td></tr>
-      <tr><td>Mayor caída desde un máximo</td><td class="n">−26 %</td><td class="n">−55 %</td></tr>
-      <tr><td>Año 2002</td><td class="n">−6,7 %</td><td class="n">−24,5 %</td></tr>
-      <tr><td>Año 2008</td><td class="n">−6,2 %</td><td class="n">−36,8 %</td></tr>
+      <tr><td>Rotación por fuerza</td><td class="n">+16,5 %</td><td class="n">−39,5 %</td></tr>
+      <tr><td>Todas las acciones disponibles, a partes iguales</td><td class="n">+11,6 %</td><td class="n">−57 %</td></tr>
+      <tr><td>S&amp;P 500</td><td class="n">+8,0 %</td><td class="n">−55 %</td></tr>
     </tbody>
   </table></div>
-  <p>Dicho en dinero: en ese tiempo el sistema habría multiplicado el capital por algo más de tres, y el índice por siete u ocho. A cambio, quien siguiera el sistema nunca habría visto su cuenta caer más de una cuarta parte, y quien tuviera el índice la vio caer a menos de la mitad.</p>
-  <p>Es una simulación con datos del pasado. No es lo que ha ganado nadie y no dice lo que pasará.</p>
+  <p>Es una simulación con datos del pasado. No es lo que ha ganado nadie y no dice lo que pasará. El resultado en vivo, desde el primer día, está en <a href="index.html">la portada</a>.</p>
+
+  <h2>Por qué la cifra buena es la del medio</h2>
+  <p>La fila que importa no es la del S&amp;P 500, sino la de «todas las acciones disponibles, a partes iguales». La razón es un defecto de los datos que afecta a cualquier prueba de este tipo.</p>
+  <p>A los precios históricos gratuitos les faltan muchas empresas que desaparecieron: las que quebraron y las que fueron compradas. En el año 2000 solo hay datos de la mitad de las empresas que entonces formaban el índice; hoy, de casi todas. Sin las que desaparecieron, cualquier cartera sale mejor de lo que fue.</p>
+  <p>Por eso comparamos el sistema con una cartera que tiene todas las acciones disponibles, sin elegir: lleva exactamente el mismo defecto. Con esos datos, no elegir da un 11,6 % al año, 3,6 puntos más que el índice real. Esa diferencia es el tamaño aproximado del espejismo.</p>
+  <div class="note"><b>Lo que de verdad se puede decir.</b> Con los mismos datos y el mismo defecto, elegir las más fuertes rindió entre 2 y 5 puntos más al año que tenerlas todas. No sabemos cuánto de esa ventaja sobreviviría con datos completos.</div>
 
   <h2>Cuándo gana y cuándo pierde</h2>
   <figure>
-    <div class="legend"><span><i style="background:var(--bot)"></i>BrAInstein</span><span><i style="background:var(--spy)"></i>S&amp;P 500</span></div>
+    <div class="legend"><span><i style="background:var(--bot)"></i>Rotación por fuerza</span><span><i style="background:var(--mute)"></i>Todas, a partes iguales</span><span><i style="background:var(--spy)"></i>S&amp;P 500</span></div>
     <div class="chart" id="fig-periods"></div>
-    <figcaption>Rentabilidad media por año en cada periodo. El sistema fue mejor en la década de las dos grandes caídas y mucho peor en los años de subida continua.</figcaption>
+    <figcaption>Rentabilidad media por año en cada periodo. De 2010 a 2016 el sistema quedó por debajo de tener todas las acciones.</figcaption>
     <details><summary>Ver los datos en tabla</summary><div class="scroll" id="tab-periods"></div></details>
   </figure>
-  <p>El patrón es claro. Cuando el mercado cae o no va a ninguna parte, el sistema se queda en liquidez y pierde poco. Cuando el mercado sube sin pausa, el sistema entra tarde, sale con cada susto y se queda muy atrás.</p>
-  <div class="note"><b>Lo que esto significa.</b> La prueba no respalda que este sistema gane más que un fondo que replique el índice. Lo que muestra es un perfil defensivo: menos rentabilidad a cambio de caídas mucho menores.</div>
+  <ul>
+    <li>Ganó al S&amp;P 500 en 20 de los 27 años, y perdió frente a él en 7.</li>
+    <li>El último tramo pesa mucho: sin contar 2026, la rentabilidad baja al 14,9 % al año.</li>
+    <li>En 2008 perdió un 11,5 %, frente al 36,8 % del índice. En 2022, un 5,2 % frente al 16,6 %. El filtro de mercado es el que hace ese trabajo.</li>
+  </ul>
+
+  <h2>No es un sistema tranquilo</h2>
+  <ul>
+    <li><b>Nueve caídas de más del 20 %</b> en 27 años.</li>
+    <li><b>La mayor, del 39,5 %, duró siete semanas</b> de octubre y noviembre de 2026, con el índice casi plano. La cartera estaba concentrada en empresas del mismo tipo, que cayeron juntas.</li>
+    <li><b>En 2020 llegó a caer un 35 %</b>, aunque terminó el año en positivo.</li>
+    <li><b>Devuelve beneficios.</b> De cada cuatro operaciones que acabaron en pérdida, una había llegado a ir ganando más de un 10 %. Las ganadoras cerraron con un 28 % de media tras haber llegado a un 43 %.</li>
+    <li><b>Pierde a menudo.</b> El 43 % de las operaciones se cerró en pérdida, con un 13 % de pérdida media.</li>
+  </ul>
 
   <h2>Cómo se hizo la prueba</h2>
   <ul>
-    <li><b>Con las empresas que estaban en el índice en cada momento</b>, no con las de hoy. Se usó la lista histórica de componentes del S&amp;P 500: 1.097 empresas desde el año 2000.</li>
-    <li><b>Sin mirar el futuro.</b> Cada viernes simulado, el programa solo ve los datos conocidos hasta ese día.</li>
-    <li><b>Como una cartera real:</b> 15 posiciones como máximo, sin dinero prestado y con un coste del 0,05 % en cada compra y cada venta.</li>
-    <li><b>Sin escoger el mejor camino.</b> Cuando hay más señales que huecos, la simulación elige al azar, y el resultado es la media de decenas de repeticiones.</li>
-    <li><b>Con las reglas de compra, tamaño y venta que usa hoy el bot.</b> La rotación no está incluida: probada aparte en el mismo índice, suma entre 0,2 y 0,5 puntos al año. Los precios son de Yahoo Finance.</li>
+    <li><b>Con las empresas que estaban en el índice en cada momento</b>, no con las de hoy.</li>
+    <li><b>Sin mirar el futuro.</b> Cada viernes simulado, el programa solo ve los datos conocidos hasta ese día y ejecuta en la apertura siguiente.</li>
+    <li><b>Como una cartera real:</b> 20 posiciones como máximo, sin dinero prestado, con un coste del 0,05 % por operación y la liquidez sin rendir nada.</li>
+    <li><b>Con las reglas que usa hoy el programa.</b> Los precios son de Yahoo Finance, ajustados por dividendos.</li>
   </ul>
 
-  <h2>El error que cometimos al medirlo</h2>
-  <p>Las primeras pruebas daban un resultado espectacular: un 18 % al año durante diez años. Era falso, y conviene contar por qué, porque es el error más común en este tipo de pruebas.</p>
-  <figure>
-    <div class="chart" id="fig-bias"></div>
-    <figcaption>La misma prueba de diez años, con las mismas reglas. Lo único que cambia es la lista de empresas.</figcaption>
-  </figure>
-  <p>Probamos con las empresas que están hoy en el índice. Pero las que están hoy son, por definición, las que han ido bien: las que quebraron o se hundieron ya no están. Al usar esa lista, el programa «sabía» sin querer qué empresas iban a sobrevivir y crecer.</p>
-  <p>Al repetir la prueba con las empresas que estaban en el índice en cada momento, el 18 % se quedó en un 3,4 %. En los datos se ve de dónde venía la diferencia: las compras hechas mientras la empresa pertenecía al índice ganaron de media un 0,9 %, y las hechas antes de que entrara o después de que saliera, un 6,9 %.</p>
-  <p>Casi todo el resultado inicial era ese espejismo. Publicamos el resultado corregido.</p>
+  <h2>Las comprobaciones</h2>
+  <p>Un resultado bueno en una simulación puede ser casualidad o un ajuste a los datos. Estas son las pruebas que se le hicieron para intentar tumbarlo:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>Cambiar las 26 semanas por entre 13 y 39</td><td>Entre 13 % y 16,5 % al año: no depende de un número exacto</td></tr>
+      <tr><td>Ordenar cada valor por la fuerza de otro al azar</td><td>9,3 % al año: sin la fuerza, la ventaja desaparece</td></tr>
+      <tr><td>Treinta sorteos con el 70 % de los valores</td><td>Gana a tenerlas todas en los 30, por 2,5 puntos de media</td></tr>
+      <tr><td>Las mismas reglas en otro índice, el de empresas medianas (2011 a 2026)</td><td>15,8 % frente a 12,3 % de tenerlas todas</td></tr>
+      <tr><td>Costes diez veces mayores</td><td>14,5 % al año</td></tr>
+      <tr><td>Ejecutar con dos semanas de retraso</td><td>14,6 % al año</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>Lo que no sabemos</h2>
   <ul>
-    <li><b>Faltan empresas.</b> De las 1.097 que han pasado por el índice, 378 no tienen precios disponibles, sobre todo las que desaparecieron. No sabemos cuánto cambiaría el resultado con ellas.</li>
-    <li><b>Las reglas se ajustaron mirando estos mismos datos.</b> Eso hace que cualquier prueba salga mejor de lo que saldrá el futuro.</li>
-    <li><b>Los costes reales pueden ser mayores.</b> Con un 0,5 % por operación en vez de un 0,05 %, la rentabilidad baja 1,4 puntos al año.</li>
-    <li><b>La cuenta en vivo es de prueba.</b> El bróker simula las ejecuciones; con dinero real los precios pueden ser peores.</li>
-    <li><b>Lleva muy poco tiempo en marcha.</b> Empezó el 27 de noviembre de 2026. Harán falta años para que el resultado en vivo diga algo.</li>
-    <li><b>No se cuentan impuestos ni el cambio de divisa.</b> Todo está en dólares.</li>
+    <li><b>Cuánto queda con datos completos.</b> Es la reserva más importante, y no tiene arreglo con datos gratuitos.</li>
+    <li><b>Cuánto es ajuste al pasado.</b> Se probaron decenas de variantes sobre los mismos datos antes de elegir esta. Se eligió por coincidir en dos índices distintos, no por ser la mejor, pero el riesgo existe.</li>
+    <li><b>Si seguirá funcionando.</b> El efecto en el que se apoya está muy estudiado, y también tiene años enteros en los que no aparece.</li>
+    <li><b>Cómo se comporta con dinero real.</b> La cartera en vivo es simulada y siempre consigue el precio de apertura.</li>
+    <li><b>Impuestos y divisa.</b> No se cuentan. Todo está en dólares, y el sistema rota bastante: unas 37 operaciones cerradas al año.</li>
   </ul>
 
-  <h2>Lo que se probó y no funcionó</h2>
-  <p>También se publican las ideas descartadas. Entre otras: comprar por tramos, exigir más fuerza relativa, ajustar el riesgo según las pérdidas recientes, filtrar por cercanía a máximos, añadir materias primas y vender el índice en corto en las caídas. Ninguna mejoró el resultado de forma fiable. El detalle está en el <a href="versiones.html">registro de cambios</a>.</p>
-
-  <h2>Los datos, para quien quiera comprobarlo</h2>
-  <ul>
-    <li><a id="l-ops" href="#">Todas las operaciones de la prueba de 2000 a 2026</a> (archivo de datos).</li>
-    <li><a id="l-src" href="#">De dónde sale la lista histórica del índice</a>.</li>
-    <li><a href="replay.html">Qué habría hecho el sistema, semana a semana, en 46 valores conocidos</a>.</li>
-    <li><a href="index.html">El resultado en vivo de la cuenta de prueba</a>, desde el primer día.</li>
-  </ul>
+  <h2>Lo que se probó y no se incorporó</h2>
+  <p>Vender al perder la media de 30 semanas, stops que siguen al precio, salir de todo con el mercado bajista, repartir el tamaño según lo que se mueve cada valor, tener más posiciones, medir la fuerza a un año y dejar la liquidez en bonos. Ninguna mejoró el resultado de forma consistente en los dos índices. El detalle está en el <a id="l-report" href="#">informe de la investigación</a>.</p>
+  <p>Este sistema sustituye en la web a uno anterior, basado en comprar rupturas, que en la misma prueba dio un 4,5 % al año. La historia está en el <a href="versiones.html">registro de cambios</a>.</p>
 </main>
 
 <script src="site.js"></script>
 <script>
-$("l-ops").href = "backtest/largo_operaciones.csv";
-$("l-src").href = REPO + "/blob/main/universe/FUENTES.md";
-
-/* Barras horizontales emparejadas: el sistema y el índice. */
-function pairBars(el, rows, o = {}) {
-  const vals = rows.flatMap(r => [r.a, r.b]), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
-  const W = fitW($(el), 720), rowH = 82, m = { t: 2, l: lo < 0 ? 62 : 0, r: 70, b: 6 }, H = m.t + m.b + rows.length * rowH;
-  const x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
-  const bar = (v, yy, col) => {
-    const x0 = x(Math.min(0, v)), w = Math.max(2, Math.abs(x(v) - x(0)));
-    return `<rect x="${x0}" y="${yy}" width="${w}" height="20" rx="3" fill="${col}"/>` +
-      `<text x="${v >= 0 ? x0 + w + 6 : x0 - 6}" y="${yy + 15}" text-anchor="${v >= 0 ? "start" : "end"}" font-size="13.5" fill="var(--ink)" style="font-variant-numeric:tabular-nums">${pct(v, 1)}</text>`;
-  };
-  $(el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || ""}">` + rows.map((r, i) => {
-    const y0 = m.t + i * rowH + 24;
-    return `<text x="0" y="${y0 - 8}" font-size="13.5" fill="var(--ink2)">${r.label}</text>` +
-      bar(r.a, y0, "var(--bot)") + bar(r.b, y0 + 22, "var(--spy)");
-  }).join("") + "</svg>";
-}
-
+$("l-report").href = REPO + "/blob/main/backtest/rotacion.md";
 const periods = [
-  { label: "2000 a 2010", a: 4.0, b: -0.9 },
-  { label: "2010 a 2016", a: 6.6, b: 12.5 },
-  { label: "2016 a 2026", a: 3.7, b: 14.5 },
-  { label: "Todo el periodo", a: 4.5, b: 8.0 },
+  { label: "2000 a 2010", v: [13.9, 7.9, -0.9] },
+  { label: "2010 a 2016", v: [12.5, 15.0, 12.5] },
+  { label: "2016 a 2026", v: [22.0, 12.9, 14.5] },
+  { label: "Todo el periodo", v: [16.5, 11.6, 8.0] },
 ];
-pairBars("fig-periods", periods, { label: "Rentabilidad anual del sistema y del S&P 500 por periodos" });
-table("tab-periods", [{ h: "Periodo", f: r => r.label }, { h: "BrAInstein", n: 1, f: r => pct(r.a, 1) }, { h: "S&P 500", n: 1, f: r => pct(r.b, 1) }], periods, "");
-
-(function bias() {
-  const W = fitW($("fig-bias"), 720), rows = [["Con las empresas que hoy están en el índice", 18.2, "var(--mute)"], ["Con las que estaban en cada momento", 3.4, "var(--bot)"]];
-  const x = v => v / 20 * (W - 110);
-  $("fig-bias").innerHTML = `<svg viewBox="0 0 ${W} 130" role="img" aria-label="Rentabilidad anual de la misma prueba con dos listas de empresas">` +
-    rows.map(([l, v, c], i) => `<text x="0" y="${18 + i * 64}" font-size="13.5" fill="var(--ink)">${l}</text>
-      <rect x="0" y="${26 + i * 64}" width="${x(v)}" height="22" rx="3" fill="${c}"/>
-      <text x="${x(v) + 8}" y="${42 + i * 64}" font-size="14" font-weight="600" fill="var(--ink)">${pct(v, 1)} al año</text>`).join("") + "</svg>";
+(function bars() {
+  const box = $("fig-periods"), cols = ["var(--bot)", "var(--mute)", "var(--spy)"];
+  const vals = periods.flatMap(p => p.v), lo = Math.min(0, ...vals), hi = Math.max(...vals);
+  const W = fitW(box, 720), rowH = 104, m = { l: lo < 0 ? 62 : 0, r: 70 }, H = periods.length * rowH + 6;
+  const x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rentabilidad anual del sistema, de todas las acciones a partes iguales y del S&P 500, por periodos">` +
+    periods.map((p, i) => {
+      const y0 = i * rowH + 24;
+      return `<text x="0" y="${y0 - 8}" font-size="13.5" fill="var(--ink2)">${p.label}</text>` + p.v.map((v, k) => {
+        const x0 = x(Math.min(0, v)), w = Math.max(2, Math.abs(x(v) - x(0))), yy = y0 + k * 22;
+        return `<rect x="${x0}" y="${yy}" width="${w}" height="20" rx="3" fill="${cols[k]}"/>` +
+          `<text x="${v >= 0 ? x0 + w + 6 : x0 - 6}" y="${yy + 15}" text-anchor="${v >= 0 ? "start" : "end"}" font-size="13.5" fill="var(--ink)" style="font-variant-numeric:tabular-nums">${pct(v, 1)}</text>`;
+      }).join("");
+    }).join("") + "</svg>";
 })();
+table("tab-periods", [{ h: "Periodo", f: r => r.label }, { h: "Rotación por fuerza", n: 1, f: r => pct(r.v[0], 1) },
+  { h: "Todas, a partes iguales", n: 1, f: r => pct(r.v[1], 1) }, { h: "S&P 500", n: 1, f: r => pct(r.v[2], 1) }], periods, "");
 </script>
 </body>
 </html>
