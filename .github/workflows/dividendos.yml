@@ -1,0 +1,36 @@
+name: Dividendos para pruebas
+
+on:
+  workflow_dispatch:
+    inputs:
+      listas:
+        description: "Listas separadas por espacios"
+        default: "sp500_hist"
+
+permissions:
+  contents: write
+
+jobs:
+  dividendos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Descargar dividendos y cierres sin ajustar
+        run: python -m tools.dividendos dividendos ${{ inputs.listas }}
+      - name: Guardar en una rama de datos (fuera de main)
+        run: |
+          git config user.name "weinstein-bot"
+          git config user.email "actions@users.noreply.github.com"
+          mv dividendos /tmp/dividendos
+          git checkout --orphan datos-div
+          git rm -rfq .
+          mv /tmp/dividendos dividendos
+          git add dividendos
+          git commit -qm "Dividendos semanales para pruebas"
+          git push -f origin datos-div
