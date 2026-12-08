@@ -126,6 +126,15 @@ EXPERIMENTS = {
         ("nivel_fuerza", {"entry.mode": "anticipada", "entry.pre_filter": "nivel", "entry.confirm": "fuerza"}),
         ("nivel_completa", {"entry.mode": "anticipada", "entry.pre_filter": "nivel", "entry.confirm": "completa"}),
     ],
+    # idea: stop de compra sobre el máximo de una ruptura fallida de la MM30 (doble techo), con la fuerza relativa
+    # negativa durante la ruptura fallida y positiva en el precio de la orden
+    "doble": [
+        ("doble", {"entry.mode": "anticipada", "entry.pre_filter": "doble", "entry.confirm": "ninguna"}),
+        ("doble_fuerza", {"entry.mode": "anticipada", "entry.pre_filter": "doble", "entry.confirm": "fuerza"}),
+        ("doble_completa", {"entry.mode": "anticipada", "entry.pre_filter": "doble", "entry.confirm": "completa"}),
+        ("doble_cualquiera", {"entry.mode": "anticipada", "entry.pre_filter": "doble_cualquiera",
+                              "entry.confirm": "ninguna"}),
+    ],
     "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
         ("v3", {}),
         ("r15", {"risk.risk_per_trade": 0.015}),

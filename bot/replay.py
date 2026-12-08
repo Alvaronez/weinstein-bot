@@ -160,9 +160,12 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             armed = None
         if mode == "anticipada" and pos is None:
             pf = cfg["entry"].get("pre_filter", "estricto")
-            pre = strategy.pre_breakout(wt, cfg, "nivel" if pf == "nivel" else pf == "estricto")
+            if pf in ("doble", "doble_cualquiera"):
+                pre = strategy.double_top(wt, cfg, pf == "doble")
+            else:
+                pre = strategy.pre_breakout(wt, cfg, "nivel" if pf == "nivel" else pf == "estricto")
             if pre and mstage != 4:
-                if pf == "nivel":   # tamaño completo según la fuerza relativa que tendría al ejecutarse; admite escalones
+                if pf in ("nivel", "doble", "doble_cualquiera"):   # tamaño completo según la fuerza estimada; admite escalones
                     full = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage, pre["mrs_est"])
                     if full >= 1:
                         buys.append({"new": True, "kind": "ruptura", "trigger": pre["trigger"], "qty": full,
@@ -171,7 +174,9 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
                                      "sig": {"vol_ratio": None, "mrs": pre["mrs_est"], "room_pct": pre["room_pct"],
                                              "risk_pct": pre["risk_pct"], "mrs_est": pre["mrs_est"],
                                              "dist_pct": pre["dist_pct"], "mrs_now": pre["mrs_now"],
-                                             "stage": pre["stage"], "kind": "ruptura"}})
+                                             "stage": pre["stage"], "kind": "ruptura",
+                                             **{k: pre[k] for k in ("run_weeks", "age", "since_fail", "rs_max",
+                                                                    "over_sma") if k in pre}}})
                 else:
                     half = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage) // 2
                     if half >= 1:

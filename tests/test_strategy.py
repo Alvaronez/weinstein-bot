@@ -184,3 +184,26 @@ def test_prueba_orden_en_el_nivel_que_deja_la_fuerza_relativa_positiva():
     floja.loc[floja.index[-1], "mrs"] = -(pre["dist_pct"] / 2)   # hoy negativa; con la ruptura pasaría a positiva
     assert strategy.pre_breakout(floja, CFG, "nivel")["mrs_est"] > 0
     assert strategy.confirmation(analyzed(BREAKOUT), CFG, pre["level"], "fuerza")[0]
+
+
+def test_prueba_doble_techo_tras_ruptura_fallida_de_la_media():
+    import numpy as np
+    import pandas as pd
+    n = 60
+    close = np.r_[np.full(40, 90.0), [101, 104, 108, 106, 103], [97, 95, 96, 98, 99], np.full(10, 99.0)]
+    w = pd.DataFrame({"close": close, "high": close * 1.01, "low": close * 0.99, "open": close,
+                      "sma": np.full(n, 100.0), "mrs": np.full(n, -4.0), "stage": 1, "slope": 0.0, "atr": 3.0,
+                      "volume": 1e6, "vol_ratio": 1.0}, index=pd.date_range("2024-01-05", periods=n, freq="W-FRI"))
+    pre = strategy.double_top(w, CFG)
+    assert pre and abs(pre["level"] - 108 * 1.01) < 1e-6 and pre["trigger"] > pre["level"] > 99
+    assert pre["rs_max"] <= 0 and pre["mrs_est"] > 0 and pre["run_weeks"] == 5 and pre["stop"] < 100
+    fuerte = w.copy()
+    fuerte.iloc[42, fuerte.columns.get_loc("mrs")] = 3.0     # la ruptura fallida sí tuvo fuerza positiva
+    assert strategy.double_top(fuerte, CFG) is None and strategy.double_top(fuerte, CFG, False)
+    hundida = w.copy()
+    hundida["mrs"] = -30.0                                    # ni superando el techo quedaría con fuerza positiva
+    assert strategy.double_top(hundida, CFG) is None
+    superado = w.copy()
+    superado.iloc[-3, superado.columns.get_loc("high")] = 112.0   # el techo ya se superó después
+    assert strategy.double_top(superado, CFG) is None
+    assert strategy.double_top(w.iloc[:44], CFG) is None      # aún no ha cerrado bajo la media

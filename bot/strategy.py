@@ -290,6 +290,67 @@ def pre_breakout(w: pd.DataFrame, cfg: dict, strict) -> dict | None:
             "mrs_now": None if pd.isna(r["mrs"]) else round(float(r["mrs"]), 1), "stage": int(r["stage"])}
 
 
+def double_top(w: pd.DataFrame, cfg: dict, rs_rule: bool = True) -> dict | None:
+    """SOLO PARA PRUEBAS. Orden de compra sobre el máximo de una ruptura fallida de la MM30 (doble techo).
+
+    Patrón: el precio cierra sobre la MM30, marca un máximo y vuelve a cerrar por debajo de la media (ruptura
+    fallida). Desde ese cierre se coloca un stop de compra sobre aquel máximo, mientras no se haya superado.
+    Con rs_rule, la fuerza relativa no llegó a ser positiva durante la ruptura fallida y el precio de la orden,
+    de ejecutarse, la deja por encima de cero.
+    """
+    e = cfg["entry"]
+    n = len(w)
+    c, s, h, m = w["close"].values, w["sma"].values, w["high"].values, w["mrs"].values
+    t = n - 1
+    close, sma = float(c[t]), float(s[t])
+    if np.isnan(sma) or close < e["min_price"]:
+        return None
+    max_age = e.get("double_max_age", 52)
+    f = None   # semana más reciente que cierra bajo la media tras haber cerrado por encima
+    for i in range(t, max(t - max_age, 1), -1):
+        if np.isnan(s[i - 1]):
+            break
+        if c[i] < s[i] and c[i - 1] > s[i - 1]:
+            f = i
+            break
+    if f is None:
+        return None
+    a = f - 1   # primera semana de la racha sobre la media
+    while a - 1 >= 0 and not np.isnan(s[a - 1]) and c[a - 1] > s[a - 1]:
+        a -= 1
+    if a == 0 or np.isnan(s[a - 1]):
+        return None
+    peak = a + int(np.argmax(h[a:f + 1]))
+    level = float(h[peak])
+    if t - peak > max_age or level <= close or (f < t and float(h[f + 1:].max()) >= level):
+        return None
+    rs_run = m[a:f]
+    rs_max = None if np.isnan(rs_run).any() else float(rs_run.max())
+    if rs_rule and (rs_max is None or rs_max > 0):
+        return None
+    trigger = round_price(level * (1 + e["trigger_buffer"]))
+    if trigger <= sma:
+        return None
+    est = None if np.isnan(m[t]) else (trigger / close * (1 + float(m[t]) / 100) - 1) * 100
+    if rs_rule and (est is None or est <= 0):
+        return None
+    above = [x["level"] for x in zones_above(w, cfg) if x["confirmed"] and x["level"] > level * 1.001]
+    next_res = min(above) if above else None
+    if next_res is not None and next_res / trigger - 1 < e["min_room"]:
+        return None
+    pivot = origin_low(w, cfg["stops"]["swing_window"], t)
+    stop = round_price(min(pivot, sma) * (1 - cfg["stops"]["buffer"]))
+    if stop >= trigger:
+        return None
+    return {"level": level, "trigger": trigger, "stop": stop,
+            "room_pct": None if next_res is None else round((next_res / trigger - 1) * 100, 1),
+            "risk_pct": round((trigger - stop) / trigger * 100, 1),
+            "mrs_est": None if est is None else round(est, 1), "dist_pct": round((trigger / close - 1) * 100, 1),
+            "mrs_now": None if np.isnan(m[t]) else round(float(m[t]), 1), "stage": int(w["stage"].iloc[-1]),
+            "run_weeks": f - a, "age": t - peak, "since_fail": t - f,
+            "rs_max": None if rs_max is None else round(rs_max, 1), "over_sma": bool(close > sma)}
+
+
 def confirmation(w: pd.DataFrame, cfg: dict, level: float, full) -> tuple[bool, str]:
     """SOLO PARA PRUEBAS. Revisión del fin de semana de una compra anticipada.
 
