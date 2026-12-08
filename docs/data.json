@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-05 17:17 UTC",
- "cash": 100000.0,
+ "updated": "2026-12-08 02:33 UTC",
+ "cash": 98044.93,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-05",
-  "equity": 100000.0,
+  "last_date": "2026-12-08",
+  "equity": 99938.53,
   "start_equity": 100000.0,
-  "return_pct": 0.0,
-  "spy_return_pct": -0.03,
-  "alpha_pct": 0.03,
+  "return_pct": -0.06,
+  "spy_return_pct": -0.99,
+  "alpha_pct": 0.92,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 8,
+  "days": 11,
   "weeks": 2
  },
  "curve": [
@@ -52,9 +52,28 @@
    "d": "2026-12-05",
    "bot": 100.0,
    "spy": 99.97
+  },
+  {
+   "d": "2026-12-08",
+   "bot": 99.94,
+   "spy": 99.01
   }
  ],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "GEN",
+   "qty": 60.0,
+   "avg": 32.58,
+   "price": 31.56,
+   "pnl_pct": -3.14,
+   "weight_pct": 1.9,
+   "stage": null,
+   "stop": 20.14,
+   "analysis": "Pendiente del análisis del próximo fin de semana",
+   "entry_date": "2026-12-08",
+   "flags": []
+  }
+ ],
  "orders": [
   {
    "symbol": "CLX",
@@ -63,7 +82,7 @@
    "qty": 21.0,
    "stop_price": null,
    "limit_price": 102.1,
-   "status": "accepted",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 101.09 (2 toques) hace 3 sem. con 2.1× de volumen; MRS +10.6; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 95.76)"
   },
@@ -74,42 +93,20 @@
    "qty": 31.0,
    "stop_price": null,
    "limit_price": 97.25,
-   "status": "accepted",
-   "tif": "gtc",
-   "reason": "Fase 2; rompió 96.29 (3 toques) hace 4 sem. con 2.2× de volumen; MRS +22.8; subida libre; stop a un 16 % (pivote 82.43, MM30 90.56)"
-  },
-  {
-   "symbol": "EW",
-   "kind": "Compra en retroceso a 97,25 $",
-   "side": "buy",
-   "qty": 18.0,
-   "stop_price": null,
-   "limit_price": 97.25,
-   "status": "pending_cancel",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 96.29 (3 toques) hace 4 sem. con 2.2× de volumen; MRS +22.8; subida libre; stop a un 16 % (pivote 82.43, MM30 90.56)"
   },
   {
    "symbol": "GEN",
-   "kind": "Compra tras ruptura confirmada a 32,59 $",
-   "side": "buy",
+   "kind": "Stop de pérdidas en 20,14 $",
+   "side": "sell",
    "qty": 60.0,
-   "stop_price": null,
-   "limit_price": 32.59,
-   "status": "accepted",
+   "stop_price": 20.14,
+   "limit_price": null,
+   "status": "new",
    "tif": "gtc",
-   "reason": "Fase 2; rompió 31.20 (2 toques) esta semana con 2.6× de volumen; MRS +26.9; subida libre; stop a un 38 % (pivote 20.34, MM30 27.02)"
-  },
-  {
-   "symbol": "MSI",
-   "kind": "Compra en retroceso a 503,99 $",
-   "side": "buy",
-   "qty": 3.0,
-   "stop_price": null,
-   "limit_price": 503.99,
-   "status": "pending_cancel",
-   "tif": "gtc",
-   "reason": ""
+   "reason": "Protege la posición abierta"
   },
   {
    "symbol": "SWK",
@@ -118,12 +115,20 @@
    "qty": 23.0,
    "stop_price": null,
    "limit_price": 106.22,
-   "status": "accepted",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)"
   }
  ],
- "trades": [],
+ "trades": [
+  {
+   "symbol": "GEN",
+   "side": "buy",
+   "qty": 60.0,
+   "price": 32.5845,
+   "date": "2026-12-07"
+  }
+ ],
  "analysis": {
   "date": "2026-12-05",
   "market": {

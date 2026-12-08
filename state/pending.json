@@ -1,17 +1,4 @@
 {
-  "GEN": {
-    "stop": 20.14,
-    "qtys": [
-      60
-    ],
-    "reason": "Fase 2; rompió 31.20 (2 toques) esta semana con 2.6× de volumen; MRS +26.9; subida libre; stop a un 38 % (pivote 20.34, MM30 27.02)",
-    "zone": 31.2,
-    "rank": 0,
-    "atr": 2.4328,
-    "full": 60,
-    "mrs": 26.9,
-    "rotation": false
-  },
   "SWK": {
     "stop": 84.85,
     "qtys": [

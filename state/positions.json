@@ -1,1 +1,17 @@
-{}
+{
+  "GEN": {
+    "stop": 20.14,
+    "entry_date": "2026-12-08",
+    "flags": [],
+    "tranches": 1,
+    "zone": 31.2,
+    "reason": "Fase 2; rompió 31.20 (2 toques) esta semana con 2.6× de volumen; MRS +26.9; subida libre; stop a un 38 % (pivote 20.34, MM30 27.02)",
+    "qty0": 60.0,
+    "adds": 0,
+    "e0": 32.5845,
+    "atr0": 2.4328,
+    "full": 60,
+    "steps": 0,
+    "qty": 60.0
+  }
+}
