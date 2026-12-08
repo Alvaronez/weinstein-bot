@@ -171,3 +171,16 @@ def test_v1_una_sola_compra_con_tamano_completo_y_fuerza_relativa_minima():
     exigente = {**LIVE, "entry": {**LIVE["entry"], "min_mrs": 1e6}}
     setup, reason, _ = strategy.check_entry(w, exigente)
     assert setup is None and "fuerza relativa" in reason
+
+
+def test_prueba_orden_en_el_nivel_que_deja_la_fuerza_relativa_positiva():
+    w = analyzed(STAGE2_SETUP)
+    pre = strategy.pre_breakout(w, CFG, "nivel")
+    assert pre and pre["mrs_est"] > 0 and pre["dist_pct"] > 0 and pre["stop"] < pre["trigger"]
+    debil = w.copy()
+    debil.loc[debil.index[-1], "mrs"] = -60.0   # ni rompiendo la resistencia quedaría con fuerza positiva
+    assert strategy.pre_breakout(debil, CFG, "nivel") is None
+    floja = w.copy()
+    floja.loc[floja.index[-1], "mrs"] = -(pre["dist_pct"] / 2)   # hoy negativa; con la ruptura pasaría a positiva
+    assert strategy.pre_breakout(floja, CFG, "nivel")["mrs_est"] > 0
+    assert strategy.confirmation(analyzed(BREAKOUT), CFG, pre["level"], "fuerza")[0]

@@ -147,7 +147,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             pos["sig"]["mrs"] = None if pd.isna(rw["mrs"]) else round(float(rw["mrs"]), 1)
             how = cfg["entry"].get("confirm", "completa")
             pos["confirmed"] = strategy.confirmation(wt, cfg, pos["zone"], True)[0]
-            ok, why_not = (True, "") if how == "ninguna" else strategy.confirmation(wt, cfg, pos["zone"], how == "completa")
+            ok, why_not = (True, "") if how == "ninguna" else strategy.confirmation(
+                wt, cfg, pos["zone"], {"completa": True, "fuerza": "fuerza"}.get(how, False))
             if not ok and not any(k == "salida" for k, _, _ in sells):
                 sells = [("salida", 1.0, f"ruptura no confirmada: {why_not}")]
 
@@ -158,13 +159,25 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
         if pos is not None:
             armed = None
         if mode == "anticipada" and pos is None:
-            pre = strategy.pre_breakout(wt, cfg, cfg["entry"].get("pre_filter", "estricto") == "estricto")
+            pf = cfg["entry"].get("pre_filter", "estricto")
+            pre = strategy.pre_breakout(wt, cfg, "nivel" if pf == "nivel" else pf == "estricto")
             if pre and mstage != 4:
-                half = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage) // 2
-                if half >= 1:
-                    buys.append({"kind": "ruptura", "trigger": pre["trigger"], "qty": half, "stop": pre["stop"],
-                                 "zone": pre["level"], "sig": {"vol_ratio": None, "mrs": None,
-                                                               "room_pct": pre["room_pct"], "risk_pct": pre["risk_pct"]}})
+                if pf == "nivel":   # tamaño completo según la fuerza relativa que tendría al ejecutarse; admite escalones
+                    full = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage, pre["mrs_est"])
+                    if full >= 1:
+                        buys.append({"new": True, "kind": "ruptura", "trigger": pre["trigger"], "qty": full,
+                                     "stop": pre["stop"], "zone": pre["level"], "full": full,
+                                     "atr": float(wt["atr"].iloc[-1]),
+                                     "sig": {"vol_ratio": None, "mrs": pre["mrs_est"], "room_pct": pre["room_pct"],
+                                             "risk_pct": pre["risk_pct"], "mrs_est": pre["mrs_est"],
+                                             "dist_pct": pre["dist_pct"], "mrs_now": pre["mrs_now"],
+                                             "stage": pre["stage"], "kind": "ruptura"}})
+                else:
+                    half = strategy.position_size(equity, pre["trigger"], pre["stop"], cfg, mstage) // 2
+                    if half >= 1:
+                        buys.append({"kind": "ruptura", "trigger": pre["trigger"], "qty": half, "stop": pre["stop"],
+                                     "zone": pre["level"], "sig": {"vol_ratio": None, "mrs": None,
+                                                                   "room_pct": pre["room_pct"], "risk_pct": pre["risk_pct"]}})
         elif pos is None or can_add:
             setup, reason, had = strategy.check_entry(wt, cfg)
             if armed and pos is None and (not had or not setup):
@@ -378,7 +391,8 @@ def simulate(symbol: str, daily: pd.DataFrame, bench_daily: pd.DataFrame, cfg: d
             for b_ in buys:
                 if b_.get("new") and not b_.get("done"):
                     misses.append({"week": _d(date), "kind": b_["kind"], "mrs": b_["sig"].get("mrs"),
-                                   "limit": b_["limit"]})
+                                   "limit": b_.get("limit", b_.get("trigger")), "dist_pct": b_["sig"].get("dist_pct"),
+                                   "mrs_est": b_["sig"].get("mrs_est")})
 
     last = w.iloc[-1]
     open_pos = None

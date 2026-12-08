@@ -246,24 +246,30 @@ def check_entry(w: pd.DataFrame, cfg: dict) -> tuple[dict | None, str, bool]:
     }, reason, True
 
 
-def pre_breakout(w: pd.DataFrame, cfg: dict, strict: bool) -> dict | None:
-    """SOLO PARA PRUEBAS. Orden de compra anticipada: stop de compra justo sobre la resistencia más cercana.
+def pre_breakout(w: pd.DataFrame, cfg: dict, strict) -> dict | None:
+    """SOLO PARA PRUEBAS. Orden de compra anticipada: stop de compra justo sobre una resistencia.
 
     strict=True exige ya Fase 2 (o salida de base) y fuerza relativa positiva antes de la ruptura;
-    strict=False solo exige precio sobre la MM30 y deja el resto para la revisión del fin de semana.
+    strict=False solo exige precio sobre la MM30 y deja el resto para la revisión del fin de semana;
+    strict="nivel" exige precio sobre la MM30 y que el precio de la orden, de ejecutarse, deje la fuerza
+    relativa de Mansfield por encima de cero (aunque hoy sea negativa): se elige la resistencia más cercana
+    que lo cumple.
     """
     e, rc = cfg["entry"], cfg["resistance"]
     r = w.iloc[-1]
     close, sma = float(r["close"]), float(r["sma"])
     if pd.isna(r["sma"]) or close < e["min_price"] or close <= sma:
         return None
-    if strict:
+    if strict is True:
         stage = int(r["stage"])
         starting = stage == 1 and r["slope"] >= 0
         if (stage != 2 and not starting) or pd.isna(r["mrs"]) or r["mrs"] <= 0:
             return None
     zones = zones_above(w, cfg)
     valid = [z for z in zones if z["touches"] >= 2 or z["age"] >= rc["min_base_weeks"]]
+    mrs_at = lambda price: None if pd.isna(r["mrs"]) else (price / close * (1 + float(r["mrs"]) / 100) - 1) * 100
+    if strict == "nivel":   # con el índice quieto, la fuerza relativa sube en la misma proporción que el precio
+        valid = [z for z in valid if (mrs_at(z["level"] * (1 + e["trigger_buffer"])) or -1) > 0]
     if not valid:
         return None
     z = valid[0]
@@ -276,13 +282,20 @@ def pre_breakout(w: pd.DataFrame, cfg: dict, strict: bool) -> dict | None:
     stop = round_price(min(pivot, sma) * (1 - cfg["stops"]["buffer"]))
     if stop >= trigger:
         return None
+    est = mrs_at(trigger)
     return {"level": z["level"], "trigger": trigger, "stop": stop,
             "room_pct": None if next_res is None else round((next_res / trigger - 1) * 100, 1),
-            "risk_pct": round((trigger - stop) / trigger * 100, 1)}
+            "risk_pct": round((trigger - stop) / trigger * 100, 1),
+            "mrs_est": None if est is None else round(est, 1), "dist_pct": round((trigger / close - 1) * 100, 1),
+            "mrs_now": None if pd.isna(r["mrs"]) else round(float(r["mrs"]), 1), "stage": int(r["stage"])}
 
 
-def confirmation(w: pd.DataFrame, cfg: dict, level: float, full: bool) -> tuple[bool, str]:
-    """SOLO PARA PRUEBAS. Revisión del fin de semana de una compra anticipada."""
+def confirmation(w: pd.DataFrame, cfg: dict, level: float, full) -> tuple[bool, str]:
+    """SOLO PARA PRUEBAS. Revisión del fin de semana de una compra anticipada.
+
+    full=False: basta el cierre sobre la resistencia; "fuerza": además fuerza relativa positiva;
+    True: además Fase 2 y volumen.
+    """
     e = cfg["entry"]
     r = w.iloc[-1]
     close, stage = float(r["close"]), int(r["stage"])
@@ -290,10 +303,12 @@ def confirmation(w: pd.DataFrame, cfg: dict, level: float, full: bool) -> tuple[
         return False, "el cierre semanal no superó la resistencia"
     if not full:
         return True, ""
-    if stage != 2 and not (stage == 1 and close > r["sma"] and r["slope"] >= 0):
-        return False, f"no está en Fase 2 ({STAGE_NAMES[stage]})"
     if pd.isna(r["mrs"]) or r["mrs"] <= 0:
         return False, "fuerza relativa negativa"
+    if full == "fuerza":
+        return True, ""
+    if stage != 2 and not (stage == 1 and close > r["sma"] and r["slope"] >= 0):
+        return False, f"no está en Fase 2 ({STAGE_NAMES[stage]})"
     if pd.isna(r["vol_ratio"]) or r["vol_ratio"] < e["breakout_volume_mult"]:
         return False, f"volumen insuficiente ({r['vol_ratio']:.1f}×)"
     return True, ""

@@ -34,6 +34,10 @@ def _rank_key(rank: str, rng: random.Random):
         return lambda t: (t.get("tight5_pct") if t.get("tight5_pct") is not None else 999)
     if rank == "max52":   # primero las que rompen más arriba respecto al máximo de 52 semanas
         return lambda t: -(t.get("high52_pct") if t.get("high52_pct") is not None else -999)
+    if rank == "cerca":   # órdenes anticipadas: primero las que tienen el precio más cerca del nivel de compra
+        return lambda t: (t.get("dist_pct") if t.get("dist_pct") is not None else 999)
+    if rank == "mrs_est":   # órdenes anticipadas: fuerza relativa que tendría el valor al ejecutarse la orden
+        return lambda t: -(t.get("mrs_est") or 0)
     if rank == "mixto":   # fuerza relativa y distancia al stop, cada una normalizada de forma simple
         return lambda t: -((t.get("mrs") or 0) / 40 + (t.get("risk_pct") or 0) / 35)
     raise ValueError(rank)
@@ -89,7 +93,7 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
              weight: float | None = None, max_risk: float | None = None,
              idle_in_bench: float = 0.0, idle_rule: str = "siempre", trade_mult=None,
              skipped: list | None = None, rotate: dict | None = None, dyn: dict | None = None,
-             group_cap: dict | None = None) -> dict:
+             group_cap: dict | None = None, order_cap: int | None = None) -> dict:
     """weight: si se indica, cada posición ocupa esa fracción del patrimonio (en vez de dimensionar por riesgo),
     recortada si hace falta para no arriesgar más de max_risk del patrimonio hasta el stop inicial."""
     rng = random.Random(seed)
@@ -231,7 +235,13 @@ def simulate(trades: list[dict], bench: list[list], *, positions: int = 15, risk
                 recent = sum(1 for wk in loss_weeks if wi - wk < weeks)
                 if recent >= n:
                     dmult *= mult
+        orders_left = None if order_cap is None else max(0, slots) + order_cap   # órdenes que se pueden colocar
         for t in cands:
+            if orders_left is not None:
+                if orders_left <= 0:
+                    skipped_slots += 0 if t.get("ghost") else 1
+                    continue
+                orders_left -= 1
             if wi <= pause_until:
                 skipped_slots += 1
                 continue

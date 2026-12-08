@@ -119,6 +119,13 @@ EXPERIMENTS = {
         ("tope8_tp3_fijo", {**TOPE8, **SIN_RED, "exits.take_profit_r": 3, "stops.fixed": True, "weakness.stage4_exit": False}),
         ("tope8_tp3_r05", {**TOPE8, **SIN_RED, "exits.take_profit_r": 3, "risk.risk_per_trade": 0.005}),
     ],
+    # idea: orden de compra sobre la resistencia en un nivel que deje la fuerza relativa positiva, sin esperar al cierre
+    "nivel": [
+        ("v4", {}),
+        ("nivel", {"entry.mode": "anticipada", "entry.pre_filter": "nivel", "entry.confirm": "ninguna"}),
+        ("nivel_fuerza", {"entry.mode": "anticipada", "entry.pre_filter": "nivel", "entry.confirm": "fuerza"}),
+        ("nivel_completa", {"entry.mode": "anticipada", "entry.pre_filter": "nivel", "entry.confirm": "completa"}),
+    ],
     "gestor": [   # gestor de cartera: cuánto riesgo por operación y cómo repartirlo
         ("v3", {}),
         ("r15", {"risk.risk_per_trade": 0.015}),
