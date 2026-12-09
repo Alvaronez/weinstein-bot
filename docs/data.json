@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-09 06:04 UTC",
+ "updated": "2026-12-09 07:54 UTC",
  "cash": 98044.92,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
   "last_date": "2026-12-09",
-  "equity": 99994.92,
+  "equity": 100010.52,
   "start_equity": 100000.0,
-  "return_pct": -0.01,
+  "return_pct": 0.01,
   "spy_return_pct": -0.54,
-  "alpha_pct": 0.54,
+  "alpha_pct": 0.55,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -60,7 +60,7 @@
   },
   {
    "d": "2026-12-09",
-   "bot": 99.99,
+   "bot": 100.01,
    "spy": 99.46
   }
  ],
@@ -69,8 +69,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 32.5,
-   "pnl_pct": -0.26,
+   "price": 32.76,
+   "pnl_pct": 0.54,
    "weight_pct": 2.0,
    "stage": null,
    "stop": 20.14,
