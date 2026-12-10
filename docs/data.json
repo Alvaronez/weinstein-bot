@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-09 15:26 UTC",
- "cash": 98044.92,
+ "updated": "2026-12-10 03:35 UTC",
+ "cash": 95602.32,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-09",
-  "equity": 99984.12,
+  "last_date": "2026-12-10",
+  "equity": 100004.44,
   "start_equity": 100000.0,
-  "return_pct": -0.02,
-  "spy_return_pct": -0.48,
-  "alpha_pct": 0.46,
+  "return_pct": 0.0,
+  "spy_return_pct": -0.49,
+  "alpha_pct": 0.49,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 12,
+  "days": 13,
   "weeks": 2
  },
  "curve": [
@@ -61,17 +61,35 @@
   {
    "d": "2026-12-09",
    "bot": 99.98,
-   "spy": 99.52
+   "spy": 99.51
+  },
+  {
+   "d": "2026-12-10",
+   "bot": 100.0,
+   "spy": 99.51
   }
  ],
  "positions": [
   {
+   "symbol": "SWK",
+   "qty": 23.0,
+   "avg": 106.2,
+   "price": 106.04,
+   "pnl_pct": -0.15,
+   "weight_pct": 2.4,
+   "stage": null,
+   "stop": 84.85,
+   "analysis": "Pendiente del análisis del próximo fin de semana",
+   "entry_date": "2026-12-10",
+   "flags": []
+  },
+  {
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 32.32,
-   "pnl_pct": -0.81,
-   "weight_pct": 1.9,
+   "price": 32.72,
+   "pnl_pct": 0.42,
+   "weight_pct": 2.0,
    "stage": null,
    "stop": 20.14,
    "analysis": "Pendiente del análisis del próximo fin de semana",
@@ -115,14 +133,14 @@
   },
   {
    "symbol": "SWK",
-   "kind": "Compra en retroceso a 106,22 $",
-   "side": "buy",
+   "kind": "Stop de pérdidas en 84,85 $",
+   "side": "sell",
    "qty": 23.0,
-   "stop_price": null,
-   "limit_price": 106.22,
+   "stop_price": 84.85,
+   "limit_price": null,
    "status": "new",
    "tif": "gtc",
-   "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)"
+   "reason": "Protege la posición abierta"
   }
  ],
  "trades": [
@@ -132,6 +150,13 @@
    "qty": 60.0,
    "price": 32.5845,
    "date": "2026-12-07"
+  },
+  {
+   "symbol": "SWK",
+   "side": "buy",
+   "qty": 23.0,
+   "price": 106.2,
+   "date": "2026-12-09"
   }
  ],
  "analysis": {

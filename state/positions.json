@@ -13,5 +13,20 @@
     "full": 60,
     "steps": 0,
     "qty": 60.0
+  },
+  "SWK": {
+    "stop": 84.85,
+    "entry_date": "2026-12-10",
+    "flags": [],
+    "tranches": 1,
+    "zone": 105.17,
+    "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)",
+    "qty0": 23.0,
+    "adds": 0,
+    "e0": 106.2,
+    "atr0": 7.3323,
+    "full": 23,
+    "steps": 0,
+    "qty": 23.0
   }
 }

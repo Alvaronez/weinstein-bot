@@ -1,17 +1,4 @@
 {
-  "SWK": {
-    "stop": 84.85,
-    "qtys": [
-      23
-    ],
-    "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)",
-    "zone": 105.17,
-    "rank": 1,
-    "atr": 7.3323,
-    "full": 23,
-    "mrs": 24.7,
-    "rotation": false
-  },
   "EW": {
     "stop": 81.61,
     "qtys": [
