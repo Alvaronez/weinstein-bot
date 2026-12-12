@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-11 18:38 UTC",
+ "updated": "2026-12-12 06:07 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-11",
-  "equity": 99892.95,
+  "last_date": "2026-12-12",
+  "equity": 99820.84,
   "start_equity": 100000.0,
-  "return_pct": -0.11,
-  "spy_return_pct": -2.55,
-  "alpha_pct": 2.44,
+  "return_pct": -0.18,
+  "spy_return_pct": -3.16,
+  "alpha_pct": 2.98,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 14,
-  "weeks": 2
+  "days": 15,
+  "weeks": 3
  },
  "curve": [
   {
@@ -71,7 +71,12 @@
   {
    "d": "2026-12-11",
    "bot": 99.89,
-   "spy": 97.45
+   "spy": 96.84
+  },
+  {
+   "d": "2026-12-12",
+   "bot": 99.82,
+   "spy": 96.84
   }
  ],
  "positions": [
@@ -79,9 +84,9 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 103.28,
-   "pnl_pct": -2.75,
-   "weight_pct": 2.4,
+   "price": 101.71,
+   "pnl_pct": -4.23,
+   "weight_pct": 2.3,
    "stage": null,
    "stop": 84.85,
    "analysis": "Pendiente del análisis del próximo fin de semana",
@@ -92,8 +97,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 31.92,
-   "pnl_pct": -2.04,
+   "price": 31.32,
+   "pnl_pct": -3.88,
    "weight_pct": 1.9,
    "stage": null,
    "stop": 20.14,
