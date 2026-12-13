@@ -1,5 +1,31 @@
 [
  {
+  "date": "2026-12-13",
+  "stage": 3,
+  "text": [
+   "El S&P 500 está en Fase 3 (techo): las compras nuevas arriesgan la mitad.",
+   "Hay 3 órdenes nuevas: compra de CLX, EW y FFIV.",
+   "La cartera tiene 2 posiciones y el 4 % del capital invertido. Se analizaron 701 valores y se descartaron 524 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": [
+   {
+    "symbol": "CLX",
+    "kind": "Compra en retroceso a 102,10 $ · stop en 78,33 $",
+    "reason": "Fase 2; rompió 101.09 (2 toques) hace 4 sem. con 2.1× de volumen; MRS +14.7; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 96.52)"
+   },
+   {
+    "symbol": "EW",
+    "kind": "Compra en retroceso a 97,25 $ · stop en 81,61 $",
+    "reason": "Fase 2; rompió 96.29 (3 toques) hace 5 sem. con 2.2× de volumen; MRS +24.0; subida libre; stop a un 16 % (pivote 82.43, MM30 91.38)"
+   },
+   {
+    "symbol": "FFIV",
+    "kind": "Compra en retroceso a 349,46 $ · stop en 296,25 $",
+    "reason": "Fase 2; rompió 346.00 (2 toques) hace 1 sem. con 2.1× de volumen; MRS +17.7; siguiente resistencia 411.52 (a un 18 %); stop a un 15 % (pivote 299.24, MM30 395.33)"
+   }
+  ]
+ },
+ {
   "date": "2026-12-05",
   "stage": 3,
   "text": [

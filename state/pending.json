@@ -4,25 +4,38 @@
     "qtys": [
       31
     ],
-    "reason": "Fase 2; rompió 96.29 (3 toques) hace 4 sem. con 2.2× de volumen; MRS +22.8; subida libre; stop a un 16 % (pivote 82.43, MM30 90.56)",
+    "reason": "Fase 2; rompió 96.29 (3 toques) hace 5 sem. con 2.2× de volumen; MRS +24.0; subida libre; stop a un 16 % (pivote 82.43, MM30 91.38)",
     "zone": 96.29,
-    "rank": 2,
-    "atr": 5.8108,
+    "rank": 0,
+    "atr": 5.6829,
     "full": 31,
-    "mrs": 22.8,
+    "mrs": 24.0,
+    "rotation": false
+  },
+  "FFIV": {
+    "stop": 296.25,
+    "qtys": [
+      9
+    ],
+    "reason": "Fase 2; rompió 346.00 (2 toques) hace 1 sem. con 2.1× de volumen; MRS +17.7; siguiente resistencia 411.52 (a un 18 %); stop a un 15 % (pivote 299.24, MM30 395.33)",
+    "zone": 346.0,
+    "rank": 1,
+    "atr": 37.7917,
+    "full": 9,
+    "mrs": 17.7,
     "rotation": false
   },
   "CLX": {
     "stop": 78.33,
     "qtys": [
-      21
+      20
     ],
-    "reason": "Fase 2; rompió 101.09 (2 toques) hace 3 sem. con 2.1× de volumen; MRS +10.6; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 95.76)",
+    "reason": "Fase 2; rompió 101.09 (2 toques) hace 4 sem. con 2.1× de volumen; MRS +14.7; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 96.52)",
     "zone": 101.09,
-    "rank": 3,
-    "atr": 7.2066,
-    "full": 21,
-    "mrs": 10.6,
+    "rank": 2,
+    "atr": 6.974,
+    "full": 20,
+    "mrs": 14.7,
     "rotation": false
   }
 }
