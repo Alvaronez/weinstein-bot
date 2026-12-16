@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-16 13:43 UTC",
+ "updated": "2026-12-16 21:22 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
   "last_date": "2026-12-16",
-  "equity": 99657.43,
+  "equity": 99647.23,
   "start_equity": 100000.0,
-  "return_pct": -0.34,
-  "spy_return_pct": -5.46,
-  "alpha_pct": 5.12,
+  "return_pct": -0.35,
+  "spy_return_pct": -4.42,
+  "alpha_pct": 4.06,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -90,8 +90,8 @@
   },
   {
    "d": "2026-12-16",
-   "bot": 99.66,
-   "spy": 94.54
+   "bot": 99.65,
+   "spy": 95.58
   }
  ],
  "positions": [
@@ -99,8 +99,8 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 95.44,
-   "pnl_pct": -10.13,
+   "price": 96.64,
+   "pnl_pct": -9.0,
    "weight_pct": 2.2,
    "stage": 2,
    "stop": 84.85,
@@ -112,9 +112,9 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 31.0,
-   "pnl_pct": -4.86,
-   "weight_pct": 1.9,
+   "price": 30.37,
+   "pnl_pct": -6.8,
+   "weight_pct": 1.8,
    "stage": 2,
    "stop": 20.14,
    "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 15 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 13/12/2026.",
