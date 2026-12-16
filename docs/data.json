@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-16 10:17 UTC",
+ "updated": "2026-12-16 13:43 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
   "last_date": "2026-12-16",
-  "equity": 99656.51,
+  "equity": 99657.43,
   "start_equity": 100000.0,
   "return_pct": -0.34,
-  "spy_return_pct": -4.24,
-  "alpha_pct": 3.9,
+  "spy_return_pct": -5.46,
+  "alpha_pct": 5.12,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -86,12 +86,12 @@
   {
    "d": "2026-12-15",
    "bot": 99.63,
-   "spy": 95.76
+   "spy": 94.54
   },
   {
    "d": "2026-12-16",
    "bot": 99.66,
-   "spy": 95.76
+   "spy": 94.54
   }
  ],
  "positions": [
@@ -99,8 +99,8 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 95.4,
-   "pnl_pct": -10.17,
+   "price": 95.44,
+   "pnl_pct": -10.13,
    "weight_pct": 2.2,
    "stage": 2,
    "stop": 84.85,
