@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-16 06:06 UTC",
+ "updated": "2026-12-16 09:36 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
   "last_date": "2026-12-16",
-  "equity": 99613.91,
+  "equity": 99656.51,
   "start_equity": 100000.0,
-  "return_pct": -0.39,
+  "return_pct": -0.34,
   "spy_return_pct": -4.24,
-  "alpha_pct": 3.86,
+  "alpha_pct": 3.9,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -90,7 +90,7 @@
   },
   {
    "d": "2026-12-16",
-   "bot": 99.61,
+   "bot": 99.66,
    "spy": 95.76
   }
  ],
@@ -112,9 +112,9 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 30.29,
-   "pnl_pct": -7.04,
-   "weight_pct": 1.8,
+   "price": 31.0,
+   "pnl_pct": -4.86,
+   "weight_pct": 1.9,
    "stage": 2,
    "stop": 20.14,
    "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 15 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 13/12/2026.",
