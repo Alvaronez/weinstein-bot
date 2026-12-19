@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 08:30 UTC",
+ "updated": "2026-12-19 14:15 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
@@ -119,7 +119,7 @@
    "weight_pct": 2.3,
    "stage": 2,
    "stop": 84.85,
-   "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 7 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 84,85 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 13/12/2026.",
+   "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 4 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 84,85 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 19/12/2026.",
    "entry_date": "2026-12-10",
    "flags": []
   },
@@ -132,7 +132,7 @@
    "weight_pct": 1.9,
    "stage": 2,
    "stop": 20.14,
-   "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 15 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 13/12/2026.",
+   "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 16 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 19/12/2026.",
    "entry_date": "2026-12-08",
    "flags": []
   }
@@ -145,9 +145,9 @@
    "qty": 20.0,
    "stop_price": null,
    "limit_price": 102.1,
-   "status": "new",
+   "status": "pending_cancel",
    "tif": "gtc",
-   "reason": "Fase 2; rompió 101.09 (2 toques) hace 4 sem. con 2.1× de volumen; MRS +14.7; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 96.52)"
+   "reason": ""
   },
   {
    "symbol": "EW",
@@ -156,9 +156,9 @@
    "qty": 31.0,
    "stop_price": null,
    "limit_price": 97.25,
-   "status": "new",
+   "status": "pending_cancel",
    "tif": "gtc",
-   "reason": "Fase 2; rompió 96.29 (3 toques) hace 5 sem. con 2.2× de volumen; MRS +24.0; subida libre; stop a un 16 % (pivote 82.43, MM30 91.38)"
+   "reason": ""
   },
   {
    "symbol": "FFIV",
@@ -167,9 +167,9 @@
    "qty": 9.0,
    "stop_price": null,
    "limit_price": 349.46,
-   "status": "new",
+   "status": "pending_cancel",
    "tif": "gtc",
-   "reason": "Fase 2; rompió 346.00 (2 toques) hace 1 sem. con 2.1× de volumen; MRS +17.7; siguiente resistencia 411.52 (a un 18 %); stop a un 15 % (pivote 299.24, MM30 395.33)"
+   "reason": ""
   },
   {
    "symbol": "GEN",
@@ -181,6 +181,17 @@
    "status": "new",
    "tif": "gtc",
    "reason": "Protege la posición abierta"
+  },
+  {
+   "symbol": "SHOP",
+   "kind": "Compra en retroceso a 160,46 $",
+   "side": "buy",
+   "qty": 12.0,
+   "stop_price": null,
+   "limit_price": 160.46,
+   "status": "accepted",
+   "tif": "gtc",
+   "reason": "Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)"
   },
   {
    "symbol": "SWK",
@@ -211,32 +222,22 @@
   }
  ],
  "analysis": {
-  "date": "2026-12-13",
+  "date": "2026-12-19",
   "market": {
    "stage": 3,
-   "trend_age": 73,
-   "close": 705.29,
-   "sma": 750.22,
-   "slope_pct": -0.27,
+   "trend_age": 74,
+   "close": 727.39,
+   "sma": 749.61,
+   "slope_pct": -0.24,
    "mrs": 0.0,
-   "vol_ratio": 0.9
+   "vol_ratio": 1.27
   },
   "universe_size": 701,
   "week_orders": [
    {
-    "symbol": "CLX",
-    "reason": "Fase 2; rompió 101.09 (2 toques) hace 4 sem. con 2.1× de volumen; MRS +14.7; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 96.52)",
-    "kind": "Compra en retroceso a 102,10 $ · stop en 78,33 $"
-   },
-   {
-    "symbol": "EW",
-    "reason": "Fase 2; rompió 96.29 (3 toques) hace 5 sem. con 2.2× de volumen; MRS +24.0; subida libre; stop a un 16 % (pivote 82.43, MM30 91.38)",
-    "kind": "Compra en retroceso a 97,25 $ · stop en 81,61 $"
-   },
-   {
-    "symbol": "FFIV",
-    "reason": "Fase 2; rompió 346.00 (2 toques) hace 1 sem. con 2.1× de volumen; MRS +17.7; siguiente resistencia 411.52 (a un 18 %); stop a un 15 % (pivote 299.24, MM30 395.33)",
-    "kind": "Compra en retroceso a 349,46 $ · stop en 296,25 $"
+    "symbol": "SHOP",
+    "reason": "Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)",
+    "kind": "Compra en retroceso a 160,46 $ · stop en 121,60 $"
    }
   ],
   "decisions": [
@@ -251,862 +252,712 @@
     "detail": "sin cambios; stop vigente"
    },
    {
-    "symbol": "EW",
+    "symbol": "SHOP",
     "action": "Orden de compra",
-    "detail": "31 títulos por compra: retroceso a 97.25; stop de pérdidas 81.61 (con stop asociado). Fase 2; rompió 96.29 (3 toques) hace 5 sem. con 2.2× de volumen; MRS +24.0; subida libre; stop a un 16 % (pivote 82.43, MM30 91.38)"
-   },
-   {
-    "symbol": "FFIV",
-    "action": "Orden de compra",
-    "detail": "9 títulos por compra: retroceso a 349.46; stop de pérdidas 296.25 (con stop asociado). Fase 2; rompió 346.00 (2 toques) hace 1 sem. con 2.1× de volumen; MRS +17.7; siguiente resistencia 411.52 (a un 18 %); stop a un 15 % (pivote 299.24, MM30 395.33)"
-   },
-   {
-    "symbol": "CLX",
-    "action": "Orden de compra",
-    "detail": "20 títulos por compra: retroceso a 102.10; stop de pérdidas 78.33 (con stop asociado). Fase 2; rompió 101.09 (2 toques) hace 4 sem. con 2.1× de volumen; MRS +14.7; siguiente resistencia 132.03 (a un 29 %); stop a un 23 % (pivote 79.12, MM30 96.52)"
+    "detail": "12 títulos por compra: retroceso a 160.46; stop de pérdidas 121.60 (con stop asociado). Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)"
    }
   ],
   "rejected": [
    {
     "symbol": "A",
     "market": "US",
-    "reason": "ruptura de 182.99 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 182.99 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "AAPL",
     "market": "US",
-    "reason": "ruptura de 344.57 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "ABI.BR",
-    "market": "EU",
-    "reason": "ruptura de 72.48 hace 5 sem. sin volumen suficiente (1.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 344.57 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ADP",
     "market": "US",
-    "reason": "ruptura de 316.14 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "ADS.DE",
-    "market": "EU",
-    "reason": "ruptura de 171.30 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 316.14 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "AENA.MC",
     "market": "EU",
-    "reason": "ruptura de 27.82 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "AI.PA",
-    "market": "EU",
-    "reason": "ruptura de 182.26 hace 5 sem. sin volumen suficiente (1.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 27.82 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "AIR.PA",
     "market": "EU",
-    "reason": "ruptura de 191.92 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "AIZ",
-    "market": "US",
-    "reason": "ruptura de 303.94 hace 5 sem. sin volumen suficiente (1.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 191.92 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "ALC",
     "market": "US",
-    "reason": "ruptura de 77.85 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 77.85 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ALV.DE",
     "market": "EU",
-    "reason": "ruptura de 454.60 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 454.60 esta semana sin volumen suficiente (1.3× la media, se exige 2.0×)"
    },
    {
     "symbol": "AMGN",
     "market": "US",
-    "reason": "ruptura de 447.03 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 447.03 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
-    "symbol": "AMS.MC",
-    "market": "EU",
-    "reason": "ruptura de 58.86 hace 5 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "symbol": "AMT",
+    "market": "US",
+    "reason": "ruptura de 196.08 esta semana sin volumen suficiente (1.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ANET",
     "market": "US",
-    "reason": "ruptura de 189.82 hace 1 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "AOS",
-    "market": "US",
-    "reason": "ruptura de 64.77 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 217.41 esta semana sin volumen suficiente (1.3× la media, se exige 2.0×)"
    },
    {
     "symbol": "ARGX",
     "market": "US",
-    "reason": "ruptura de 1072.75 hace 1 sem. sin volumen suficiente (1.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 1072.75 hace 2 sem. sin volumen suficiente (1.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ASND",
     "market": "US",
-    "reason": "ruptura de 272.47 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "AVY",
-    "market": "US",
-    "reason": "ruptura de 190.45 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 272.47 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "AWK",
     "market": "US",
-    "reason": "ruptura de 155.50 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "AZN.L",
-    "market": "EU",
-    "reason": "ruptura de 14410.00 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "BA.L",
-    "market": "EU",
-    "reason": "ruptura de 1998.50 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 155.50 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "BALL",
     "market": "US",
-    "reason": "ruptura de 65.36 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 65.36 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
-    "symbol": "BBY",
+    "symbol": "BLK",
     "market": "US",
-    "reason": "ruptura de 96.53 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "BDX",
-    "market": "US",
-    "reason": "ruptura de 200.47 hace 5 sem. sin volumen suficiente (1.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "BF.B",
-    "market": "US",
-    "reason": "ruptura de 29.69 hace 1 sem. sin volumen suficiente (1.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 1111.09 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "BR",
     "market": "US",
-    "reason": "ruptura de 186.91 esta semana sin volumen suficiente (1.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 186.91 hace 1 sem. sin volumen suficiente (1.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "BRO",
     "market": "US",
-    "reason": "ruptura de 76.07 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "BZ",
-    "market": "US",
-    "reason": "ruptura de 14.90 esta semana sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "CAH",
-    "market": "US",
-    "reason": "ruptura de 259.84 hace 5 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 76.07 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "CB",
     "market": "US",
-    "reason": "ruptura de 365.91 hace 4 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 365.91 hace 5 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "CBOE",
     "market": "US",
-    "reason": "ruptura de 371.18 hace 4 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "CCEP",
-    "market": "US",
-    "reason": "ruptura de 114.59 hace 5 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 371.18 hace 5 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "CCL",
     "market": "US",
-    "reason": "ruptura de 28.72 hace 1 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "resistencia superior en 32.89: a un 4% de la compra (mínimo 12%)"
    },
    {
     "symbol": "CDW",
     "market": "US",
-    "reason": "ruptura de 175.19 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 183.91 esta semana sin volumen suficiente (1.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "CHD",
     "market": "US",
-    "reason": "ruptura de 109.67 hace 4 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 109.67 hace 5 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
-    "symbol": "CL",
+    "symbol": "CHTR",
     "market": "US",
-    "reason": "ruptura de 96.01 hace 5 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 168.11 hace 1 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "CLX",
+    "market": "US",
+    "reason": "resistencia superior en 109.42: a un 7% de la compra (mínimo 12%)"
    },
    {
     "symbol": "CME",
     "market": "US",
-    "reason": "ruptura de 308.01 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 308.01 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "CMG",
     "market": "US",
-    "reason": "ruptura de 39.69 esta semana sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 39.69 hace 1 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
    },
    {
     "symbol": "COR",
     "market": "US",
-    "reason": "ruptura de 338.71 hace 4 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 338.71 hace 5 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "COST",
     "market": "US",
-    "reason": "ruptura de 1096.50 hace 4 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "CPAY",
-    "market": "US",
-    "reason": "ruptura de 427.46 hace 5 sem. sin volumen suficiente (1.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 1096.50 hace 5 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "CPG.L",
     "market": "EU",
-    "reason": "ruptura de 34.92 hace 2 sem. sin volumen suficiente (1.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 35.68 hace 3 sem. sin volumen suficiente (1.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "CS.PA",
     "market": "EU",
-    "reason": "ruptura de 46.13 hace 4 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 46.13 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
-    "symbol": "DAL",
+    "symbol": "CSCO",
     "market": "US",
-    "reason": "ruptura de 86.17 hace 5 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 124.71 esta semana sin volumen suficiente (1.9× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "CVNA",
+    "market": "US",
+    "reason": "ruptura de 76.80 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "DD",
     "market": "US",
-    "reason": "ruptura de 159.48 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 159.48 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "DEO",
     "market": "US",
-    "reason": "ruptura de 102.74 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 102.74 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "DG",
     "market": "US",
-    "reason": "ruptura de 134.13 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 134.13 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "DGE.L",
     "market": "EU",
-    "reason": "ruptura de 1908.00 hace 4 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 1908.00 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "DHL.DE",
     "market": "EU",
-    "reason": "ruptura de 58.90 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 58.90 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "DHR",
     "market": "US",
-    "reason": "ruptura de 220.67 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 220.67 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "DIS",
     "market": "US",
-    "reason": "ruptura de 124.69 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 124.69 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "DLTR",
     "market": "US",
-    "reason": "ruptura de 142.40 hace 2 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "DPZ",
-    "market": "US",
-    "reason": "ruptura de 326.85 hace 5 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 142.40 hace 3 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "DRI",
     "market": "US",
-    "reason": "ruptura de 229.76 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "DUK",
-    "market": "US",
-    "reason": "ruptura de 130.03 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 229.76 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "ECL",
     "market": "US",
-    "reason": "ruptura de 309.27 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 309.27 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "EL",
     "market": "US",
-    "reason": "ruptura de 108.38 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 108.38 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "EMR",
     "market": "US",
-    "reason": "ruptura de 152.88 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 152.88 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ENEL.MI",
     "market": "EU",
-    "reason": "ruptura de 9.42 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "ERIE",
-    "market": "US",
-    "reason": "ruptura de 271.47 hace 5 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 9.42 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "EXR",
     "market": "US",
-    "reason": "ruptura de 155.19 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 155.19 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "FAST",
     "market": "US",
-    "reason": "ruptura de 52.92 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 52.92 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "FDS",
     "market": "US",
-    "reason": "ruptura de 320.48 hace 2 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 320.48 hace 3 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
    },
    {
-    "symbol": "FERG",
+    "symbol": "FFIV",
     "market": "US",
-    "reason": "ruptura de 256.93 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 435.00 esta semana sin volumen suficiente (1.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "FOX",
     "market": "US",
-    "reason": "ruptura de 59.29 hace 1 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "FOXA",
-    "market": "US",
-    "reason": "ruptura de 65.30 fallida: el precio volvió a perder el nivel"
+    "reason": "ruptura de 59.29 hace 2 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "FTV",
     "market": "US",
-    "reason": "ruptura de 64.56 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 64.56 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "GD",
     "market": "US",
-    "reason": "ruptura de 371.94 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 371.94 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "GE",
     "market": "US",
-    "reason": "ruptura de 332.79 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "GEHC",
-    "market": "US",
-    "reason": "ruptura de 79.75 hace 5 sem. sin volumen suficiente (1.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 332.79 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "GEN",
     "market": "US",
-    "reason": "resistencia superior en 31.65: a un 0% de la compra (mínimo 12%)"
+    "reason": "ruptura de 31.65 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "GIVN.SW",
     "market": "EU",
-    "reason": "ruptura de 4238.00 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 4238.00 hace 1 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "GM",
     "market": "US",
-    "reason": "ruptura de 82.67 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 82.67 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "GPN",
     "market": "US",
-    "reason": "ruptura de 95.88 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 95.88 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "GRMN",
     "market": "US",
-    "reason": "ruptura de 273.32 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 273.32 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "GWW",
     "market": "US",
-    "reason": "ruptura de 1419.91 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 1419.91 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "HEIA.AS",
     "market": "EU",
-    "reason": "ruptura de 82.78 hace 2 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 82.78 hace 3 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "HLT",
     "market": "US",
-    "reason": "ruptura de 358.00 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 358.00 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
-    "symbol": "HOLN.SW",
-    "market": "EU",
-    "reason": "ruptura de 74.42 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "HON",
+    "symbol": "HPQ",
     "market": "US",
-    "reason": "ruptura de 219.92 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 29.65 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "HTHT",
     "market": "US",
-    "reason": "ruptura de 51.46 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 51.46 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "HUM",
     "market": "US",
-    "reason": "ruptura de 428.88 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 419.97 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "IBM",
     "market": "US",
-    "reason": "ruptura de 266.45 hace 1 sem. sin volumen suficiente (1.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 266.45 hace 2 sem. sin volumen suficiente (1.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "ICLR",
     "market": "US",
-    "reason": "ruptura de 211.00 hace 1 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 203.91 esta semana sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "IDXX",
     "market": "US",
-    "reason": "ruptura de 688.12 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 688.12 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
-    "symbol": "IHG",
+    "symbol": "IEX",
     "market": "US",
-    "reason": "ruptura de 175.89 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 226.05 esta semana sin volumen suficiente (1.2× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "INVE.B.ST",
+    "market": "EU",
+    "reason": "ruptura de 407.65 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "IQV",
     "market": "US",
-    "reason": "ruptura de 247.05 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 247.05 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "IR",
     "market": "US",
-    "reason": "ruptura de 84.62 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "IT",
-    "market": "US",
-    "reason": "ruptura de 180.45 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "ITW",
-    "market": "US",
-    "reason": "ruptura de 278.13 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 84.62 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "ITX.MC",
     "market": "EU",
-    "reason": "ruptura de 58.28 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 58.28 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "J",
     "market": "US",
-    "reason": "ruptura de 153.30 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "KDP",
-    "market": "US",
-    "reason": "ruptura de 36.13 hace 5 sem. sin volumen suficiente (1.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 153.30 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "LMT",
     "market": "US",
-    "reason": "ruptura de 619.50 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "LOW",
-    "market": "US",
-    "reason": "ruptura de 237.54 hace 1 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 619.50 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "LSEG.L",
     "market": "EU",
-    "reason": "ruptura de 10140.00 hace 2 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 10140.00 hace 3 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "LYV",
     "market": "US",
-    "reason": "ruptura de 189.25 hace 1 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 189.25 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "MAR",
     "market": "US",
-    "reason": "ruptura de 410.98 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 410.98 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "MAS",
     "market": "US",
-    "reason": "ruptura de 83.64 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "MCK",
-    "market": "US",
-    "reason": "ruptura de 999.00 hace 5 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 83.64 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "MDLZ",
     "market": "US",
-    "reason": "ruptura de 66.65 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 66.65 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
-    "symbol": "MDT",
+    "symbol": "META",
     "market": "US",
-    "reason": "ruptura de 99.37 hace 5 sem. sin volumen suficiente (0.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 655.75 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "MMM",
     "market": "US",
-    "reason": "ruptura de 184.90 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 184.90 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "MO",
     "market": "US",
-    "reason": "ruptura de 77.06 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 77.06 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "MRSH",
     "market": "US",
-    "reason": "ruptura de 214.00 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 214.00 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "MSCI",
     "market": "US",
-    "reason": "ruptura de 644.77 hace 1 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 644.77 hace 2 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
    },
    {
     "symbol": "MSI",
     "market": "US",
-    "reason": "ruptura de 548.29 hace 1 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 548.29 hace 2 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "MUV2.DE",
     "market": "EU",
-    "reason": "ruptura de 575.60 hace 4 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 575.60 hace 5 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "NDAQ",
+    "market": "US",
+    "reason": "ruptura de 111.45 esta semana sin volumen suficiente (1.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "NDSN",
     "market": "US",
-    "reason": "ruptura de 307.74 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 307.74 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "NTAP",
+    "market": "US",
+    "reason": "ruptura de 192.83 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "NUE",
     "market": "US",
-    "reason": "ruptura de 270.90 hace 1 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 270.90 hace 2 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "OMC",
     "market": "US",
-    "reason": "ruptura de 89.57 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "ONC",
-    "market": "US",
-    "reason": "ruptura de 388.66 hace 5 sem. sin volumen suficiente (1.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 89.57 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "OR.PA",
     "market": "EU",
-    "reason": "ruptura de 455.75 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 455.75 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "P",
     "market": "US",
-    "reason": "ruptura de 100.59 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 120.58 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "PANW",
     "market": "US",
-    "reason": "ruptura de 432.33 hace 1 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "PFE",
-    "market": "US",
-    "reason": "ruptura de 27.94 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "PG",
-    "market": "US",
-    "reason": "ruptura de 161.67 hace 5 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 432.33 hace 2 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "PHG",
     "market": "US",
-    "reason": "ruptura de 29.95 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "PKG",
-    "market": "US",
-    "reason": "ruptura de 249.51 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 29.95 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "PLTR",
     "market": "US",
-    "reason": "ruptura de 163.70 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 198.88 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "PPG",
     "market": "US",
-    "reason": "ruptura de 120.91 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 120.91 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "PSA",
     "market": "US",
-    "reason": "ruptura de 331.79 hace 2 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 331.79 hace 3 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "RACE",
     "market": "US",
-    "reason": "ruptura de 393.50 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 393.50 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "RCL",
     "market": "US",
-    "reason": "ruptura de 304.40 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 304.40 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "REL.L",
     "market": "EU",
-    "reason": "ruptura de 3210.00 hace 1 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 3210.00 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "RELX",
     "market": "US",
-    "reason": "ruptura de 38.58 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 38.58 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "RKT",
     "market": "US",
-    "reason": "ruptura de 13.92 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 13.92 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "RL",
     "market": "US",
-    "reason": "ruptura de 393.41 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 393.41 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "RSG",
     "market": "US",
-    "reason": "ruptura de 249.73 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "SAF.PA",
-    "market": "EU",
-    "reason": "ruptura de 318.60 esta semana sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 249.73 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "SAN.PA",
     "market": "EU",
-    "reason": "ruptura de 91.15 hace 2 sem. sin volumen suficiente (1.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 91.15 hace 3 sem. sin volumen suficiente (1.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "SAP.DE",
     "market": "EU",
-    "reason": "ruptura de 192.12 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 192.12 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "SHEL",
     "market": "US",
-    "reason": "ruptura de 94.90 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 94.90 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "SHEL.L",
     "market": "EU",
-    "reason": "ruptura de 3592.00 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "SHOP",
-    "market": "US",
-    "reason": "resistencia superior en 172.98: a un 6% de la compra (mínimo 12%)"
+    "reason": "ruptura de 3592.00 esta semana sin volumen suficiente (1.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "SHW",
     "market": "US",
-    "reason": "ruptura de 350.59 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 350.59 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "SJM",
     "market": "US",
-    "reason": "ruptura de 127.65 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "SNN",
-    "market": "US",
-    "reason": "ruptura de 30.41 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 127.65 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "SNY",
     "market": "US",
-    "reason": "ruptura de 52.68 hace 2 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 52.68 hace 3 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "SOLV",
+    "market": "US",
+    "reason": "ruptura de 86.36 esta semana sin volumen suficiente (1.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "SPGI",
     "market": "US",
-    "reason": "ruptura de 462.02 hace 1 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 462.02 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "SPOT",
     "market": "US",
-    "reason": "ruptura de 609.20 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 609.20 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "STE",
     "market": "US",
-    "reason": "ruptura de 259.25 hace 4 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "SWK",
-    "market": "US",
-    "reason": "ruptura de 105.17 fallida: el precio volvió a perder el nivel"
+    "reason": "ruptura de 259.25 hace 5 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "SWKS",
     "market": "US",
-    "reason": "ruptura de 85.18 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 79.21 esta semana sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "TDG",
     "market": "US",
-    "reason": "ruptura de 1263.40 esta semana sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 1263.40 hace 1 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
     "symbol": "TKO",
     "market": "US",
-    "reason": "ruptura de 203.04 hace 1 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 203.04 hace 2 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "TRGP",
     "market": "US",
-    "reason": "ruptura de 291.04 hace 1 sem. sin volumen suficiente (1.6× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "TRI",
-    "market": "US",
-    "reason": "ruptura de 102.65 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 291.04 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "TRV",
     "market": "US",
-    "reason": "ruptura de 398.70 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 398.70 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "UHS",
     "market": "US",
-    "reason": "ruptura de 189.39 hace 2 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 189.39 hace 3 sem. sin volumen suficiente (0.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "UL",
     "market": "US",
-    "reason": "ruptura de 65.63 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 65.63 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "ULVR.L",
     "market": "EU",
-    "reason": "ruptura de 4935.50 hace 2 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
+    "reason": "ruptura de 4935.50 hace 3 sem. sin volumen suficiente (1.2× la media, se exige 2.0×)"
    },
    {
     "symbol": "UPS",
     "market": "US",
-    "reason": "ruptura de 118.42 hace 1 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
+    "reason": "ruptura de 118.42 hace 2 sem. sin volumen suficiente (1.1× la media, se exige 2.0×)"
    },
    {
-    "symbol": "VMC",
+    "symbol": "URI",
     "market": "US",
-    "reason": "ruptura de 280.33 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 1021.47 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "VOLV.B.ST",
     "market": "EU",
-    "reason": "ruptura de 334.90 hace 1 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
-   },
-   {
-    "symbol": "VRSK",
-    "market": "US",
-    "reason": "ruptura de 197.21 hace 5 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
+    "reason": "ruptura de 334.90 hace 2 sem. sin volumen suficiente (1.4× la media, se exige 2.0×)"
    },
    {
     "symbol": "VRSN",
     "market": "US",
-    "reason": "ruptura de 324.63 hace 1 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
+    "reason": "ruptura de 324.63 hace 2 sem. sin volumen suficiente (1.3× la media, se exige 2.0×)"
    },
    {
     "symbol": "VZ",
     "market": "US",
-    "reason": "ruptura de 45.75 hace 4 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 49.56 esta semana sin volumen suficiente (1.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "WAB",
     "market": "US",
-    "reason": "ruptura de 284.91 hace 2 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 284.91 hace 3 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "WELL",
     "market": "US",
-    "reason": "ruptura de 243.04 hace 2 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
+    "reason": "ruptura de 243.04 hace 3 sem. sin volumen suficiente (0.6× la media, se exige 2.0×)"
    },
    {
     "symbol": "WM",
     "market": "US",
-    "reason": "ruptura de 240.39 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 240.39 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "WRB",
     "market": "US",
-    "reason": "ruptura de 76.38 hace 4 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 76.38 hace 5 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
    },
    {
     "symbol": "WTW",
     "market": "US",
-    "reason": "ruptura de 352.79 hace 2 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
+    "reason": "ruptura de 352.79 hace 3 sem. sin volumen suficiente (1.0× la media, se exige 2.0×)"
    },
    {
     "symbol": "YMM",
     "market": "US",
-    "reason": "ruptura de 9.28 esta semana sin volumen suficiente (0.8× la media, se exige 2.0×)"
+    "reason": "ruptura de 9.28 hace 1 sem. sin volumen suficiente (0.8× la media, se exige 2.0×)"
    },
    {
     "symbol": "YUM",
     "market": "US",
-    "reason": "ruptura de 164.16 hace 2 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
+    "reason": "ruptura de 164.16 hace 3 sem. sin volumen suficiente (0.5× la media, se exige 2.0×)"
    },
    {
     "symbol": "YUMC",
     "market": "US",
-    "reason": "ruptura de 50.40 hace 2 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
+    "reason": "ruptura de 50.40 hace 3 sem. sin volumen suficiente (0.9× la media, se exige 2.0×)"
    },
    {
     "symbol": "ZBH",
     "market": "US",
-    "reason": "ruptura de 108.29 hace 2 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+    "reason": "ruptura de 108.29 hace 3 sem. sin volumen suficiente (0.7× la media, se exige 2.0×)"
+   },
+   {
+    "symbol": "ZBRA",
+    "market": "US",
+    "reason": "ruptura de 320.88 esta semana sin volumen suficiente (1.0× la media, se exige 2.0×)"
    }
   ],
   "reason_counts": {
-   "no está en Fase 2": 432,
-   "sin ruptura de resistencia en las últimas 6 semanas": 86,
-   "fuerza relativa de Mansfield negativa": 6
+   "no está en Fase 2": 435,
+   "sin ruptura de resistencia en las últimas 6 semanas": 103,
+   "fuerza relativa de Mansfield negativa": 17
   },
   "europe_signals": []
  }

@@ -1,5 +1,21 @@
 [
  {
+  "date": "2026-12-19",
+  "stage": 3,
+  "text": [
+   "El S&P 500 está en Fase 3 (techo): las compras nuevas arriesgan la mitad.",
+   "Hay 1 orden nueva: compra de SHOP.",
+   "La cartera tiene 2 posiciones y el 4 % del capital invertido. Se analizaron 701 valores y se descartaron 555 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": [
+   {
+    "symbol": "SHOP",
+    "kind": "Compra en retroceso a 160,46 $ · stop en 121,60 $",
+    "reason": "Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)"
+   }
+  ]
+ },
+ {
   "date": "2026-12-13",
   "stage": 3,
   "text": [
