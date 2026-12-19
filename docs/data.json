@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 00:52 UTC",
+ "updated": "2026-12-19 02:37 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
@@ -8,8 +8,8 @@
   "equity": 99813.72,
   "start_equity": 100000.0,
   "return_pct": -0.19,
-  "spy_return_pct": -0.13,
-  "alpha_pct": -0.06,
+  "spy_return_pct": 0.2,
+  "alpha_pct": -0.38,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -101,12 +101,12 @@
   {
    "d": "2026-12-18",
    "bot": 99.81,
-   "spy": 99.87
+   "spy": 100.2
   },
   {
    "d": "2026-12-19",
    "bot": 99.81,
-   "spy": 99.87
+   "spy": 100.2
   }
  ],
  "positions": [
