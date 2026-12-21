@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-19 14:15 UTC",
+ "updated": "2026-12-21 21:16 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-19",
-  "equity": 99810.12,
+  "last_date": "2026-12-21",
+  "equity": 99832.62,
   "start_equity": 100000.0,
-  "return_pct": -0.19,
-  "spy_return_pct": 0.2,
-  "alpha_pct": -0.39,
+  "return_pct": -0.17,
+  "spy_return_pct": 0.76,
+  "alpha_pct": -0.93,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 22,
+  "days": 24,
   "weeks": 4
  },
  "curve": [
@@ -107,6 +107,11 @@
    "d": "2026-12-19",
    "bot": 99.81,
    "spy": 100.2
+  },
+  {
+   "d": "2026-12-21",
+   "bot": 99.83,
+   "spy": 100.76
   }
  ],
  "positions": [
@@ -114,8 +119,8 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 99.47,
-   "pnl_pct": -6.34,
+   "price": 99.77,
+   "pnl_pct": -6.05,
    "weight_pct": 2.3,
    "stage": 2,
    "stop": 84.85,
@@ -127,8 +132,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 32.0,
-   "pnl_pct": -1.79,
+   "price": 32.26,
+   "pnl_pct": -1.0,
    "weight_pct": 1.9,
    "stage": 2,
    "stop": 20.14,
@@ -138,39 +143,6 @@
   }
  ],
  "orders": [
-  {
-   "symbol": "CLX",
-   "kind": "Compra en retroceso a 102,10 $",
-   "side": "buy",
-   "qty": 20.0,
-   "stop_price": null,
-   "limit_price": 102.1,
-   "status": "pending_cancel",
-   "tif": "gtc",
-   "reason": ""
-  },
-  {
-   "symbol": "EW",
-   "kind": "Compra en retroceso a 97,25 $",
-   "side": "buy",
-   "qty": 31.0,
-   "stop_price": null,
-   "limit_price": 97.25,
-   "status": "pending_cancel",
-   "tif": "gtc",
-   "reason": ""
-  },
-  {
-   "symbol": "FFIV",
-   "kind": "Compra en retroceso a 349,46 $",
-   "side": "buy",
-   "qty": 9.0,
-   "stop_price": null,
-   "limit_price": 349.46,
-   "status": "pending_cancel",
-   "tif": "gtc",
-   "reason": ""
-  },
   {
    "symbol": "GEN",
    "kind": "Stop de pérdidas en 20,14 $",
@@ -189,7 +161,7 @@
    "qty": 12.0,
    "stop_price": null,
    "limit_price": 160.46,
-   "status": "accepted",
+   "status": "new",
    "tif": "gtc",
    "reason": "Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)"
   },
