@@ -1,5 +1,15 @@
 [
  {
+  "date": "2026-12-26",
+  "stage": 3,
+  "text": [
+   "El S&P 500 está en Fase 3 (techo): las compras nuevas arriesgan la mitad.",
+   "No hay órdenes nuevas: no se compra, no se vende y no se mueve ningún stop.",
+   "La cartera tiene 2 posiciones y el 4 % del capital invertido. Se analizaron 701 valores y se descartaron 531 candidatos, la mayoría por: no está en Fase 2."
+  ],
+  "orders": []
+ },
+ {
   "date": "2026-12-19",
   "stage": 3,
   "text": [

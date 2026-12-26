@@ -1,15 +1,1 @@
-{
-  "SHOP": {
-    "stop": 121.6,
-    "qtys": [
-      12
-    ],
-    "reason": "Fase 2; rompió 158.87 (2 toques) hace 1 sem. con 3.9× de volumen; MRS +23.4; siguiente resistencia 182.19 (a un 14 %); stop a un 24 % (pivote 122.83, MM30 138.65)",
-    "zone": 158.87,
-    "rank": 0,
-    "atr": 17.1589,
-    "full": 12,
-    "mrs": 23.4,
-    "rotation": false
-  }
-}
+{}
