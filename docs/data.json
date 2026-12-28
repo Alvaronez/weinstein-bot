@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-26 14:57 UTC",
+ "updated": "2026-12-28 22:56 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-26",
-  "equity": 99921.42,
+  "last_date": "2026-12-28",
+  "equity": 99913.18,
   "start_equity": 100000.0,
-  "return_pct": -0.08,
-  "spy_return_pct": 1.97,
-  "alpha_pct": -2.05,
+  "return_pct": -0.09,
+  "spy_return_pct": 1.74,
+  "alpha_pct": -1.83,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 29,
+  "days": 31,
   "weeks": 5
  },
  "curve": [
@@ -137,6 +137,11 @@
    "d": "2026-12-26",
    "bot": 99.92,
    "spy": 101.97
+  },
+  {
+   "d": "2026-12-28",
+   "bot": 99.91,
+   "spy": 101.74
   }
  ],
  "positions": [
@@ -144,8 +149,8 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 102.17,
-   "pnl_pct": -3.79,
+   "price": 102.49,
+   "pnl_pct": -3.49,
    "weight_pct": 2.4,
    "stage": 2,
    "stop": 84.85,
@@ -157,8 +162,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 32.82,
-   "pnl_pct": 0.72,
+   "price": 32.56,
+   "pnl_pct": -0.08,
    "weight_pct": 2.0,
    "stage": 2,
    "stop": 20.14,
@@ -178,17 +183,6 @@
    "status": "new",
    "tif": "gtc",
    "reason": "Protege la posición abierta"
-  },
-  {
-   "symbol": "SHOP",
-   "kind": "Compra en retroceso a 160,46 $",
-   "side": "buy",
-   "qty": 12.0,
-   "stop_price": null,
-   "limit_price": 160.46,
-   "status": "pending_cancel",
-   "tif": "gtc",
-   "reason": ""
   },
   {
    "symbol": "SWK",
