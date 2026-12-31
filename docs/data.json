@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-31 01:54 UTC",
+ "updated": "2026-12-31 03:51 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
   "last_date": "2026-12-31",
-  "equity": 100013.39,
+  "equity": 99993.59,
   "start_equity": 100000.0,
-  "return_pct": 0.01,
-  "spy_return_pct": 1.42,
-  "alpha_pct": -1.41,
+  "return_pct": -0.01,
+  "spy_return_pct": 0.5,
+  "alpha_pct": -0.51,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
@@ -151,12 +151,12 @@
   {
    "d": "2026-12-30",
    "bot": 99.96,
-   "spy": 101.42
+   "spy": 100.5
   },
   {
    "d": "2026-12-31",
-   "bot": 100.01,
-   "spy": 101.42
+   "bot": 99.99,
+   "spy": 100.5
   }
  ],
  "positions": [
@@ -177,8 +177,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 35.43,
-   "pnl_pct": 8.73,
+   "price": 35.1,
+   "pnl_pct": 7.72,
    "weight_pct": 2.1,
    "stage": 2,
    "stop": 20.14,
