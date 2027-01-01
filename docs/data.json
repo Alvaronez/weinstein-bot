@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-31 20:11 UTC",
+ "updated": "2027-01-01 02:05 UTC",
  "cash": 95602.31,
  "idle": null,
  "summary": {
   "start_date": "2026-11-27",
-  "last_date": "2026-12-31",
-  "equity": 99884.51,
+  "last_date": "2027-01-01",
+  "equity": 99927.41,
   "start_equity": 100000.0,
-  "return_pct": -0.12,
-  "spy_return_pct": -0.49,
-  "alpha_pct": 0.38,
+  "return_pct": -0.07,
+  "spy_return_pct": 0.5,
+  "alpha_pct": -0.58,
   "jensen_alpha_pct": null,
   "beta": null,
   "cagr_pct": null,
   "spy_cagr_pct": null,
-  "days": 34,
+  "days": 35,
   "weeks": 5
  },
  "curve": [
@@ -156,7 +156,12 @@
   {
    "d": "2026-12-31",
    "bot": 99.88,
-   "spy": 99.51
+   "spy": 100.5
+  },
+  {
+   "d": "2027-01-01",
+   "bot": 99.93,
+   "spy": 100.5
   }
  ],
  "positions": [
@@ -164,8 +169,8 @@
    "symbol": "SWK",
    "qty": 23.0,
    "avg": 106.2,
-   "price": 96.36,
-   "pnl_pct": -9.26,
+   "price": 96.9,
+   "pnl_pct": -8.76,
    "weight_pct": 2.2,
    "stage": 2,
    "stop": 84.85,
@@ -177,8 +182,8 @@
    "symbol": "GEN",
    "qty": 60.0,
    "avg": 32.58,
-   "price": 34.43,
-   "pnl_pct": 5.66,
+   "price": 34.94,
+   "pnl_pct": 7.23,
    "weight_pct": 2.1,
    "stage": 2,
    "stop": 20.14,
