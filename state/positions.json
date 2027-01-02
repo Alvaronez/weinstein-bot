@@ -14,12 +14,14 @@
     "steps": 0,
     "qty": 60.0,
     "stage": 2,
-    "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 18 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 26/12/2026."
+    "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 23 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 20,14 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 02/01/2027."
   },
   "SWK": {
-    "stop": 84.85,
+    "stop": 93.35,
     "entry_date": "2026-12-10",
-    "flags": [],
+    "flags": [
+      "stage3"
+    ],
     "tranches": 1,
     "zone": 105.17,
     "reason": "Fase 2; rompió 105.17 (2 toques) hace 4 sem. con 2.2× de volumen; MRS +24.7; subida libre; stop a un 20 % (pivote 85.71, MM30 94.32)",
@@ -30,7 +32,11 @@
     "full": 23,
     "steps": 0,
     "qty": 23.0,
-    "stage": 2,
-    "analysis": "Sigue en Fase 2, en tendencia alcista: cotiza un 6 % por encima de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana no ha dado ninguna señal: no hay que mover nada y el stop sigue en 84,85 $. Se sigue vigilando que mantenga la media de 30 semanas y su fuerza frente al índice. Revisada el 26/12/2026."
+    "stage": 3,
+    "analysis": "Ha entrado en Fase 3 y la tendencia se agota: cotiza un 0 % por debajo de su media de 30 semanas, que sigue subiendo, y se comporta mejor que el S&P 500. Esta semana se vende el 50 % de la posición y el stop queda en 93,35 $. Se vigila de cerca: si pasa a Fase 4 se venderá el resto. Revisada el 02/01/2027.",
+    "stop_moved": [
+      84.85,
+      93.35
+    ]
   }
 }
